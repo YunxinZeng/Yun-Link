@@ -21,7 +21,7 @@ using QRCoder;
 using Brushes=System.Windows.Media.Brushes;
 
 [assembly:AssemblyTitle("安卓设备管理面板")]
-[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyVersion("1.1.0.0")]
 [assembly:AssemblyProduct("Android Desk")]
 
 namespace DroidDesk {
@@ -74,6 +74,9 @@ internal class Desk {
     string selected="",listVersion="",qrName="",qrPassword="",serviceStamp="",lastFill="";
     DateTime expires, noticeUntil;
     readonly string prefs=Path.Combine(Bridge.Screen,"settings.ini");
+    bool autoUpdates=true;
+    bool checkingUpdate;
+    const string Releases="https://github.com/YunxinZeng/AndroidDesk/releases/latest";
     readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.5)};
     T Get<T>(string name) where T:class=>(T)Window.FindName(name);
     TextBlock Txt(string name)=>Get<TextBlock>(name);
@@ -109,7 +112,7 @@ internal class Desk {
                 return IntPtr.Zero;
             });
         };
-        Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();};
+        Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();if(autoUpdates)CheckUpdate(false);};
         Window.Closed+=(s,e)=>{timer.Stop();qrPassword=null;};
         timer.Tick+=(s,e)=>Refresh();
         Window.PreviewKeyDown+=(s,e)=>{
@@ -132,7 +135,17 @@ internal class Desk {
         On("PreferWifi",()=>Preference(false));
         On("PreferUSB",()=>Preference(true));
         On("ClosePane",Close);On("UsbOK",()=>{Close();Refresh(true);});
-        On("SaveOptions",()=>{quality=draft;audio=Get<CheckBox>("Audio").IsChecked==true;hid=Get<CheckBox>("Hid").IsChecked==true;SavePrefs();Close();Tell("投屏设置已保存，下次启动时生效");});
+        On("CheckUpdate",()=>CheckUpdate(true));
+        On("OpenRelease",()=>Process.Start(new ProcessStartInfo(Releases){UseShellExecute=true}));
+        On("SaveOptions",()=>{
+            quality=draft;
+            audio=Get<CheckBox>("Audio").IsChecked==true;
+            hid=Get<CheckBox>("Hid").IsChecked==true;
+            autoUpdates=Get<CheckBox>("AutoUpdates").IsChecked==true;
+            SavePrefs();
+            Close();
+            Tell("设置已保存");
+        });
         On("Otg",()=>{Close();Mirror(true);});
         for(int t=0;t<3;t++){int j=t;On("Tab"+j,()=>Switch(j));On("Quality"+j,()=>{draft=j;PaintChoice("Quality",draft);});}
         On("SendCode",Submit);On("NewQR",MakeQR);
@@ -161,9 +174,42 @@ internal class Desk {
         if(int.TryParse(p[0],out var q)&&q>=0&&q<3)quality=q;
         audio=p[1]=="1";hid=p[2]=="1";preferUSB=p[3]=="1";
         if(p.Length>4)selected=p[4];
+        if(p.Length>5)autoUpdates=p[5]=="1";
     }
     void SavePrefs(){
-        File.WriteAllLines(prefs,new[]{quality.ToString(),audio?"1":"0",hid?"1":"0",preferUSB?"1":"0",selected});
+        File.WriteAllLines(prefs,new[]{quality.ToString(),audio?"1":"0",hid?"1":"0",preferUSB?"1":"0",selected,autoUpdates?"1":"0"});
+    }
+    async void CheckUpdate(bool manual){
+        if(checkingUpdate)return;
+        checkingUpdate=true;
+        Btn("CheckUpdate").IsEnabled=false;
+        Set("UpdateStatus","正在检查…");
+        try{
+            var tag=await Task.Run(()=>{
+                var request=System.Net.WebRequest.CreateHttp(
+                    "https://api.github.com/repos/YunxinZeng/AndroidDesk/releases/latest");
+                request.UserAgent="AndroidDesk/1.1.0";
+                request.Timeout=8000;
+                request.ReadWriteTimeout=8000;
+                using(var response=request.GetResponse())
+                using(var stream=response.GetResponseStream())
+                using(var reader=new StreamReader(stream)){
+                    return Regex.Match(reader.ReadToEnd(),
+                        "\\\"tag_name\\\"\\s*:\\s*\\\"v(\\d+\\.\\d+\\.\\d+)\\\"").Groups[1].Value;
+                }
+            });
+            if(!Version.TryParse(tag,out var newest))throw new FormatException();
+            var installed=Assembly.GetExecutingAssembly().GetName().Version;
+            bool available=newest>new Version(installed.Major,installed.Minor,installed.Build);
+            string message=available?"发现新版本 v"+tag+"，请打开发布页下载":"当前已是最新版本";
+            Set("UpdateStatus",message);
+            if(available&&!manual)Tell(message);
+        }catch(Exception ex) when(ex is System.Net.WebException||ex is IOException||ex is FormatException){
+            Set("UpdateStatus","暂时无法检查更新，可直接打开 GitHub 发布页");
+        }finally{
+            checkingUpdate=false;
+            Btn("CheckUpdate").IsEnabled=true;
+        }
     }
     static void Browse(string p){ Directory.CreateDirectory(p); Process.Start("explorer.exe","\""+p.TrimEnd('\\')+"\"");}
     Port Route=>current?.Route(preferUSB);
@@ -311,6 +357,7 @@ internal class Desk {
         Show("WirelessPane",type==0);Show("SettingsPane",type==1);Show("UsbPane",type==2);
         if(type==0)Switch(0);
         if(type==1){
+            Get<CheckBox>("AutoUpdates").IsChecked=autoUpdates;
             draft=quality;PaintChoice("Quality",draft);
             Get<CheckBox>("Audio").IsChecked=audio;Get<CheckBox>("Hid").IsChecked=hid;
             Btn("Otg").IsEnabled=current?.Wired!=null&&!current.Wired.Emulated;
