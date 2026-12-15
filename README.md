@@ -2,11 +2,15 @@
 
 Windows 原生 WPF 应用，支持 Android USB 调试、无线配对、多设备选择、截图和 scrcpy 投屏控制。
 
+[下载 Windows 版](https://github.com/YunxinZeng/AndroidDesk/releases/latest) · [观看 Y700 无线投屏实录](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.1.0/AndroidDesk-Y700-Wireless.mp4)
+
+设置提供启动时自动检查更新、手动检查和作者说明。发现新版后可前往 GitHub 下载。
+
 ## 安装
 
 1. 解压 Windows 发布包。
 2. 从 [Android 官方平台工具](https://developer.android.com/tools/releases/platform-tools) 下载 Windows 版，将解压后的平台工具放进程序旁边的 adb 目录，确保 adb/adb.exe 存在。
-3. 从 [scrcpy 官方 Releases](https://github.com/Genymobile/scrcpy/releases) 下载并解压 Windows 版，将 scrcpy.exe、scrcpy-server 及其依赖复制到 Screen control miracast 目录。
+3. Windows 发布包已包含 scrcpy。
 4. 双击「安卓设备管理面板.exe」。USB 首次连接请在设备上允许调试。无线连接可扫码、输入配对码或填写已授权设备的连接地址。
 
 ## 作者、许可与更新
