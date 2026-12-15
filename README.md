@@ -2,7 +2,7 @@
 
 Windows 原生 WPF 应用，支持 Android USB 调试、无线配对、多设备选择、截图和 scrcpy 投屏控制。
 
-[下载 Windows 版](https://github.com/YunxinZeng/AndroidDesk/releases/latest) · [观看 Y700 无线投屏实录](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.1.0/AndroidDesk-Y700-Wireless.mp4)
+[下载 Windows 版](https://github.com/YunxinZeng/AndroidDesk/releases/latest) · [观看 Windows 实机使用录屏](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.1.0/AndroidDesk-Windows-Hands-On.mp4)
 
 设置提供启动时自动检查更新、手动检查和作者说明。发现新版后可前往 GitHub 下载。
 
