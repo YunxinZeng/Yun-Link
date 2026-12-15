@@ -1,0 +1,8 @@
+devices.tsv
+settings.ini
+*.log
+*.zip
+adb/
+**/截图/
+**/安装包/
+*.exe

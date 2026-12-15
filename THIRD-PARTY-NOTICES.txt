@@ -1,0 +1,1 @@
+QRCoder 1.9.0 采用 MIT 许可，许可证见 wireless control。scrcpy 为 Genymobile 开源项目，见 https://github.com/Genymobile/scrcpy。Android SDK Platform-Tools 由 Google 官方提供并适用其下载条款。

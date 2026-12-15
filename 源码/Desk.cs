@@ -1,0 +1,400 @@
+using System;
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Markup;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Threading;
+using System.Threading.Tasks;
+using System.Threading;
+using System.Runtime.InteropServices;
+using System.IO;
+using System.Reflection;
+using System.Text.RegularExpressions;
+using System.Linq;
+using System.Collections.Generic;
+using System.Security.Cryptography;
+using QRCoder;
+using Brushes=System.Windows.Media.Brushes;
+
+[assembly:AssemblyTitle("安卓设备管理面板")]
+[assembly:AssemblyVersion("1.0.0.0")]
+[assembly:AssemblyProduct("Android Desk")]
+
+namespace DroidDesk {
+internal static class Program {
+    [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern uint RegisterWindowMessage(string msg);
+    [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr wp,IntPtr lp);
+    [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+    internal static readonly uint ActivateMessage=RegisterWindowMessage("AndroidDesk_Activate_2F28C19A");
+    static readonly string[] commands={"--home","--wireless","--usb","--mirror","--hid","--otg","--terminal","--wifi-mirror","--usb-mirror","--usb-hid","--wifi-hid","--wireless-terminal","--usb-terminal"};
+    public static void ResolveQR(){
+        AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{
+            if(new AssemblyName(e.Name).Name!="QRCoder")return null;
+            using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("QRCoder.dll"))
+            using(var m=new MemoryStream()){stream.CopyTo(m);return Assembly.Load(m.ToArray());}
+        };
+    }
+    [STAThread] public static void Main(string[] args) {
+        ResolveQR();
+        int cmd=Math.Max(0,Array.IndexOf(commands,args.FirstOrDefault()));
+        bool fresh;
+        using(var guard=new Mutex(true,@"Local\AndroidDesk-C42DF3E2",out fresh)){
+            if(!fresh){
+                var me=Process.GetCurrentProcess();
+                for(int i=0;i<25;i++){
+                    foreach(var p in Process.GetProcessesByName(me.ProcessName)){
+                        if(p.Id==me.Id||p.SessionId!=me.SessionId||p.MainWindowHandle==IntPtr.Zero)continue;
+                        PostMessage(p.MainWindowHandle,ActivateMessage,(IntPtr)cmd,IntPtr.Zero);
+                        SetForegroundWindow(p.MainWindowHandle);
+                        return;
+                    }
+                    Thread.Sleep(100);
+                }
+                return;
+            }
+            try {
+                var app=new Application();
+                var main=new Desk(cmd);
+                app.Run(main.Window);
+            }catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"安卓设备管理面板",MessageBoxButton.OK,MessageBoxImage.Warning);}
+        }
+    }
+}
+
+internal class Desk {
+    public readonly Window Window;
+    Snapshot data=new Snapshot();
+    Device current;
+    bool preferUSB=false, busy=false, polling=false, redraw=false, pairBusy=false, audio=true, hid=false;
+    int quality=0,draft=0,tab=0,pending;
+    string selected="",listVersion="",qrName="",qrPassword="",serviceStamp="",lastFill="";
+    DateTime expires, noticeUntil;
+    readonly string prefs=Path.Combine(Bridge.Screen,"settings.ini");
+    readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.5)};
+    T Get<T>(string name) where T:class=>(T)Window.FindName(name);
+    TextBlock Txt(string name)=>Get<TextBlock>(name);
+    Button Btn(string name)=>Get<Button>(name);
+    void Set(string key,string val){var t=Txt(key);t.Text=val??"";t.ToolTip=val;}
+    void On(string key,Action action){Btn(key).Click+=(o,e)=>{try{action();}catch(Exception ex){Tell(ex.GetBaseException().Message,true);}};}
+    void Show(string key,bool visible)=>Get<UIElement>(key).Visibility=visible?Visibility.Visible:Visibility.Collapsed;
+    bool Open=>Get<Grid>("Shade").Visibility==Visibility.Visible;
+    bool Pairing=>Open&&Get<StackPanel>("WirelessPane").Visibility==Visibility.Visible;
+    static SolidColorBrush Color(string s){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(s);b.Freeze();return b;}
+    static string RandomId(int n){
+        var bytes=new byte[n];
+        using(var rng=RandomNumberGenerator.Create())rng.GetBytes(bytes);
+        return BitConverter.ToString(bytes).Replace("-","").ToLowerInvariant();
+    }
+    public Desk(int cmd){
+        pending=cmd;
+        using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
+            Window=(Window)XamlReader.Load(resource);
+        var work=SystemParameters.WorkArea;
+        Window.MinHeight=Math.Min(work.Height,Window.MinHeight);
+        Window.MinWidth=Math.Min(work.Width,Window.MinWidth);
+        if(work.Height<735||work.Width<1000)Window.WindowState=WindowState.Maximized;
+        LoadPrefs();
+        Set("Service","ADB  "+Bridge.Version+"   启动中");
+        Window.SourceInitialized+=(s,e)=>{
+            var h=HwndSource.FromHwnd(new WindowInteropHelper(Window).Handle);
+            h.AddHook((IntPtr handle,int msg,IntPtr wp,IntPtr lp,ref bool handled)=>{
+                if(msg==Program.ActivateMessage){
+                    handled=true;
+                    Window.Dispatcher.BeginInvoke(new Action(()=>{if(Window.WindowState==WindowState.Minimized)Window.WindowState=WindowState.Normal;Window.Activate();Command(wp.ToInt32());}));
+                }
+                return IntPtr.Zero;
+            });
+        };
+        Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();};
+        Window.Closed+=(s,e)=>{timer.Stop();qrPassword=null;};
+        timer.Tick+=(s,e)=>Refresh();
+        Window.PreviewKeyDown+=(s,e)=>{
+            if(e.Key==Key.F5){Refresh(true);e.Handled=true;}
+            if(e.Key==Key.Escape&&Open){Close();e.Handled=true;}
+            if(e.Key==Key.Enter&&Pairing&&tab!=0&&!pairBusy){Submit();e.Handled=true;}
+        };
+        On("Pair",()=>Pane(0));On("NewWireless",()=>Pane(0));On("NewUSB",()=>Pane(2));
+        On("Folder",()=>Browse(Bridge.Root));On("Album",()=>Browse(Bridge.Saved));
+        On("Scan",()=>Refresh(true));On("Mirror",()=>Mirror());On("Options",()=>Pane(1));
+        On("Console",()=>{if(Route!=null)Bridge.Terminal(Route);});
+        On("Shot",()=>{var port=Route;if(port!=null)Run(()=>Bridge.Capture(port));});
+        On("AirAction",()=>{
+            var d=current;if(d==null)return;
+            if(d.Wireless!=null)Run(()=>Bridge.Disconnect(d));
+            else if(d.Wired!=null&&!d.Wired.Emulated&&d.Info.Api>=30){preferUSB=false;SavePrefs();Run(()=>Bridge.Enable(d));}
+            else Pane(0);
+        });
+        On("CableAction",()=>{if(current?.Wired==null||current.Wired==Route)Pane(2);else{preferUSB=true;SavePrefs();Draw();Tell("已优先使用 USB，后续投屏和命令将使用有线连接");}});
+        On("PreferWifi",()=>Preference(false));
+        On("PreferUSB",()=>Preference(true));
+        On("ClosePane",Close);On("UsbOK",()=>{Close();Refresh(true);});
+        On("SaveOptions",()=>{quality=draft;audio=Get<CheckBox>("Audio").IsChecked==true;hid=Get<CheckBox>("Hid").IsChecked==true;SavePrefs();Close();Tell("投屏设置已保存，下次启动时生效");});
+        On("Otg",()=>{Close();Mirror(true);});
+        for(int t=0;t<3;t++){int j=t;On("Tab"+j,()=>Switch(j));On("Quality"+j,()=>{draft=j;PaintChoice("Quality",draft);});}
+        On("SendCode",Submit);On("NewQR",MakeQR);
+    }
+    void Command(int c){
+        if(busy||pairBusy){Tell("操作进行中，请稍候");return;}
+        if(c==0){Close();return;}
+        if(c==1){Pane(0);return;}
+        if(c==2){Pane(2);return;}
+        if(current?.Ready!=true){if(c==7||c==10||c==11)Pane(0);else Tell("请先连接并选择要控制的安卓设备",true);return;}
+        Close();
+        if(c==3)Mirror();else if(c==4)Mirror(false,true);else if(c==5)Mirror(true);
+        else if(c==6)Bridge.Terminal(Route);
+        else if(c==7||c==8)Mirror(false,false,c);
+        else if(c==9||c==10)Mirror(false,true,c==9?8:7);
+        else if(c==11||c==12){
+            var p=c==11?current.Wireless:current.Wired;
+            if(p!=null)Bridge.Terminal(p);else if(c==11)Pane(0);else Pane(2);
+        }
+    }
+    void Preference(bool usb){preferUSB=usb;SavePrefs();Draw();Tell((usb?"USB":"无线")+" 优先，连接不可用时自动选择另一条通道");}
+    void LoadPrefs(){
+        if(!File.Exists(prefs))return;
+        var p=File.ReadAllLines(prefs);
+        if(p.Length<4)return;
+        if(int.TryParse(p[0],out var q)&&q>=0&&q<3)quality=q;
+        audio=p[1]=="1";hid=p[2]=="1";preferUSB=p[3]=="1";
+        if(p.Length>4)selected=p[4];
+    }
+    void SavePrefs(){
+        File.WriteAllLines(prefs,new[]{quality.ToString(),audio?"1":"0",hid?"1":"0",preferUSB?"1":"0",selected});
+    }
+    static void Browse(string p){ Directory.CreateDirectory(p); Process.Start("explorer.exe","\""+p.TrimEnd('\\')+"\"");}
+    Port Route=>current?.Route(preferUSB);
+    void Tell(string text,bool error=false){
+        Set("Notice",text);
+        Txt("Notice").Foreground=Color(error?"#B74034":"#41618E");
+        noticeUntil=DateTime.UtcNow.AddSeconds(error?12:6);
+    }
+    async void Refresh(bool force=false){
+        if(polling||busy||pairBusy){if(force)redraw=true;return;}
+        polling=true;
+        if(force)Btn("Scan").IsEnabled=false;
+        try {
+            data=await Task.Run(()=>Bridge.Scan(force));
+            Set("Service","ADB  "+Bridge.Version+"   ·   运行中");
+            Get<System.Windows.Shapes.Ellipse>("ServerLight").Fill=Color("#57DCB3");
+            Draw();
+            if(Pairing)UpdatePair();
+            if(pending!=0){var c=pending;pending=0;Command(c);}
+        }catch(Exception ex){
+            Set("Service","ADB 未响应");
+            Get<System.Windows.Shapes.Ellipse>("ServerLight").Fill=Color("#FF967D");
+            Tell(ex.GetBaseException().Message,true);
+        }finally{polling=false;Btn("Scan").IsEnabled=true;if(redraw){redraw=false;Refresh(true);}}
+    }
+    async void Run(Func<string> fn){
+        if(busy)return;
+        busy=true;Controls(); Tell("正在与设备通信…");
+        try{Tell(await Task.Run(fn));}
+        catch(Exception ex){Tell(ex.GetBaseException().Message,true);}
+        finally{busy=false;Controls();Refresh(true);}
+    }
+    void Controls(){
+        foreach(var id in new[]{"AirAction","CableAction","Shot","Mirror","Console"})Btn(id).IsEnabled=!busy&&current?.Ready==true;
+    }
+    void State(string name,bool on) {
+        var b=Btn(name);b.Background=on?Brushes.White:Brushes.Transparent;
+        b.Foreground=Color(on?"#2559D9":"#64758C");
+        b.BorderBrush=Color(on?"#D3E1FB":"#00FFFFFF");
+    }
+    void PaintChoice(string prefix,int value){for(int i=0;i<3;i++){var b=Btn(prefix+i);b.Background=Color(i==value?"#E7F0FF":"#FFFFFF");b.BorderBrush=Color(i==value?"#8DAFFB":"#DEE6F2");b.Foreground=Color(i==value?"#1E56DC":"#48607F");}}
+    void Bar(string id,double fraction) {
+        double f=Math.Max(0,Math.Min(1,fraction));
+        Get<ColumnDefinition>(id+"Fill").Width=new GridLength(f,GridUnitType.Star);
+        Get<ColumnDefinition>(id+"Rest").Width=new GridLength(1-f,GridUnitType.Star);
+    }
+    string RouteName(Port p)=>p.Emulated?"模拟器":p.Wifi?"无线":"USB";
+    string DayStatus(Device d)=>d.Status=="unauthorized"||d.Status=="authorizing"?"等待授权":d.Status=="offline"?"设备离线":"等待设备";
+    void DrawList() {
+        var signature=selected+";"+string.Join("|",data.Devices.Select(x=>x.Id+x.Label+x.Status+x.Wireless?.Address+x.Wired?.Address));
+        if(signature==listVersion)return;
+        listVersion=signature;
+        var list=Get<StackPanel>("DeviceList");list.Children.Clear();
+        foreach(var d in data.Devices){
+            bool active=d.Id==selected;
+            var button=new Button{Style=(Style)Window.Resources["Side"],Height=72,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,0,7,0),Margin=new Thickness(0,0,0,7),ToolTip=d.Label+"  ·  "+d.Id};
+            if(active){button.Background=Color("#253D66");button.BorderBrush=Color("#375787");}
+            var row=new DockPanel();
+            var icon=new TextBlock{FontFamily=new FontFamily("Segoe MDL2 Assets"),Text=d.Wired?.Emulated==true?"\uE7F4":d.Info?.Model=="TB324ZC"?"\uE70A":"\uE8EA",FontSize=21,Foreground=Color(active?"#81B4FF":"#ADC4E8"),Margin=new Thickness(1,0,11,0),VerticalAlignment=VerticalAlignment.Center};
+            row.Children.Add(icon);
+            var label=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
+            label.Children.Add(new TextBlock{Text=d.Info?.Model=="TB324ZC"&&d.Label.StartsWith("联想AI平板 ")?d.Label.Substring(7):d.Label,TextTrimming=TextTrimming.CharacterEllipsis,FontSize=14,FontWeight=FontWeights.SemiBold,Foreground=Brushes.White});
+            var status=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,6,0,0)};
+            status.Children.Add(new System.Windows.Shapes.Ellipse{Width=6,Height=6,Fill=Color(d.Ready?"#54DBAD":"#F5C666"),Margin=new Thickness(0,0,7,0)});
+            status.Children.Add(new TextBlock{Text=d.Ready?(d.Wireless!=null?(d.Wired!=null?"Wi-Fi  +  USB":"Wi-Fi"):RouteName(d.Wired)):DayStatus(d),Foreground=Color("#BDD0F1"),FontSize=12});
+            label.Children.Add(status);row.Children.Add(label);button.Content=row;
+            string key=d.Id;
+            button.Click+=(s,e)=>{selected=key;Draw();SavePrefs();};
+            list.Children.Add(button);
+        }
+        if(data.Devices.Count==0) list.Children.Add(new TextBlock{Text="暂无设备",Margin=new Thickness(12,4,0,0),Foreground=Color("#8FA6C9")});
+    }
+    void Draw() {
+        current=data.Devices.FirstOrDefault(x=>x.Id==selected)??data.Devices.FirstOrDefault();
+        if(current!=null)selected=current.Id;
+        Set("Count",data.Devices.Count.ToString());
+        DrawList();
+        Set("Time",DateTime.Now.ToString("HH:mm:ss")+"  更新");
+        Show("Welcome",current?.Ready!=true);Show("Details",current?.Ready==true);
+        Controls();
+        if(current?.Ready!=true){
+            Set("EmptyTitle",current==null?"连接安卓设备":DayStatus(current));
+            Set("EmptyHelp",current==null?"在安卓设备上开启无线调试，选择无线连接进行配对。\n也可以用 USB 数据线连接并允许调试。":
+              current.Status=="unauthorized"||current.Status=="authorizing"?"请解锁安卓设备，在系统的调试授权弹窗里点「允许」。\n确认后将自动接入，无须重开面板。":"请唤醒设备并检查调试连接。若处于恢复模式，请返回安卓系统。");
+            if(DateTime.UtcNow>noticeUntil)Set("Notice","自动检测已开启");
+            return;
+        }
+        var d=current;var u=d.Wired;var w=d.Wireless;var h=d.Info;
+        var r=Route;
+        Set("MainName",h.Name);
+        Txt("MainName").FontSize=h.Name.Length>19?21:25;
+        Set("LinkName",RouteName(r)+"已连接");
+        Set("HeroIcon",r.Wifi?"\uE701":"\uE88E");
+        Set("ModelTag",h.Model);
+        Set("SystemInfo","Android "+h.Android+"    ·    API "+h.Api+"    ·    "+h.Maker);
+        Set("BatteryIcon",h.Charge==2?"\uE83E":"\uE850");
+        Set("Battery",h.Level<0?"—":h.Level+"%");
+        Set("Charge",h.Charge==2?"充电中":h.Charge==5?"已充满":"");
+        Bar("Battery",h.Level/100.0);
+        Set("Storage",h.Total<1?"—":h.Used.ToString("0.#")+" / "+h.Total.ToString("0")+" GiB");
+        Bar("Storage",h.Total==0?0:h.Used/h.Total);
+        Set("Display",h.Size);Set("Density",h.Dpi==""?h.Model:h.Dpi+" dpi");
+        State("PreferUSB",preferUSB);State("PreferWifi",!preferUSB);
+        Set("AirAddr",w!=null?(data.Services.FirstOrDefault(x=>!x.Pair&&w.Address.StartsWith(x.Name+"."))?.Address??w.Address):h.Ip.Length>0?h.Ip:"未连接 Wi-Fi");
+        Set("CableAddr",u?.Address??"可随时接入数据线");
+        Set("AirState",w==null?"未连接":r==w?"使用中":"已连接");
+        Set("CableState",u==null?"未连接":r==u?"使用中":"已授权");
+        Txt("AirState").Foreground=Color(w==null?"#7889A1":"#087F68");
+        Txt("CableState").Foreground=Color(u==null?"#7889A1":"#087F68");
+        Set("AirActionText",w!=null?"断开无线":u!=null&&h.Api>=30&&!u.Emulated?"开启无线":"无线连接");
+        Set("CableActionText",u==null?"接入方法":r==u?"连接说明":"切换 USB");
+        if(DateTime.UtcNow>noticeUntil){
+            Set("Notice",data.Devices.Any(x=>!x.Ready)?"有设备等待确认，请查看左侧设备列表":r.Wifi?"无线调试已就绪，可以拔掉数据线":"已选择 "+RouteName(r)+" 连接");
+            Txt("Notice").Foreground=Color("#60718A");
+        }
+    }
+
+    readonly Dictionary<string,Process> mirrors=new Dictionary<string,Process>();
+    void Mirror(bool otg=false,bool forceHid=false,int mode=0) {
+        var p=otg||mode==8?current?.Wired:mode==7?current?.Wireless:Route;
+        if(p==null){if(mode==7)Pane(0);else Tell("当前通道不可用，请检查设备连接",true);return;}
+        if(mirrors.TryGetValue(p.Key,out var running)&&!running.HasExited){
+            if(running.MainWindowHandle!=IntPtr.Zero){ShowWindow(running.MainWindowHandle,9);FocusWindow(running.MainWindowHandle);}
+            Tell("该设备已在投屏。切换模式前请先关闭原投屏窗口");return;
+        }
+        var child=Bridge.Mirror(p,quality,audio,hid||forceHid,otg);
+        mirrors[p.Key]=child;
+        child.Exited+=(s,e)=>Window.Dispatcher.BeginInvoke(new Action(()=>{
+            if(mirrors.TryGetValue(p.Key,out var old)&&old==child){
+                mirrors.Remove(p.Key);
+                Tell(child.ExitCode==0?"投屏已结束":"投屏中断，请确认连接或关闭外设直通后重试",child.ExitCode!=0);
+            }
+            child.Dispose();
+        }));
+        child.EnableRaisingEvents=true;
+        Tell(otg?"正在启动 OTG 直通":"正在通过 "+RouteName(p)+" 启动投屏…");
+    }
+    [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int c);
+    [DllImport("user32.dll",EntryPoint="SetForegroundWindow")] static extern bool FocusWindow(IntPtr h);
+    void Pane(int type){
+        if(pairBusy)return;
+        Close();Show("Shade",true);
+        Get<Grid>("Details").IsEnabled=false;Get<Grid>("Welcome").IsEnabled=false;
+        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入"}[type]);
+        Show("WirelessPane",type==0);Show("SettingsPane",type==1);Show("UsbPane",type==2);
+        if(type==0)Switch(0);
+        if(type==1){
+            draft=quality;PaintChoice("Quality",draft);
+            Get<CheckBox>("Audio").IsChecked=audio;Get<CheckBox>("Hid").IsChecked=hid;
+            Btn("Otg").IsEnabled=current?.Wired!=null&&!current.Wired.Emulated;
+        }
+        Btn("ClosePane").Focus();
+    }
+    void Close(){
+        if(pairBusy)return;
+        Show("Shade",false);qrName=qrPassword="";
+        Get<Image>("QR").Source=null;
+        Get<PasswordBox>("Pin").Clear();Get<TextBox>("Address").Clear();
+        Get<Grid>("Details").IsEnabled=true;Get<Grid>("Welcome").IsEnabled=true;
+    }
+    void Switch(int j){
+        if(pairBusy)return;
+        qrName=qrPassword="";Get<Image>("QR").Source=null;
+        Get<PasswordBox>("Pin").Clear();Get<TextBox>("Address").Clear();lastFill="";
+        tab=j;PaintChoice("Tab",j);Show("QRPane",j==0);Show("Codes",j!=0);Show("PinRow",j==1);
+        Set("CodeHint",j==1?"在设备的「开发者选项 → 无线调试」中选择「使用配对码配对设备」。输入弹窗里的地址和六位配对码。":"适用于已授权设备。请填写无线调试主页上的 IP 地址和连接端口。此处不使用配对弹窗里的端口。");
+        Set("AddressLabel",j==1?"IP 地址和配对端口":"IP 地址和连接端口");
+        Set("SendCodeText",j==1?"配对并连接":"连接设备");
+        Set("PairStatus",j==1?"平板与电脑应接入同一局域网。配对码不会保存。":"手动断开后可以在此重新连接。");
+        serviceStamp=null;
+        if(j==0)MakeQR();else UpdatePair();
+    }
+    void MakeQR(){
+        qrName="studio-"+RandomId(8);qrPassword=RandomId(8);
+        expires=DateTime.UtcNow.AddMinutes(3);
+        using(var g=new QRCodeGenerator())
+        using(var q=g.CreateQrCode("WIFI:T:ADB;S:"+qrName+";P:"+qrPassword+";;",QRCodeGenerator.ECCLevel.M))
+        using(var png=new PngByteQRCode(q))
+        using(var mem=new MemoryStream(png.GetGraphic(7,true))){
+            var img=new BitmapImage();img.BeginInit();img.CacheOption=BitmapCacheOption.OnLoad;img.StreamSource=mem;img.EndInit();img.Freeze();
+            Get<Image>("QR").Source=img;
+        }
+        Set("PairStatus","请连接同一局域网。二维码 3 分钟内有效，关闭窗口后失效。");
+    }
+    void UpdatePair(){
+        if(!Pairing||pairBusy)return;
+        if(tab==0){
+            if(qrName.Length==0)return;
+            if(DateTime.UtcNow>=expires){qrName=qrPassword="";Get<Image>("QR").Source=null;Set("PairStatus","二维码已过期，点击上方按钮重新生成。");return;}
+            var d=data.Services.FirstOrDefault(x=>x.Pair&&x.Name==qrName);
+            if(d!=null)DoConnect(d.Address,qrPassword);
+            return;
+        }
+        var found=data.Services.Where(x=>x.Pair==(tab==1)&&!x.Name.StartsWith("studio-")).ToArray();
+        string stamp=string.Join("|",found.Select(x=>x.Address));
+        if(stamp==serviceStamp)return;
+        serviceStamp=stamp;
+        var target=Get<TextBox>("Address");
+        if(target.Text==""||target.Text==lastFill){
+            lastFill=found.Length==1?found[0].Address:"";target.Text=lastFill;
+        }
+        var area=Get<StackPanel>("Found");area.Children.Clear();
+        foreach(var d in found){
+            var addr=d.Address;
+            var b=new Button{Content="选择   "+addr+"    ·    "+d.Name.Short(22),Style=(Style)Window.Resources["Link"],HorizontalAlignment=HorizontalAlignment.Left};
+            b.Click+=(s,e)=>{target.Text=addr;lastFill=addr;};
+            area.Children.Add(b);
+        }
+    }
+    void Submit(){
+        var pin=Get<PasswordBox>("Pin").Password;
+        if(tab==1&&!Regex.IsMatch(pin,@"^[0-9]{6}$")){Set("PairStatus","请输入设备上显示的六位配对码");return;}
+        try{var a=Bridge.Endpoint(Get<TextBox>("Address").Text);DoConnect(a,tab==1?pin:null);}
+        catch(Exception ex){Set("PairStatus",ex.Message);}
+    }
+    async void DoConnect(string addr,string pass){
+        if(pairBusy)return;
+        pairBusy=true;
+        qrName=qrPassword="";Get<Image>("QR").Source=null;Get<PasswordBox>("Pin").Clear();
+        Set("PairStatus",pass!=null?"正在配对，请保持无线调试页面打开…":"正在连接设备…");
+        Btn("ClosePane").IsEnabled=false;Get<StackPanel>("WirelessPane").IsEnabled=false;
+        string message=null;
+        try{
+            message=await Task.Run(()=>Bridge.Connect(addr,pass));
+            preferUSB=false;SavePrefs();
+        }catch(Exception ex){Set("PairStatus",ex.GetBaseException().Message+(tab==0?"，请更换二维码重试":""));}
+        finally{
+            Btn("ClosePane").IsEnabled=true;Get<StackPanel>("WirelessPane").IsEnabled=true;pairBusy=false;
+            if(message!=null){Close();Tell(message);}
+            Refresh(true);
+        }
+    }
+}
+}
