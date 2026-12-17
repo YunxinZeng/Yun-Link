@@ -1,0 +1,274 @@
+{
+  "LICENSE": {
+    "source": "LICENSE",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "bbecbbede43a49a86bd13e217c4222ec58c3c2da",
+    "original": "7d7e8a194986930d8def04b617a483c73d9d4b2ae921bc7c011f1cad4d92ff3e",
+    "local": "7d7e8a194986930d8def04b617a483c73d9d4b2ae921bc7c011f1cad4d92ff3e",
+    "modified": false
+  },
+  "NOTICE": {
+    "source": "NOTICE",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "70a1657e25c01c54036c6ee77cc11baca25ea955",
+    "original": "8dfddd50fa0273ed9bb25cf9365cabd953b285527e38d7267a4110368943b7e6",
+    "local": "8dfddd50fa0273ed9bb25cf9365cabd953b285527e38d7267a4110368943b7e6",
+    "modified": false
+  },
+  "src/crypto.cpp": {
+    "source": "src/crypto.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "ab93456a1b98c3116f76b7b267c490b80d50fe11",
+    "original": "881de1919f289ac3ca3c8947b3aa08559361eba260b31a634d6bf9059f67b10d",
+    "local": "881de1919f289ac3ca3c8947b3aa08559361eba260b31a634d6bf9059f67b10d",
+    "modified": false
+  },
+  "src/crypto.h": {
+    "source": "src/crypto.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "eaf786bbee729f7868e8932aa061fe9e6084070a",
+    "original": "585e87b6371b4aa06c7d1a3b82c45433804086b0d9ad4abe2921fce18045e19f",
+    "local": "585e87b6371b4aa06c7d1a3b82c45433804086b0d9ad4abe2921fce18045e19f",
+    "modified": false
+  },
+  "src/launch_session_manager.cpp": {
+    "source": "src/launch_session_manager.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "7c1fd19178219040b03e0e8e098668e8e458387c",
+    "original": "0f676712fae3822cbaa71a3d714187b86c6a12608a388c742d60a8ca92ea0a14",
+    "local": "0f676712fae3822cbaa71a3d714187b86c6a12608a388c742d60a8ca92ea0a14",
+    "modified": false
+  },
+  "src/launch_session_manager.h": {
+    "source": "src/launch_session_manager.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "3ed3078ff5d095ae0ab91a6cc252bd9db4981094",
+    "original": "e17aca1dd505d11753c1d249f57a0765dfe5fe3c02e40c51c9bdbe98548cbcc1",
+    "local": "e17aca1dd505d11753c1d249f57a0765dfe5fe3c02e40c51c9bdbe98548cbcc1",
+    "modified": false
+  },
+  "src/clipboard_bridge.cpp": {
+    "source": "src/clipboard_bridge.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "ad871583292e7f1289696282a5dd36d99e5bb941",
+    "original": "efec787b08d4ab1ba62eaed822a4f24380351866c375fdcaabeb2b7000be113f",
+    "local": "efec787b08d4ab1ba62eaed822a4f24380351866c375fdcaabeb2b7000be113f",
+    "modified": false
+  },
+  "src/clipboard_bridge.h": {
+    "source": "src/clipboard_bridge.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "f15b2b697ff04156087a296218c4c44accddea5f",
+    "original": "6f62e654587043d6269fc0ecf41090cf1c55f45e6e29aa5a8cb093ee31e34a7e",
+    "local": "6f62e654587043d6269fc0ecf41090cf1c55f45e6e29aa5a8cb093ee31e34a7e",
+    "modified": false
+  },
+  "src/streaming/bitrate.cpp": {
+    "source": "src/streaming/bitrate.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "b2d9d8407c05bd9d6ed4d4c570447d569210fc97",
+    "original": "70c226a46af304747041b4b57662c0c7f6e3fbb85bcaa5340dafc4f19f1ec584",
+    "local": "70c226a46af304747041b4b57662c0c7f6e3fbb85bcaa5340dafc4f19f1ec584",
+    "modified": false
+  },
+  "src/streaming/bitrate.h": {
+    "source": "src/streaming/bitrate.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "b7b3cbff17e94991a151157673e8642b5f5936bb",
+    "original": "cd54a45d7183ab155546f52175b5e2fd28a62b8a9f9132805984dcb55761d155",
+    "local": "cd54a45d7183ab155546f52175b5e2fd28a62b8a9f9132805984dcb55761d155",
+    "modified": false
+  },
+  "src/streaming/fec.cpp": {
+    "source": "src/streaming/fec.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "39dec978464d16bf987269c0f5995da21fd09500",
+    "original": "e5e3691049a85cc5e2da09d8b5350a9ea2a9a5a0751b6c0714dd8deace13f92c",
+    "local": "e5e3691049a85cc5e2da09d8b5350a9ea2a9a5a0751b6c0714dd8deace13f92c",
+    "modified": false
+  },
+  "src/streaming/fec.h": {
+    "source": "src/streaming/fec.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "b4321e6fdc2489d7a49a1103574ce34625439daa",
+    "original": "084938dc26167aab480ec046dca7e1f1c5585aed189feaf10ae59b67d5506351",
+    "local": "084938dc26167aab480ec046dca7e1f1c5585aed189feaf10ae59b67d5506351",
+    "modified": false
+  },
+  "src/streaming/client_framerate.h": {
+    "source": "src/streaming/client_framerate.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "4ea5f95c93d4b6767c9fd424022fe0a761e219fe",
+    "original": "c74f2d5822703fb0aa6be48b6341bd37fb5468828eb90a582d5600559a4d7e9a",
+    "local": "c74f2d5822703fb0aa6be48b6341bd37fb5468828eb90a582d5600559a4d7e9a",
+    "modified": false
+  },
+  "src/rtsp_limits.h": {
+    "source": "src/rtsp_limits.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "10b4f2fe5d1f18ae13e13b4eb099ea01cf19af7f",
+    "original": "a6e8f81a9b9b290cd6bf22bd3d8748f618bef06dae3a6eab4fd553e9ae396fe1",
+    "local": "a6e8f81a9b9b290cd6bf22bd3d8748f618bef06dae3a6eab4fd553e9ae396fe1",
+    "modified": false
+  },
+  "moonlight-common-c/LICENSE.txt": {
+    "source": "LICENSE.txt",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "blob": "03dfa3ef8f18c254968ccccd2df010f74d6344eb",
+    "original": "91dce0f5e08fded79f0eaecd83d8eef8611ed82dfdac4a0eedcbcdcb5f5eb3c8",
+    "local": "91dce0f5e08fded79f0eaecd83d8eef8611ed82dfdac4a0eedcbcdcb5f5eb3c8",
+    "modified": false
+  },
+  "moonlight-common-c/src/RtspParser.c": {
+    "source": "src/RtspParser.c",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "blob": "24a25d546a358e929ecc1720d5e42a295b6c15d8",
+    "original": "e1e0d3d3cf19f936363aef2efda13a588486f22e3ca3d547cf29ef46b78f3b66",
+    "local": "e1e0d3d3cf19f936363aef2efda13a588486f22e3ca3d547cf29ef46b78f3b66",
+    "modified": false
+  },
+  "moonlight-common-c/src/Rtsp.h": {
+    "source": "src/Rtsp.h",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "blob": "bd005f9f4cd1f61bbee27a3baf6e8c64a1f1a94a",
+    "original": "b328be42d7bea5c5b9dbe5df3984fd13f42866e626f632238bbceafb8d56261b",
+    "local": "b328be42d7bea5c5b9dbe5df3984fd13f42866e626f632238bbceafb8d56261b",
+    "modified": false
+  },
+  "moonlight-common-c/src/Platform.h": {
+    "source": "src/Platform.h",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "blob": "f2198649b8424f72b826ac0b6920339b0439b70b",
+    "original": "f7065361eae4f6a7171bfc934e792cc6913d777d82ba5f8f58a98b5c94b3c86e",
+    "local": "f7065361eae4f6a7171bfc934e792cc6913d777d82ba5f8f58a98b5c94b3c86e",
+    "modified": false
+  },
+  "moonlight-common-c/src/Limelight.h": {
+    "source": "src/Limelight.h",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "blob": "e160c386d750ca841ba135e9d892b20371b9eb25",
+    "original": "026645bd6415a943c0420b3628bd954013ba701c903bacfc880ee5e307384720",
+    "local": "026645bd6415a943c0420b3628bd954013ba701c903bacfc880ee5e307384720",
+    "modified": false
+  },
+  "moonlight-common-c/src/PyrowaveProtocol.h": {
+    "source": "src/PyrowaveProtocol.h",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "blob": "aa9dfaf06356e0e47931914ef5820efb89932f97",
+    "original": "5e90001c40cab030a27917c8ae66165f559bb26ca79fc2b68ab5581e71b64bb7",
+    "local": "5e90001c40cab030a27917c8ae66165f559bb26ca79fc2b68ab5581e71b64bb7",
+    "modified": false
+  },
+  "src/utility.h": {
+    "source": "src/utility.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "de3b98c70199578c7df5d0e8d27ad3e8a378b099",
+    "original": "d64213d388cc01ed8ca283b041654223ea8f09458b11730c0d7b98b6575de8f7",
+    "local": "c7be0e51ac47991b6c2593c863418e32b9a3c14bf1ea46737f78d483d8b1e1e2",
+    "modified": true
+  },
+  "src/rtsp.h": {
+    "source": "src/rtsp.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "bc26f1eebccc0b0f88ce8faeda4f1f84990f13cd",
+    "original": "e69470fd473f0e517cfa179425aa2c714e946d6bd08a649698c91690a426172c",
+    "local": "43c52feb31bee3802d7614b3500da41ac6176a65bb035c294ef94a76b81a8cb4",
+    "modified": true
+  },
+  "src/video.h": {
+    "source": "src/video.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "a1348dc03b10d6289f0c51e9b6530a13a6e093fb",
+    "original": "dd039e76e478dbdc39d511af1da972e26221fa575a551d8538e11fdb42c2bd06",
+    "local": "4911f76b6d7a714c37cf62e8f96b722727dc9dff823e99d362c7848bd9cfaeb6",
+    "modified": true
+  },
+  "src/rtsp.cpp": {
+    "source": "src/rtsp.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "772c6681673974fd9ae895171d1e9f5200b80f3a",
+    "original": "dcbdf1e6529b1effcda4466a06b950b067f6077f9f7825904f08a2eda78362cd",
+    "local": "d47b50bc38182d637ea126da3d8c3c617025d7a28cdee71207a547826541432e",
+    "modified": true
+  },
+  "src/nvhttp.h": {
+    "source": "src/nvhttp.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "d361146c420ef1411718c6bbd1e95785b8272d6e",
+    "original": "57666f1327333af74645ddb4998e232cbb661d4565b5f006712cd6dc6ebfb395",
+    "local": "b19d5c54fc8a4a2de62471724567cca7c5ccae33e64ecd8190a0810dcfb06b95",
+    "modified": true
+  },
+  "src/platform/common.h": {
+    "source": "src/platform/common.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "52bef071129594656ad10bf302f45ee3e0057549",
+    "original": "7f67249aaa74e537c9218d48657b09fc7a396d171a595b30b8917371198d74be",
+    "local": "eabeccb700e33d6744ccd3f69fa229c6d386b6238c25b64d569251f1f87e0b29",
+    "modified": true
+  },
+  "src/platform/windows/display.h": {
+    "source": "src/platform/windows/display.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "50a21ad2f57e432247245f6d3a6b40dcf7884786",
+    "original": "59d54bd20196f38ef962964ba7ce9fa2e61d3eb8980375b00086f998282e0e44",
+    "local": "e968c07f338467bc861c0b8bf84bb50a019a1ecbf40d8e4a1282e0e949c4bc88",
+    "modified": true
+  },
+  "src/platform/windows/display_vram.cpp": {
+    "source": "src/platform/windows/display_vram.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "0abc80016b8ec296f2022e2ac245b50582130193",
+    "original": "1d1a62b6f6fae88c3d85ed0e425a8d80d6f3da7cedcec2fa5474b82c84cdd077",
+    "local": "03438eb781bdf6b39ebd555bf594296194f775fa243ba002afd4a7f6d7b623f3",
+    "modified": true
+  },
+  "src/platform/windows/display_base.cpp": {
+    "source": "src/platform/windows/display_base.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "b540e4f1fc070a463f252d60c73570468ccf08f5",
+    "original": "4d50bef238527a3495a3dc5484371cc3ee987b34db239e3e62699f78cb2fb31e",
+    "local": "7b32f94db59bc44514334825a71f10efb4b5b26f49e2851bb14bc17ea03b87e7",
+    "modified": true
+  },
+  "src/client_session_revocation.h": {
+    "source": "src/client_session_revocation.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "dd24067442495de021f5c5a4103624c97440caea",
+    "original": "1a690aa73bce181e194e25e5b603e3fef988191d86b88f289c9400b9b1383a80",
+    "local": "1a690aa73bce181e194e25e5b603e3fef988191d86b88f289c9400b9b1383a80",
+    "modified": false
+  },
+  "src/uuid.h": {
+    "source": "src/uuid.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "44b1ab71dad4655824c18729d202a673c9f7d1b5",
+    "original": "dca9d91cb10f254c7e44a6bcfe07cf0fba579a7590cbe3de0077690b45bd47ef",
+    "local": "2c0a9394130f4e244e0307a428ee72c3b3d8eb01b3aa18b67b5b36d75ceb371f",
+    "modified": true
+  },
+  "src/client_family.h": {
+    "source": "src/client_family.h",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "e9067047c6b655bd5e612c33fb39f5cdeca6347d",
+    "original": "f1ae105619313b81a4c17bb9d174fb73aa0c6321cd8eb3f47d491db5155cc326",
+    "local": "bfb23926b7d97472dcfbb0d4a71f0ea409947507e1b2d8787a3277ebd03d3d58",
+    "modified": true
+  },
+  "src/client_family.cpp": {
+    "source": "src/client_family.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "4339453387932471f31b8f7490ecc823aae28dc2",
+    "original": "541279b453f6534ba6a072c743265a738bc3a166b71cce562240e0d3f5441695",
+    "local": "161dd88f2b8528478a5c210f7fd9b6aa9a02b69ba4b66fe73b4a9f1b80d4b90f",
+    "modified": true
+  },
+  "src/nvhttp/pairing.cpp": {
+    "source": "src/nvhttp/pairing.cpp",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "blob": "51226f8469afd08994d8e0625097549c80049c3f",
+    "original": "58e0e2c187a9bef755c831688063b71c4245e3d6ed0a2dea97735e96824924dd",
+    "local": "1e20ba52fbcfc9de9dd9772c1fd61ee5884b69ed0347c610781e45b0fdefe47a",
+    "modified": true
+  }
+}

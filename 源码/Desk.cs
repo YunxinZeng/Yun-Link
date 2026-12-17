@@ -21,7 +21,8 @@ using QRCoder;
 using Brushes=System.Windows.Media.Brushes;
 
 [assembly:AssemblyTitle("安卓设备管理面板")]
-[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyVersion("1.2.2.0")]
+[assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyProduct("Android Desk")]
 
 namespace DroidDesk {
@@ -29,7 +30,20 @@ internal static class Program {
     [DllImport("user32.dll",CharSet=CharSet.Unicode)]static extern uint RegisterWindowMessage(string msg);
     [DllImport("user32.dll")] static extern bool PostMessage(IntPtr hwnd,uint msg,IntPtr wp,IntPtr lp);
     [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
-    internal static readonly uint ActivateMessage=RegisterWindowMessage("AndroidDesk_Activate_2F28C19A");
+    internal static readonly uint ActivateMessage=RegisterWindowMessage("AndroidDesk_Activate_2F28C19A_Link");
+    #if LOCAL_TEST
+    const string Single=@"Local\AndroidDesk-C42DF3E2-Lab122R5";
+#else
+    // Activation below targets the same executable. Match that scope for parallel installations.
+    static string Single {
+        get {
+            using(var sha=SHA256.Create()){
+                var path=Assembly.GetExecutingAssembly().Location.ToUpperInvariant();
+                return @"Local\AndroidDesk-C42DF3E2-Link-"+BitConverter.ToString(sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(path)));
+            }
+        }
+    }
+#endif
     static readonly string[] commands={"--home","--wireless","--usb","--mirror","--hid","--otg","--terminal","--wifi-mirror","--usb-mirror","--usb-hid","--wifi-hid","--wireless-terminal","--usb-terminal"};
     public static void ResolveQR(){
         AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{
@@ -39,15 +53,21 @@ internal static class Program {
         };
     }
     [STAThread] public static void Main(string[] args) {
+#if HOST_CHECK
+        Environment.ExitCode = args.Length == 1 && args[0] == "--verify-host" ? HostCore.Verify() : 2;
+        return;
+#else
+        LocalFileEndpoint.EnableLongPaths();
         ResolveQR();
         int cmd=Math.Max(0,Array.IndexOf(commands,args.FirstOrDefault()));
         bool fresh;
-        using(var guard=new Mutex(true,@"Local\AndroidDesk-C42DF3E2",out fresh)){
+        using(var guard=new Mutex(true,Single,out fresh)){
             if(!fresh){
                 var me=Process.GetCurrentProcess();
                 for(int i=0;i<25;i++){
                     foreach(var p in Process.GetProcessesByName(me.ProcessName)){
                         if(p.Id==me.Id||p.SessionId!=me.SessionId||p.MainWindowHandle==IntPtr.Zero)continue;
+                        try{if(!string.Equals(p.MainModule.FileName,me.MainModule.FileName,StringComparison.OrdinalIgnoreCase))continue;}catch{continue;}
                         PostMessage(p.MainWindowHandle,ActivateMessage,(IntPtr)cmd,IntPtr.Zero);
                         SetForegroundWindow(p.MainWindowHandle);
                         return;
@@ -59,13 +79,19 @@ internal static class Program {
             try {
                 var app=new Application();
                 var main=new Desk(cmd);
+#if LOCAL_TEST
+                if(args.Length==3&&args[0]=="--verify-core"){
+                    main.StartCoreCheck(args[1],args[2]);
+                }
+#endif
                 app.Run(main.Window);
             }catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"安卓设备管理面板",MessageBoxButton.OK,MessageBoxImage.Warning);}
         }
+#endif
     }
 }
 
-internal class Desk {
+internal partial class Desk {
     public readonly Window Window;
     Snapshot data=new Snapshot();
     Device current;
@@ -74,8 +100,31 @@ internal class Desk {
     string selected="",listVersion="",qrName="",qrPassword="",serviceStamp="",lastFill="";
     DateTime expires, noticeUntil;
     readonly string prefs=Path.Combine(Bridge.Screen,"settings.ini");
+#if LOCAL_TEST
+    bool autoUpdates=false;
+#else
     bool autoUpdates=true;
+#endif
     bool checkingUpdate;
+    readonly List<FileManagerWindow> browsers=new List<FileManagerWindow>();
+    internal void BrowseFiles(bool send){
+        if(!File.Exists(Bridge.Adb)){ChooseDeviceTools();return;}
+        var port=Route;
+        if(port==null){
+            Tell("请先选择已授权的设备",true);
+            return;
+        }
+        var view=browsers.FirstOrDefault(x=>x.Active&&x.Bound.Same(port));
+        if(view==null){
+            view=new FileManagerWindow(Window,port,()=>Route);
+            browsers.Add(view);
+            view.Window.Closed+=(s,e)=>browsers.Remove(view);
+            view.Window.Show();
+        }
+        if(view.Window.WindowState==WindowState.Minimized)view.Window.WindowState=WindowState.Normal;
+        view.Window.Activate();
+        if(send)view.SendFiles();
+    }
     const string Releases="https://github.com/YunxinZeng/AndroidDesk/releases/latest";
     readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.5)};
     T Get<T>(string name) where T:class=>(T)Window.FindName(name);
@@ -96,10 +145,13 @@ internal class Desk {
         pending=cmd;
         using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
             Window=(Window)XamlReader.Load(resource);
+        Window.Title="AndroidDesk 1.2.2 · 协同测试版 Link 5.4";
+        Set("Edition","ANDROID  DESK   /   LINK 5.4");
         var work=SystemParameters.WorkArea;
         Window.MinHeight=Math.Min(work.Height,Window.MinHeight);
         Window.MinWidth=Math.Min(work.Width,Window.MinWidth);
         if(work.Height<735||work.Width<1000)Window.WindowState=WindowState.Maximized;
+        Window.SizeChanged+=(s,e)=>Get<DockPanel>("SettingsPane").MaxHeight=Math.Max(180,Math.Min(510,Window.ActualHeight-140));
         LoadPrefs();
         Set("Service","ADB  "+Bridge.Version+"   启动中");
         Window.SourceInitialized+=(s,e)=>{
@@ -112,17 +164,27 @@ internal class Desk {
                 return IntPtr.Zero;
             });
         };
-        Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();if(autoUpdates)CheckUpdate(false);};
+        Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();RestoreNetwork();if(autoUpdates)CheckUpdate(false);};
+        Window.Closing+=(s,e)=>{
+            if(browsers.Any(x=>x.Running)){
+                e.Cancel=true;
+                foreach(var browser in browsers.Where(x=>x.Running).ToList())browser.Window.Close();
+                Tell("请等待传输安全停止后再退出");
+            }
+        };
         Window.Closed+=(s,e)=>{timer.Stop();qrPassword=null;};
         timer.Tick+=(s,e)=>Refresh();
         Window.PreviewKeyDown+=(s,e)=>{
+            if(!Open&&e.Key==Key.E&&Keyboard.Modifiers==ModifierKeys.Control){BrowseFiles(false);e.Handled=true;}
             if(e.Key==Key.F5){Refresh(true);e.Handled=true;}
             if(e.Key==Key.Escape&&Open){Close();e.Handled=true;}
             if(e.Key==Key.Enter&&Pairing&&tab!=0&&!pairBusy){Submit();e.Handled=true;}
         };
-        On("Pair",()=>Pane(0));On("NewWireless",()=>Pane(0));On("NewUSB",()=>Pane(2));
+        On("Files",()=>BrowseFiles(false));On("SendFiles",()=>BrowseFiles(true));
+        On("Pair",()=>Pane(File.Exists(Bridge.Adb)?0:3));On("NewWireless",()=>Pane(File.Exists(Bridge.Adb)?0:3));On("NewUSB",()=>{if(File.Exists(Bridge.Adb))Pane(2);else ChooseDeviceTools();});
         On("Folder",()=>Browse(Bridge.Root));On("Album",()=>Browse(Bridge.Saved));
         On("Scan",()=>Refresh(true));On("Mirror",()=>Mirror());On("Options",()=>Pane(1));
+        SetupAccess();
         On("Console",()=>{if(Route!=null)Bridge.Terminal(Route);});
         On("Shot",()=>{var port=Route;if(port!=null)Run(()=>Bridge.Capture(port));});
         On("AirAction",()=>{
@@ -153,6 +215,7 @@ internal class Desk {
     void Command(int c){
         if(busy||pairBusy){Tell("操作进行中，请稍候");return;}
         if(c==0){Close();return;}
+        if(!File.Exists(Bridge.Adb)){Tell("请先在设备总览点「选择设备工具」接入 ADB。",true);return;}
         if(c==1){Pane(0);return;}
         if(c==2){Pane(2);return;}
         if(current?.Ready!=true){if(c==7||c==10||c==11)Pane(0);else Tell("请先连接并选择要控制的安卓设备",true);return;}
@@ -177,6 +240,7 @@ internal class Desk {
         if(p.Length>5)autoUpdates=p[5]=="1";
     }
     void SavePrefs(){
+        Directory.CreateDirectory(Bridge.Screen);
         File.WriteAllLines(prefs,new[]{quality.ToString(),audio?"1":"0",hid?"1":"0",preferUSB?"1":"0",selected,autoUpdates?"1":"0"});
     }
     async void CheckUpdate(bool manual){
@@ -188,7 +252,7 @@ internal class Desk {
             var tag=await Task.Run(()=>{
                 var request=System.Net.WebRequest.CreateHttp(
                     "https://api.github.com/repos/YunxinZeng/AndroidDesk/releases/latest");
-                request.UserAgent="AndroidDesk/1.1.0";
+                request.UserAgent="AndroidDesk/1.2.2";
                 request.Timeout=8000;
                 request.ReadWriteTimeout=8000;
                 using(var response=request.GetResponse())
@@ -212,14 +276,50 @@ internal class Desk {
         }
     }
     static void Browse(string p){ Directory.CreateDirectory(p); Process.Start("explorer.exe","\""+p.TrimEnd('\\')+"\"");}
-    Port Route=>current?.Route(preferUSB);
+    internal Port Route=>current?.Route(preferUSB);
     void Tell(string text,bool error=false){
         Set("Notice",text);
         Txt("Notice").Foreground=Color(error?"#B74034":"#41618E");
         noticeUntil=DateTime.UtcNow.AddSeconds(error?12:6);
     }
+    void ChooseDeviceTools(){
+        var picker=new Microsoft.Win32.OpenFileDialog{
+            Filter="Android 调试桥 (adb.exe)|adb.exe",Title=@"仅本次使用 · 请选择可信 AndroidDesk 工具目录中的 adb\adb.exe",
+            CheckFileExists=true,Multiselect=false
+        };
+        if(picker.ShowDialog(Window)!=true)return;
+        if(File.Exists(Bridge.Adb)||polling||busy||pairBusy)return;
+        Bridge.UseDeviceTools(picker.FileName);
+        noticeUntil=DateTime.MinValue;
+        Set("Notice","本次已接入设备工具，正在查找已授权设备");
+        Refresh(true);
+    }
+    bool toolsMissing;
     async void Refresh(bool force=false){
         if(polling||busy||pairBusy){if(force)redraw=true;return;}
+        if(!File.Exists(Bridge.Adb)){
+            if(!toolsMissing){
+                current=null;listVersion="";toolsMissing=true;
+                foreach(var view in browsers)view.Observe(null);
+                var list=Get<StackPanel>("DeviceList");
+                list.Children.Clear();
+                var connect=new Button{Style=(Style)Window.Resources["Side"],Content="接入 ADB 设备工具"};
+                connect.Click+=(sender,args)=>Btn("NewUSB").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                list.Children.Add(connect);
+                Controls();
+            }
+            Set("Count","0");
+            Show("Welcome",true);Show("Details",false);Show("LinkCard",false);
+            Set("Service","局域网模式   ·   免调试");
+            Show("Pair",false);Set("NewWirelessText","连接我的电脑");
+            Set("NewUSBText","选择设备工具");
+            Btn("Files").IsEnabled=true;
+            PaintLanHome();
+            if(force)Tell("文件管理、投屏和截图需要 ADB，请点「选择设备工具」。");
+            return;
+        }
+        if(toolsMissing){toolsMissing=false;Bridge.ReadVersion();}
+        Show("Pair",true);Set("PairText","无线连接");Set("NewWirelessText","无线连接");Set("NewUSBText","USB 接入方法");
         polling=true;
         if(force)Btn("Scan").IsEnabled=false;
         try {
@@ -230,6 +330,7 @@ internal class Desk {
             if(Pairing)UpdatePair();
             if(pending!=0){var c=pending;pending=0;Command(c);}
         }catch(Exception ex){
+            foreach(var view in browsers)view.Observe(null);
             Set("Service","ADB 未响应");
             Get<System.Windows.Shapes.Ellipse>("ServerLight").Fill=Color("#FF967D");
             Tell(ex.GetBaseException().Message,true);
@@ -243,6 +344,7 @@ internal class Desk {
         finally{busy=false;Controls();Refresh(true);}
     }
     void Controls(){
+        Btn("Files").IsEnabled=Btn("SendFiles").IsEnabled=current?.Ready==true;
         foreach(var id in new[]{"AirAction","CableAction","Shot","Mirror","Console"})Btn(id).IsEnabled=!busy&&current?.Ready==true;
     }
     void State(string name,bool on) {
@@ -259,7 +361,7 @@ internal class Desk {
     string RouteName(Port p)=>p.Emulated?"模拟器":p.Wifi?"无线":"USB";
     string DayStatus(Device d)=>d.Status=="unauthorized"||d.Status=="authorizing"?"等待授权":d.Status=="offline"?"设备离线":"等待设备";
     void DrawList() {
-        var signature=selected+";"+string.Join("|",data.Devices.Select(x=>x.Id+x.Label+x.Status+x.Wireless?.Address+x.Wired?.Address));
+        var signature=selected+";"+string.Join("|",data.Devices.Select(x=>x.Id+x.Label+x.Info?.Tablet+x.Status+x.Wireless?.Address+x.Wired?.Address));
         if(signature==listVersion)return;
         listVersion=signature;
         var list=Get<StackPanel>("DeviceList");list.Children.Clear();
@@ -268,13 +370,13 @@ internal class Desk {
             var button=new Button{Style=(Style)Window.Resources["Side"],Height=72,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,0,7,0),Margin=new Thickness(0,0,0,7),ToolTip=d.Label+"  ·  "+d.Id};
             if(active){button.Background=Color("#253D66");button.BorderBrush=Color("#375787");}
             var row=new DockPanel();
-            var icon=new TextBlock{FontFamily=new FontFamily("Segoe MDL2 Assets"),Text=d.Wired?.Emulated==true?"\uE7F4":d.Info?.Model=="TB324ZC"?"\uE70A":"\uE8EA",FontSize=21,Foreground=Color(active?"#81B4FF":"#ADC4E8"),Margin=new Thickness(1,0,11,0),VerticalAlignment=VerticalAlignment.Center};
+            var icon=new TextBlock{FontFamily=new FontFamily("Segoe MDL2 Assets"),Text=d.Info?.Glyph??"\uE8EA",FontSize=21,Foreground=Color(active?"#81B4FF":"#ADC4E8"),Margin=new Thickness(1,0,11,0),VerticalAlignment=VerticalAlignment.Center};
             row.Children.Add(icon);
             var label=new StackPanel{VerticalAlignment=VerticalAlignment.Center};
             label.Children.Add(new TextBlock{Text=d.Info?.Model=="TB324ZC"&&d.Label.StartsWith("联想AI平板 ")?d.Label.Substring(7):d.Label,TextTrimming=TextTrimming.CharacterEllipsis,FontSize=14,FontWeight=FontWeights.SemiBold,Foreground=Brushes.White});
             var status=new StackPanel{Orientation=Orientation.Horizontal,Margin=new Thickness(0,6,0,0)};
             status.Children.Add(new System.Windows.Shapes.Ellipse{Width=6,Height=6,Fill=Color(d.Ready?"#54DBAD":"#F5C666"),Margin=new Thickness(0,0,7,0)});
-            status.Children.Add(new TextBlock{Text=d.Ready?(d.Wireless!=null?(d.Wired!=null?"Wi-Fi  +  USB":"Wi-Fi"):RouteName(d.Wired)):DayStatus(d),Foreground=Color("#BDD0F1"),FontSize=12});
+            status.Children.Add(new TextBlock{Text=d.Ready?(d.Wireless!=null?(d.Wired!=null?"Wi-Fi + USB":"Wi-Fi"):RouteName(d.Wired))+" · "+FileNames.Badge(d.Id):DayStatus(d),Foreground=Color("#BDD0F1"),FontSize=12});
             label.Children.Add(status);row.Children.Add(label);button.Content=row;
             string key=d.Id;
             button.Click+=(s,e)=>{selected=key;Draw();SavePrefs();};
@@ -285,8 +387,14 @@ internal class Desk {
     void Draw() {
         current=data.Devices.FirstOrDefault(x=>x.Id==selected)??data.Devices.FirstOrDefault();
         if(current!=null)selected=current.Id;
+        foreach(var view in browsers)view.Observe(Route);
         Set("Count",data.Devices.Count.ToString());
         DrawList();
+        Show("LinkCard",data.WirelessLink.Length>0);
+        Set("PcLink",data.WirelessLink);
+        Set("PcRadio","本机 "+data.WirelessMode);
+        Set("PcRates",data.WirelessInfo);
+        Show("PcRates",data.WirelessInfo.Length>0);
         Set("Time",DateTime.Now.ToString("HH:mm:ss")+"  更新");
         Show("Welcome",current?.Ready!=true);Show("Details",current?.Ready==true);
         Controls();
@@ -300,29 +408,46 @@ internal class Desk {
         var d=current;var u=d.Wired;var w=d.Wireless;var h=d.Info;
         var r=Route;
         Set("MainName",h.Name);
+        Txt("MainName").ToolTip=h.Name;
+        Set("RadioTitle",r.Wifi?"无线链路":"连接通道");
+        Set("RadioValue",r.Emulated?"模拟器":r.Wifi?h.Radio:"USB");
+        string rate=h.TxMbps>0&&h.RxMbps>0?"↑ "+h.TxMbps+"   ↓ "+h.RxMbps+" Mbps":h.Band;
+        Set("RadioDetail",r.Emulated?"本机环境":!r.Wifi?"数据线直连":rate==""?"无线调试":rate);
+        Txt("RadioDetail").ToolTip="设备上报的收发链路速率，实际速度请查看传输中心";
         Txt("MainName").FontSize=h.Name.Length>19?21:25;
         Set("LinkName",RouteName(r)+"已连接");
-        Set("HeroIcon",r.Wifi?"\uE701":"\uE88E");
-        Set("ModelTag",h.Model);
+        Set("HeroIcon",r.Emulated?"\uE7F4":r.Wifi?"\uE701":"\uE88E");
+        if((Get<Canvas>("TabletArt").Visibility==Visibility.Visible)!=h.Tablet&&SystemParameters.ClientAreaAnimation){
+            var art=Get<Canvas>(h.Tablet?"TabletArt":"PhoneArt");
+            art.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.4,1,TimeSpan.FromMilliseconds(200)));
+        }
+        Show("PhoneArt",!h.Tablet);Show("TabletArt",h.Tablet);
+        Set("CableIcon",r.Emulated?"\uE7F4":"\uE88E");
+        Set("CableTitle",r.Emulated?"模拟器通道":"USB 调试");
+        Btn("CableAction").Visibility=r.Emulated?Visibility.Collapsed:Visibility.Visible;
+        Show("PreferenceBox",!r.Emulated);
+        Btn("AirAction").Visibility=r.Emulated?Visibility.Collapsed:Visibility.Visible;
+        Set("ModelTag",(h.Tablet?"平板":"手机")+"   /   "+h.Model);
         Set("SystemInfo","Android "+h.Android+"    ·    API "+h.Api+"    ·    "+h.Maker);
         Set("BatteryIcon",h.Charge==2?"\uE83E":"\uE850");
         Set("Battery",h.Level<0?"—":h.Level+"%");
         Set("Charge",h.Charge==2?"充电中":h.Charge==5?"已充满":"");
         Bar("Battery",h.Level/100.0);
-        Set("Storage",h.Total<1?"—":h.Used.ToString("0.#")+" / "+h.Total.ToString("0")+" GiB");
+        Set("Storage",h.Total<1?"—":h.Used.ToString("0.#")+" / "+h.Total.ToString("0.#")+" GiB");
+        Txt("Storage").ToolTip=h.Total<1?"暂未读到存储容量":"已用 / 总容量，剩余 "+Math.Max(0,h.Total-h.Used).ToString("0.#")+" GiB";
         Bar("Storage",h.Total==0?0:h.Used/h.Total);
         Set("Display",h.Size);Set("Density",h.Dpi==""?h.Model:h.Dpi+" dpi");
         State("PreferUSB",preferUSB);State("PreferWifi",!preferUSB);
-        Set("AirAddr",w!=null?(data.Services.FirstOrDefault(x=>!x.Pair&&w.Address.StartsWith(x.Name+"."))?.Address??w.Address):h.Ip.Length>0?h.Ip:"未连接 Wi-Fi");
+        Set("AirAddr",r.Emulated?"模拟器独立连接":w!=null?(data.Services.FirstOrDefault(x=>!x.Pair&&w.Address.StartsWith(x.Name+"."))?.Address??w.Address):h.Ip.Length>0?h.Ip:"未连接 Wi-Fi");
         Set("CableAddr",u?.Address??"可随时接入数据线");
-        Set("AirState",w==null?"未连接":r==w?"使用中":"已连接");
+        Set("AirState",r.Emulated?"不适用":w==null?"未连接":r==w?"使用中":"已连接");
         Set("CableState",u==null?"未连接":r==u?"使用中":"已授权");
         Txt("AirState").Foreground=Color(w==null?"#7889A1":"#087F68");
         Txt("CableState").Foreground=Color(u==null?"#7889A1":"#087F68");
         Set("AirActionText",w!=null?"断开无线":u!=null&&h.Api>=30&&!u.Emulated?"开启无线":"无线连接");
         Set("CableActionText",u==null?"接入方法":r==u?"连接说明":"切换 USB");
         if(DateTime.UtcNow>noticeUntil){
-            Set("Notice",data.Devices.Any(x=>!x.Ready)?"有设备等待确认，请查看左侧设备列表":r.Wifi?"无线调试已就绪，可以拔掉数据线":"已选择 "+RouteName(r)+" 连接");
+            Set("Notice",data.Devices.Any(x=>!x.Ready)?"有设备等待确认，请查看左侧设备列表":r.Wifi?(u==null?"无线传输已就绪 · 无需连接数据线":"无线调试已就绪，可以拔掉数据线"):"已选择 "+RouteName(r)+" 连接");
             Txt("Notice").Foreground=Color("#60718A");
         }
     }
@@ -334,6 +459,9 @@ internal class Desk {
         if(mirrors.TryGetValue(p.Key,out var running)&&!running.HasExited){
             if(running.MainWindowHandle!=IntPtr.Zero){ShowWindow(running.MainWindowHandle,9);FocusWindow(running.MainWindowHandle);}
             Tell("该设备已在投屏。切换模式前请先关闭原投屏窗口");return;
+        }
+        if(!File.Exists(Bridge.Scrcpy)){
+            Tell("缺少投屏工具，请在工具目录中补齐 Screen control miracast 文件夹。",true);return;
         }
         var child=Bridge.Mirror(p,quality,audio,hid||forceHid,otg);
         mirrors[p.Key]=child;
@@ -353,8 +481,9 @@ internal class Desk {
         if(pairBusy)return;
         Close();Show("Shade",true);
         Get<Grid>("Details").IsEnabled=false;Get<Grid>("Welcome").IsEnabled=false;
-        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入"}[type]);
-        Show("WirelessPane",type==0);Show("SettingsPane",type==1);Show("UsbPane",type==2);
+        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入","跨端协同"}[type]);
+        Show("WirelessPane",type==0);Show("SettingsPane",type==1);Show("UsbPane",type==2);Show("AccessPane",type==3);
+        if(type==3)PrepareAccess();
         if(type==0)Switch(0);
         if(type==1){
             Get<CheckBox>("AutoUpdates").IsChecked=autoUpdates;
@@ -366,7 +495,7 @@ internal class Desk {
     }
     void Close(){
         if(pairBusy)return;
-        Show("Shade",false);qrName=qrPassword="";
+        HideInvite();Show("Shade",false);qrName=qrPassword="";
         Get<Image>("QR").Source=null;
         Get<PasswordBox>("Pin").Clear();Get<TextBox>("Address").Clear();
         Get<Grid>("Details").IsEnabled=true;Get<Grid>("Welcome").IsEnabled=true;

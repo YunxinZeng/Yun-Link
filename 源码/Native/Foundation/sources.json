@@ -1,0 +1,377 @@
+{
+  "LICENSE": {
+    "blob": "bbecbbede43a49a86bd13e217c4222ec58c3c2da",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/LICENSE"
+  },
+  "NOTICE": {
+    "blob": "70a1657e25c01c54036c6ee77cc11baca25ea955",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/NOTICE"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/attributes.h": {
+    "blob": "b80c716037195de43fa89c1ce8ef17ff675adb3e",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/attributes.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/avconfig.h": {
+    "blob": "c289fbb551c1f89b72e8090b81139d8fb745af08",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/avconfig.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/avutil.h": {
+    "blob": "1eeaf78830b26bde5594ae9960c8a8d1512b7314",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/avutil.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/buffer.h": {
+    "blob": "43f558ed57a4267739206c0e140254439b2418d2",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/buffer.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/channel_layout.h": {
+    "blob": "5b348851511684dcb2373901844170b009359193",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/channel_layout.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/common.h": {
+    "blob": "13229d99ea6a2ef43f91d54d1abe435b9bca281b",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/common.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/dict.h": {
+    "blob": "4423c5004b221fd1911d3a1773344f9f70fbd82c",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/dict.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/error.h": {
+    "blob": "74bc6d7a57fc127f327c578563a49ef2eadfd146",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/error.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/frame.h": {
+    "blob": "866ff382b047b02d7ffbd0d00d9dcbf74ef2e139",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/frame.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/hdr_dynamic_metadata.h": {
+    "blob": "003a96c444651d0ac6eb1b9c1eb1538aa75dab6a",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/hdr_dynamic_metadata.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/intfloat.h": {
+    "blob": "2c157d84c42cf2502061ca37c547c1f3fb26dcd3",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/intfloat.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/intmath.h": {
+    "blob": "74573992989f004fef33178503d6d28da1137c85",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/intmath.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/log.h": {
+    "blob": "62af4624f0b6573fb1a9e7eb023143e8f5f51b77",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/log.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/macros.h": {
+    "blob": "a8f4369286a97e44e7a4fa2d183274281fbf68b9",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/macros.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/mathematics.h": {
+    "blob": "2faab3d29cc9cafda945ac5262414ca7c5197fd9",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/mathematics.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/mem.h": {
+    "blob": "260a31689f572cb3b0520678a637abc29132eb68",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/mem.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/pixfmt.h": {
+    "blob": "7e5cd276b5cffad8bcb4eeb3a6eb46c2ee76b1a3",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/pixfmt.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/rational.h": {
+    "blob": "5e9dd2fab866da04d06db196afec5f14d552c88b",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/rational.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/samplefmt.h": {
+    "blob": "3e19c9b0c7edb5618f9f18a34df870908b3acc3d",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/samplefmt.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/version.h": {
+    "blob": "7aab3ea423f7cf6d8af98479490e4a257f069cb9",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/version.h"
+  },
+  "build-deps/dist/Windows-AMD64/include/libavutil/x86/intmath.h": {
+    "blob": "8147b907847932046d3de8a3997922fcbcf7b63a",
+    "commit": "1b6a3546f48a1771b295d24de9f1fef8d174e16d",
+    "url": "https://github.com/AlkaidLab/foundation-build-deps/blob/1b6a3546f48a1771b295d24de9f1fef8d174e16d/dist/Windows-AMD64/include/libavutil/x86/intmath.h"
+  },
+  "moonlight-common-c/LICENSE.txt": {
+    "blob": "03dfa3ef8f18c254968ccccd2df010f74d6344eb",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "url": "https://github.com/qiin2333/moonlight-common-c/blob/0bebe7a182f68e9d1722136d5144c14afc46702e/LICENSE.txt"
+  },
+  "moonlight-common-c/src/PyrowaveProtocol.h": {
+    "blob": "aa9dfaf06356e0e47931914ef5820efb89932f97",
+    "commit": "0bebe7a182f68e9d1722136d5144c14afc46702e",
+    "url": "https://github.com/qiin2333/moonlight-common-c/blob/0bebe7a182f68e9d1722136d5144c14afc46702e/src/PyrowaveProtocol.h"
+  },
+  "nvenc-headers/1100/include/ffnvcodec/dynlink_cuda.h": {
+    "blob": "5b234809b934989a8487fc62423cf56a998f41e3",
+    "commit": "18024c477256555badd8d5f1c5dd45b1cbb31cf6",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/18024c477256555badd8d5f1c5dd45b1cbb31cf6/include/ffnvcodec/dynlink_cuda.h"
+  },
+  "nvenc-headers/1100/include/ffnvcodec/nvEncodeAPI.h": {
+    "blob": "2827252a517b3d86ab1e3809940e3f6cbb74a431",
+    "commit": "18024c477256555badd8d5f1c5dd45b1cbb31cf6",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/18024c477256555badd8d5f1c5dd45b1cbb31cf6/include/ffnvcodec/nvEncodeAPI.h"
+  },
+  "nvenc-headers/1200/include/ffnvcodec/dynlink_cuda.h": {
+    "blob": "5b234809b934989a8487fc62423cf56a998f41e3",
+    "commit": "fe32761e7a8bc79fcf560f356bf3898271bf4d56",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/fe32761e7a8bc79fcf560f356bf3898271bf4d56/include/ffnvcodec/dynlink_cuda.h"
+  },
+  "nvenc-headers/1200/include/ffnvcodec/nvEncodeAPI.h": {
+    "blob": "281464cebc33a7fdc13356e55511a2e6461be656",
+    "commit": "fe32761e7a8bc79fcf560f356bf3898271bf4d56",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/fe32761e7a8bc79fcf560f356bf3898271bf4d56/include/ffnvcodec/nvEncodeAPI.h"
+  },
+  "nvenc-headers/1300/include/ffnvcodec/dynlink_cuda.h": {
+    "blob": "25077cdf38dbbf22d66c49ffe125e479910291e9",
+    "commit": "88fee5c37318c991a8762d423530f91681e32e3a",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/88fee5c37318c991a8762d423530f91681e32e3a/include/ffnvcodec/dynlink_cuda.h"
+  },
+  "nvenc-headers/1300/include/ffnvcodec/nvEncodeAPI.h": {
+    "blob": "894b215be706f7d0711a78d8a1a645b38e6d18b1",
+    "commit": "88fee5c37318c991a8762d423530f91681e32e3a",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/88fee5c37318c991a8762d423530f91681e32e3a/include/ffnvcodec/nvEncodeAPI.h"
+  },
+  "nvenc-headers/1301/include/ffnvcodec/dynlink_cuda.h": {
+    "blob": "25077cdf38dbbf22d66c49ffe125e479910291e9",
+    "commit": "0a6fba9a2820628b8103464f4c8753ee05838baa",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/dynlink_cuda.h"
+  },
+  "nvenc-headers/1301/include/ffnvcodec/nvEncodeAPI.h": {
+    "blob": "f059ac07ae25107beb855aa7f38b63872835c80a",
+    "commit": "0a6fba9a2820628b8103464f4c8753ee05838baa",
+    "url": "https://github.com/FFmpeg/nv-codec-headers/blob/0a6fba9a2820628b8103464f4c8753ee05838baa/include/ffnvcodec/nvEncodeAPI.h"
+  },
+  "src/hdr/dynamic_hdr_selection.cpp": {
+    "blob": "b165dd257b72c20dcdf19baf11be1712d399de16",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/hdr/dynamic_hdr_selection.cpp"
+  },
+  "src/hdr/dynamic_hdr_selection.h": {
+    "blob": "9cec1edd6712bdfd6bac5f3085d8fdaa579ac13b",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/hdr/dynamic_hdr_selection.h"
+  },
+  "src/nvenc/common_impl/nvenc_base.cpp": {
+    "blob": "c92be7594b9e69016dde5e1e7362894019727523",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/common_impl/nvenc_base.cpp"
+  },
+  "src/nvenc/common_impl/nvenc_base.h": {
+    "blob": "604aa6cbddc7fd3f6dfb30379985be525e807d2e",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/common_impl/nvenc_base.h"
+  },
+  "src/nvenc/common_impl/nvenc_utils.cpp": {
+    "blob": "e563d74a156c20c94653cdc9d1c62534b3988f5a",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/common_impl/nvenc_utils.cpp"
+  },
+  "src/nvenc/common_impl/nvenc_utils.h": {
+    "blob": "c56d0792cbfc7d7889b2efd035ab4cc9b8b2b300",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/common_impl/nvenc_utils.h"
+  },
+  "src/nvenc/frame_budget.cpp": {
+    "blob": "ec7979c8847de95727171c851594cb6991eb59f8",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/frame_budget.cpp"
+  },
+  "src/nvenc/frame_budget.h": {
+    "blob": "3bc79c84dc3787b2649fddc821939eb284dfe887",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/frame_budget.h"
+  },
+  "src/nvenc/nvenc_config.h": {
+    "blob": "f8063566b1183c280823143d0deb5efcac072e9d",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/nvenc_config.h"
+  },
+  "src/nvenc/nvenc_encoded_frame.h": {
+    "blob": "46a8e46dee6f7a2eef7bac372d92a881eac71406",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/nvenc_encoded_frame.h"
+  },
+  "src/nvenc/nvenc_encoder.h": {
+    "blob": "01f277af74e32668f092f8dd894574c18c0dfb5c",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/nvenc_encoder.h"
+  },
+  "src/nvenc/nvenc_sdk_versions.def": {
+    "blob": "df93cf87c41cb44474f592f665da59cbf48a5c67",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/nvenc_sdk_versions.def"
+  },
+  "src/nvenc/nvenc_version.h": {
+    "blob": "674600b4c533b82dd1f175eaeed8775a1ef99005",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/nvenc_version.h"
+  },
+  "src/nvenc/win/impl/nvenc_d3d11_base.cpp": {
+    "blob": "53376adc646d8aef863db805905842cb9c66b4c9",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_d3d11_base.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_d3d11_base.h": {
+    "blob": "66f3337e44b4d2100346899e5f8fc65a781e3f75",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_d3d11_base.h"
+  },
+  "src/nvenc/win/impl/nvenc_d3d11_native.cpp": {
+    "blob": "43d4e6fb66b549e33dfe8f2c2bd4d7202dde7ac0",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_d3d11_native.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_d3d11_native.h": {
+    "blob": "1e514b16631e0c7089017585907c45a0fdcd799f",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_d3d11_native.h"
+  },
+  "src/nvenc/win/impl/nvenc_d3d11_on_cuda.cpp": {
+    "blob": "78850a6b9f28ab8f74f1e68965e8181338ff5608",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_d3d11_on_cuda.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_d3d11_on_cuda.h": {
+    "blob": "20a74881800b5565a3fddc80c7130772a7f06b30",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_d3d11_on_cuda.h"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1100.cpp": {
+    "blob": "7fd0919bce3908bb33445cf0c4f70ebd7c3135ea",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1100.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1100.h": {
+    "blob": "7c0183d0267f9cfd5503ef47f0d0a83693889b5d",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1100.h"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1200.cpp": {
+    "blob": "b42a904a5ce40ea36c08b1f52cf9cfb6ba39450f",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1200.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1200.h": {
+    "blob": "fba3a7a891535ab7f92687eee21bb9f474cb866b",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1200.h"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1300.cpp": {
+    "blob": "e83b146f01c4a28650e3cdd0f4cb77da4aeb56d8",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1300.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1300.h": {
+    "blob": "7a2e7fb5d7438241b8d028a64d73d99f9cf4cbf2",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1300.h"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1301.cpp": {
+    "blob": "98c67bf1aa63d1e8992384b9a91e9d12c96fe1c8",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1301.cpp"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_1301.h": {
+    "blob": "506553c7ed5b9f0dac2cf6958daa54246fa99491",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_1301.h"
+  },
+  "src/nvenc/win/impl/nvenc_dynamic_factory_blueprint.h": {
+    "blob": "721b2632ce833ee38e7841870046f51f8c5c1aa2",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_dynamic_factory_blueprint.h"
+  },
+  "src/nvenc/win/impl/nvenc_shared_dll.h": {
+    "blob": "7268983d348115ec85e3e3d82ef1848120fda133",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/impl/nvenc_shared_dll.h"
+  },
+  "src/nvenc/win/nvenc_d3d11.h": {
+    "blob": "1943af82cad7c518d0e5477da206aebba37788ae",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/nvenc_d3d11.h"
+  },
+  "src/nvenc/win/nvenc_dynamic_factory.cpp": {
+    "blob": "8b8477c0793edf26c1a2e74c1fda08d00c2e5ce3",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/nvenc_dynamic_factory.cpp"
+  },
+  "src/nvenc/win/nvenc_dynamic_factory.h": {
+    "blob": "ae94fdf670a0ed3bf6f2ae7fadede0e78c0574a4",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/nvenc/win/nvenc_dynamic_factory.h"
+  },
+  "src/platform/common.h": {
+    "blob": "52bef071129594656ad10bf302f45ee3e0057549",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/platform/common.h"
+  },
+  "src/streaming/bitrate.cpp": {
+    "blob": "b2d9d8407c05bd9d6ed4d4c570447d569210fc97",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/streaming/bitrate.cpp"
+  },
+  "src/streaming/bitrate.h": {
+    "blob": "b7b3cbff17e94991a151157673e8642b5f5936bb",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/streaming/bitrate.h"
+  },
+  "src/streaming/measured_bitrate.h": {
+    "blob": "37a9e2fa0e6d336a945f1936cbf32c28ca5682f3",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/streaming/measured_bitrate.h"
+  },
+  "src/utility.h": {
+    "blob": "de3b98c70199578c7df5d0e8d27ad3e8a378b099",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/utility.h"
+  },
+  "src/video.h": {
+    "blob": "a1348dc03b10d6289f0c51e9b6530a13a6e093fb",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/video.h"
+  },
+  "src/video_colorspace.cpp": {
+    "blob": "f9b3da3645d02472ab3155c2d3aca72db1de638c",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/video_colorspace.cpp"
+  },
+  "src/video_colorspace.h": {
+    "blob": "cc766c2bdd9c635dd1150cf32ef8cb2b7ea1d81d",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/video_colorspace.h"
+  },
+  "src/video_hdr_metadata.cpp": {
+    "blob": "8c92711ba07505005ca7e8f1718f88bd7cd333f5",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/video_hdr_metadata.cpp"
+  },
+  "src/video_hdr_metadata.h": {
+    "blob": "a1c2f398543c687319fffeb70f32e81d342d869a",
+    "commit": "92e8a850158e50b8b78e43c8bb9668b1be7b7a36",
+    "url": "https://github.com/AlkaidLab/foundation-sunshine/blob/92e8a850158e50b8b78e43c8bb9668b1be7b7a36/src/video_hdr_metadata.h"
+  }
+}

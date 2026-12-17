@@ -1,0 +1,572 @@
+{
+  "src/platform/windows/publish.cpp": {
+    "origin": "src/platform/windows/publish.cpp",
+    "source": "35b59a43459e8f0dbbba1e0ff926753708272bbb",
+    "local": "56e85e40fec94d964cc0193699f33b04a9dc2ac9cbc266616a369b2aee68414e",
+    "modified": true
+  },
+  "src/thread_safe.h": {
+    "origin": "src/thread_safe.h",
+    "source": "e58d83e76a524464dc72e0ebcb3a3fa56214a439",
+    "local": "eb8367dd42b5efa714058a5ea6ae74681ece7cc5ea0095c1e5d271b89725f352",
+    "modified": true
+  },
+  "src/rtsp.h": {
+    "origin": "src/rtsp.h",
+    "source": "bc26f1eebccc0b0f88ce8faeda4f1f84990f13cd",
+    "local": "b00c3c4aa74e590fca009d689ed46d4e4d20673d161de4b053a7819f292601eb",
+    "modified": true
+  },
+  "src/rtsp_listener.cpp": {
+    "origin": "src/rtsp.cpp",
+    "source": "772c6681673974fd9ae895171d1e9f5200b80f3a",
+    "local": "b95cc836b7bece28e845921f9fca910a3d810a2a4de61bdb53a790a9e7eec3bf",
+    "modified": true
+  },
+  "src/rtsp_limits.h": {
+    "origin": "src/rtsp_limits.h",
+    "source": "10b4f2fe5d1f18ae13e13b4eb099ea01cf19af7f",
+    "local": "a6e8f81a9b9b290cd6bf22bd3d8748f618bef06dae3a6eab4fd553e9ae396fe1",
+    "modified": false
+  },
+  "src/launch_session_manager.h": {
+    "origin": "src/launch_session_manager.h",
+    "source": "3ed3078ff5d095ae0ab91a6cc252bd9db4981094",
+    "local": "e17aca1dd505d11753c1d249f57a0765dfe5fe3c02e40c51c9bdbe98548cbcc1",
+    "modified": false
+  },
+  "src/launch_session_manager.cpp": {
+    "origin": "src/launch_session_manager.cpp",
+    "source": "7c1fd19178219040b03e0e8e098668e8e458387c",
+    "local": "0f676712fae3822cbaa71a3d714187b86c6a12608a388c742d60a8ca92ea0a14",
+    "modified": false
+  },
+  "src/streaming/expected_failures.h": {
+    "origin": "src/streaming/expected_failures.h",
+    "source": "92aff127316d700cf196209826f578f612ed4279",
+    "local": "3cf110a995b296208567c0a6642a450e7ba86a56f83189015407fb737a52f855",
+    "modified": false
+  },
+  "src/globals.h": {
+    "origin": "src/globals.h",
+    "source": "c8d610ad58d3df640ccecbb8a925c01488f2d012",
+    "local": "f9ff093ba7c9953587cddfbf59e5d3012890341ebd603e8353e414746debad03",
+    "modified": true
+  },
+  "src/client_family.cpp": {
+    "origin": "src/client_family.cpp",
+    "source": "4339453387932471f31b8f7490ecc823aae28dc2",
+    "local": "541279b453f6534ba6a072c743265a738bc3a166b71cce562240e0d3f5441695",
+    "modified": false
+  },
+  "src/client_family.h": {
+    "origin": "src/client_family.h",
+    "source": "e9067047c6b655bd5e612c33fb39f5cdeca6347d",
+    "local": "f1ae105619313b81a4c17bb9d174fb73aa0c6321cd8eb3f47d491db5155cc326",
+    "modified": false
+  },
+  "src/client_session_revocation.h": {
+    "origin": "src/client_session_revocation.h",
+    "source": "dd24067442495de021f5c5a4103624c97440caea",
+    "local": "1a690aa73bce181e194e25e5b603e3fef988191d86b88f289c9400b9b1383a80",
+    "modified": false
+  },
+  "src/crypto.cpp": {
+    "origin": "src/crypto.cpp",
+    "source": "ab93456a1b98c3116f76b7b267c490b80d50fe11",
+    "local": "881de1919f289ac3ca3c8947b3aa08559361eba260b31a634d6bf9059f67b10d",
+    "modified": false
+  },
+  "src/crypto.h": {
+    "origin": "src/crypto.h",
+    "source": "eaf786bbee729f7868e8932aa061fe9e6084070a",
+    "local": "585e87b6371b4aa06c7d1a3b82c45433804086b0d9ad4abe2921fce18045e19f",
+    "modified": false
+  },
+  "src/utility.h": {
+    "origin": "src/utility.h",
+    "source": "de3b98c70199578c7df5d0e8d27ad3e8a378b099",
+    "local": "31642236d9817beb8e20f9b687240e1c1efa587cd20ad121b226a52223e5c98d",
+    "modified": true
+  },
+  "src/uuid.h": {
+    "origin": "src/uuid.h",
+    "source": "44b1ab71dad4655824c18729d202a673c9f7d1b5",
+    "local": "6cd26b408b3ee2cefba337bef9b65bce7c6e5c84f01e6c8ceb172e49ee4670ce",
+    "modified": true
+  },
+  "src/nvhttp.h": {
+    "origin": "src/nvhttp.h",
+    "source": "d361146c420ef1411718c6bbd1e95785b8272d6e",
+    "local": "cd0e4557299303e5fdff13205ee68bc8f49d71e88af959eb148d37705f6509af",
+    "modified": true
+  },
+  "src/http/server.h": {
+    "origin": "src/http/server.h",
+    "source": "1125ff511d86c73afb8b8c124c457a2bed828a31",
+    "local": "45804747ad0f4a51e98429283863e23d4dc537d952eeb7da9a7a3e4de74bc5d4",
+    "modified": false
+  },
+  "src/http/server.cpp": {
+    "origin": "src/http/server.cpp",
+    "source": "79daa1b37948fc16e1cd3dff76727a2d0e0bb2f5",
+    "local": "37e284c77a1c1274b5dc432b90b51c4f1ffb605e14e69784fc5a18d6ada52039",
+    "modified": true
+  },
+  "src/http/types.h": {
+    "origin": "src/http/types.h",
+    "source": "515bf9f72c34a2340418ea0fe6e9ef99c3efdc1a",
+    "local": "6102c529958f1923272957ccc401b3997e44c593f397b62fb0e53016403485b7",
+    "modified": false
+  },
+  "src/http/types.cpp": {
+    "origin": "src/http/types.cpp",
+    "source": "e0800007dc95d986fedc4c762d32cd42f15a05e2",
+    "local": "ba9b14d35121b78a90b930a51fa16f53b2d9ed37c4bbab9f4dd8e7b25d17a329",
+    "modified": false
+  },
+  "src/http/headers.h": {
+    "origin": "src/http/headers.h",
+    "source": "5e5594c2088842e674b4bababf2b2ee38c6bce00",
+    "local": "19dcb1d2bcaf8af0711a886c8460267da0990553c1ec74f84e5225f2d28ea40d",
+    "modified": false
+  },
+  "src/http/ostream.h": {
+    "origin": "src/http/ostream.h",
+    "source": "bb60e73e45cf93d7d7ee3ea8b7b8a80ace4211e3",
+    "local": "73f90585e8ce7299c379c1ba35ceed03f948555127582ce26ea883f8833e1f6c",
+    "modified": false
+  },
+  "src/nvhttp/pairing.h": {
+    "origin": "src/nvhttp/pairing.h",
+    "source": "d65fc8d5d8a8f2f4a33183ed00a37a593099772a",
+    "local": "efb8ff23f9c48196523e7fc3963c3de9d0f949f4aff733d20b4862246d9ecd3f",
+    "modified": false
+  },
+  "src/nvhttp/pairing.cpp": {
+    "origin": "src/nvhttp/pairing.cpp",
+    "source": "51226f8469afd08994d8e0625097549c80049c3f",
+    "local": "9ec1127172273b849a17f82f873eb476c8a77b7fe1f8903bf51c20d3bff32482",
+    "modified": true
+  },
+  "src/nvhttp/pairing_pending.h": {
+    "origin": "src/nvhttp/pairing_pending.h",
+    "source": "212c963228553f076d50b8f79308a4fbe96a42b2",
+    "local": "be7fe7821a15dcf797c25a2d36ef0b8419374ac1c2728bca0cfcfde0db2b94ea",
+    "modified": false
+  },
+  "src/nvhttp/pairing_pending.cpp": {
+    "origin": "src/nvhttp/pairing_pending.cpp",
+    "source": "73b1cfca974d5b9d9389363df57861305957ba93",
+    "local": "ab7b7f798d50d942c27bea407a04abce171bd14ea3fa59da6cb81e86c90aabef",
+    "modified": true
+  },
+  "src/nvhttp/apps.cpp": {
+    "origin": "src/nvhttp/apps.cpp",
+    "source": "7de115fffc44d6543e3faf2726c1c5f971f0d599",
+    "local": "99333dc4425331e8ff7140a95224c090784015c926144afc3bc1f592e825b352",
+    "modified": true
+  },
+  "src/nvhttp.cpp": {
+    "origin": "src/nvhttp.cpp",
+    "source": "c23c0535553a37ec8a45013b267ce7a5a7396f6c",
+    "local": "f8d6b3b671ad3cf4f06ce50e3994f865c0aaee98d37a3fc33c8c42261b702231",
+    "modified": true
+  },
+  "nlohmann/json.hpp": {
+    "origin": "nlohmann/json/single_include/nlohmann/json.hpp",
+    "source": "5b4b37308d67f9820b5926486374246054fdd06baae85309b820a8315f23caca",
+    "local": "5b4b37308d67f9820b5926486374246054fdd06baae85309b820a8315f23caca",
+    "modified": false
+  },
+  "nlohmann/LICENSE.MIT": {
+    "origin": "nlohmann/json/LICENSE.MIT",
+    "source": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+    "local": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+    "modified": false
+  },
+  "nanors/rs.c": {
+    "origin": "third-party/nanors/rs.c",
+    "source": "50c4f18fe776c4c7cd4b4eb0309e7538dacefd3b82eb22ee14134f68090f7aee",
+    "local": "50c4f18fe776c4c7cd4b4eb0309e7538dacefd3b82eb22ee14134f68090f7aee",
+    "modified": false
+  },
+  "nanors/rs.h": {
+    "origin": "third-party/nanors/rs.h",
+    "source": "d12f4ca5c7f4ce9726f01d134af77f4966bb6d639a278cc78f14dd3d7b62d5d4",
+    "local": "d12f4ca5c7f4ce9726f01d134af77f4966bb6d639a278cc78f14dd3d7b62d5d4",
+    "modified": false
+  },
+  "nanors/deps/obl/oblas_common.c": {
+    "origin": "third-party/nanors/deps/obl/oblas_common.c",
+    "source": "25894526c4fe9092829ac1b9d7d71d2d07f5321f711d5265ba7d60b80056341b",
+    "local": "25894526c4fe9092829ac1b9d7d71d2d07f5321f711d5265ba7d60b80056341b",
+    "modified": false
+  },
+  "nanors/deps/obl/oblas_common.h": {
+    "origin": "third-party/nanors/deps/obl/oblas_common.h",
+    "source": "a7948cb4bc37842e0bf1ade8cda6907a023e11c31112a687ae601c46374ec434",
+    "local": "a7948cb4bc37842e0bf1ade8cda6907a023e11c31112a687ae601c46374ec434",
+    "modified": false
+  },
+  "nanors/deps/obl/oblas_lite.c": {
+    "origin": "third-party/nanors/deps/obl/oblas_lite.c",
+    "source": "2c818d21d20b92e3924b75a15819b66bdc69cc4840f43bda86dc7171647a60fc",
+    "local": "2c818d21d20b92e3924b75a15819b66bdc69cc4840f43bda86dc7171647a60fc",
+    "modified": false
+  },
+  "nanors/deps/obl/oblas_lite.h": {
+    "origin": "third-party/nanors/deps/obl/oblas_lite.h",
+    "source": "ff68e76d40146de1273b7ea013fc6b741096681664df885938235f6fbc0a38c7",
+    "local": "ff68e76d40146de1273b7ea013fc6b741096681664df885938235f6fbc0a38c7",
+    "modified": false
+  },
+  "nanors/deps/obl/gf2_8_tables.h": {
+    "origin": "third-party/nanors/deps/obl/gf2_8_tables.h",
+    "source": "ed4480ba7cb72217724b24ae2cb51c58c74a10456bb0d7c8317f9a5e613a31db",
+    "local": "ed4480ba7cb72217724b24ae2cb51c58c74a10456bb0d7c8317f9a5e613a31db",
+    "modified": false
+  },
+  "nanors/deps/obl/gf2_8_mul_table.h": {
+    "origin": "third-party/nanors/deps/obl/gf2_8_mul_table.h",
+    "source": "3e1edf62873f2dfbc6c2ac076c325fbdba014d7cfeaadb4cd6dad1b2cc142e20",
+    "local": "3e1edf62873f2dfbc6c2ac076c325fbdba014d7cfeaadb4cd6dad1b2cc142e20",
+    "modified": false
+  },
+  "nanors/deps/obl/gf2_8_affine_mat.h": {
+    "origin": "third-party/nanors/deps/obl/gf2_8_affine_mat.h",
+    "source": "7742dcb53c95a6c04771b60ebd60f281a50684faf4599b4a9b0962daa5161d2a",
+    "local": "7742dcb53c95a6c04771b60ebd60f281a50684faf4599b4a9b0962daa5161d2a",
+    "modified": false
+  },
+  "nanors/LICENSE": {
+    "origin": "third-party/nanors/LICENSE",
+    "source": "3fdda5f011d8490331950398e86427d67dfae05e048681476c2c6b8c34bdd033",
+    "local": "3fdda5f011d8490331950398e86427d67dfae05e048681476c2c6b8c34bdd033",
+    "modified": false
+  },
+  "src/announce.cpp": {
+    "origin": "src/rtsp.cpp",
+    "source": "772c6681673974fd9ae895171d1e9f5200b80f3a",
+    "local": "92e64594cebea4053d08157a2b08db5f33546af8c6758e87cc9562059202cefb",
+    "modified": true
+  },
+  "src/stream_shards.cpp": {
+    "origin": [
+      "src/stream.cpp",
+      "src/platform/datagram_send.h",
+      "third-party/moonlight-common-c/src/Video.h"
+    ],
+    "source": [
+      "fef0b3abd84bad2e5c4e7338cb37702a84e9436d",
+      "9ad37ac74a5135ab8c646f8882b13fb12ca40278",
+      "1cfb510a7de27b3a3543f364f08c2a6ed2bbc3b381944cec87087b96878245d2"
+    ],
+    "local": "78bcc689276a046bbc415a3fa9a98aa98ea9400aff78421e4bfb33763c948758",
+    "modified": true
+  },
+  "enet/callbacks.c": {
+    "origin": "third-party/moonlight-common-c/enet/callbacks.c",
+    "source": "0d42c2a191c7d22ed0da2b14617b958cce2efd2a185b3aef9fe51a0fb6704ba2",
+    "local": "0d42c2a191c7d22ed0da2b14617b958cce2efd2a185b3aef9fe51a0fb6704ba2",
+    "modified": false
+  },
+  "enet/compress.c": {
+    "origin": "third-party/moonlight-common-c/enet/compress.c",
+    "source": "6af9da787bf5aaeb44befcf4e4a822d6e4d0972279bac73004f628bf06788774",
+    "local": "6af9da787bf5aaeb44befcf4e4a822d6e4d0972279bac73004f628bf06788774",
+    "modified": false
+  },
+  "enet/host.c": {
+    "origin": "third-party/moonlight-common-c/enet/host.c",
+    "source": "23eba7152caebba1e7ab1fd6197792c7f6e40810ef02d61c8fbe736bd3f8b62c",
+    "local": "23eba7152caebba1e7ab1fd6197792c7f6e40810ef02d61c8fbe736bd3f8b62c",
+    "modified": false
+  },
+  "enet/include/enet/callbacks.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/callbacks.h",
+    "source": "20b3d8834bd19b77d9e8b6bcef4cd6fccb9875a4c1cdb0e5f7881b1b285c8d16",
+    "local": "20b3d8834bd19b77d9e8b6bcef4cd6fccb9875a4c1cdb0e5f7881b1b285c8d16",
+    "modified": false
+  },
+  "enet/include/enet/enet.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/enet.h",
+    "source": "eea62219d5abb6d6b6ef996fe1f413a0bc86ad7bb0125e4f83d3615fdc46e6cd",
+    "local": "eea62219d5abb6d6b6ef996fe1f413a0bc86ad7bb0125e4f83d3615fdc46e6cd",
+    "modified": false
+  },
+  "enet/include/enet/list.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/list.h",
+    "source": "845120efb4ad1633eb2f61c8d8f5529b33de2170152779bc6046ac0453cab46b",
+    "local": "845120efb4ad1633eb2f61c8d8f5529b33de2170152779bc6046ac0453cab46b",
+    "modified": false
+  },
+  "enet/include/enet/protocol.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/protocol.h",
+    "source": "e135dfbd0fd2cf60d9b5f92cc3ed7ce4f6fa2e46e5281915380437dc3c255159",
+    "local": "e135dfbd0fd2cf60d9b5f92cc3ed7ce4f6fa2e46e5281915380437dc3c255159",
+    "modified": false
+  },
+  "enet/include/enet/time.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/time.h",
+    "source": "808d5c402c908c14afd0df385855a1b8713e5f69a04008c341a70928647d3e6e",
+    "local": "808d5c402c908c14afd0df385855a1b8713e5f69a04008c341a70928647d3e6e",
+    "modified": false
+  },
+  "enet/include/enet/types.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/types.h",
+    "source": "543482db06a0086983641f550effec827e0ccf722667d4e1956cc92cb074dca6",
+    "local": "543482db06a0086983641f550effec827e0ccf722667d4e1956cc92cb074dca6",
+    "modified": false
+  },
+  "enet/include/enet/unix.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/unix.h",
+    "source": "c37171b9f5f37e813059f6e37f247d32ae96037b6f2165d743fc757c6ea80c83",
+    "local": "c37171b9f5f37e813059f6e37f247d32ae96037b6f2165d743fc757c6ea80c83",
+    "modified": false
+  },
+  "enet/include/enet/utility.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/utility.h",
+    "source": "5f9f3b9f5110d6a0e4be94bcf7950031985c278b49c922f637074e30784fc392",
+    "local": "5f9f3b9f5110d6a0e4be94bcf7950031985c278b49c922f637074e30784fc392",
+    "modified": false
+  },
+  "enet/include/enet/win32.h": {
+    "origin": "third-party/moonlight-common-c/enet/include/enet/win32.h",
+    "source": "4228d63b7065d9af011c96417057d6a8f1195be1b9b749bf184fae2d6acd036c",
+    "local": "4228d63b7065d9af011c96417057d6a8f1195be1b9b749bf184fae2d6acd036c",
+    "modified": false
+  },
+  "enet/LICENSE": {
+    "origin": "third-party/moonlight-common-c/enet/LICENSE",
+    "source": "77f94e3be39938801163844b8bf9a4f12badcc0da136e9886e7da14a816d74d3",
+    "local": "77f94e3be39938801163844b8bf9a4f12badcc0da136e9886e7da14a816d74d3",
+    "modified": false
+  },
+  "enet/list.c": {
+    "origin": "third-party/moonlight-common-c/enet/list.c",
+    "source": "c5350bfa7b7d3cc49fa4b2ebab92e359995e4b1ca47c2c17b0fa338dad87e5a4",
+    "local": "c5350bfa7b7d3cc49fa4b2ebab92e359995e4b1ca47c2c17b0fa338dad87e5a4",
+    "modified": false
+  },
+  "enet/packet.c": {
+    "origin": "third-party/moonlight-common-c/enet/packet.c",
+    "source": "cfa444c3bf8460a1a14909166b08efc2cf82112b4368011814396d6d09a3bce7",
+    "local": "cfa444c3bf8460a1a14909166b08efc2cf82112b4368011814396d6d09a3bce7",
+    "modified": false
+  },
+  "enet/peer.c": {
+    "origin": "third-party/moonlight-common-c/enet/peer.c",
+    "source": "a967be4d6b03e8059838587f6f0e13fe092109121f51bec4ed039721ddc1a157",
+    "local": "a967be4d6b03e8059838587f6f0e13fe092109121f51bec4ed039721ddc1a157",
+    "modified": false
+  },
+  "enet/protocol.c": {
+    "origin": "third-party/moonlight-common-c/enet/protocol.c",
+    "source": "08072968184824810e0aebf3120b8811bc3fc6334f49dfa18967ac473e14b82f",
+    "local": "08072968184824810e0aebf3120b8811bc3fc6334f49dfa18967ac473e14b82f",
+    "modified": false
+  },
+  "enet/unix.c": {
+    "origin": "third-party/moonlight-common-c/enet/unix.c",
+    "source": "8c3d246b07c5c1d99546f7db59bbe6509860e26dd77f031518e7de6ada1f2bfa",
+    "local": "8c3d246b07c5c1d99546f7db59bbe6509860e26dd77f031518e7de6ada1f2bfa",
+    "modified": false
+  },
+  "enet/win32.c": {
+    "origin": "third-party/moonlight-common-c/enet/win32.c",
+    "source": "ad8513c46fbbea73228200e6acc88e8292b043e0f62745da7f83e4abebcd70a9",
+    "local": "ad8513c46fbbea73228200e6acc88e8292b043e0f62745da7f83e4abebcd70a9",
+    "modified": false
+  },
+  "src/platform/datagram_send.h": {
+    "origin": "src/platform/datagram_send.h",
+    "source": "9ad37ac74a5135ab8c646f8882b13fb12ca40278",
+    "local": "9f59cf188700d8874023aabe6ecc4b825cbd40adb4335a01faad1bd27be24e40",
+    "modified": false
+  },
+  "src/streaming/broadcast_send.h": {
+    "origin": "src/streaming/broadcast_send.h",
+    "source": "02a6683e17aa2cb9152869659de7b40475c3fc11",
+    "local": "0c741e0c21debe06fdb6b0eb54f600a8b08bd59e73ca409cc90bfd230666ddbf",
+    "modified": false
+  },
+  "src/streaming/video_pacing.h": {
+    "origin": "src/streaming/video_pacing.h",
+    "source": "7155eb9607a8e166797c6f9af4095a2cef13042b",
+    "local": "b8bec809df621a438d87f0580ae458cfa061117cf001e796d39e174d8916226e",
+    "modified": false
+  },
+  "src/streaming/measured_bitrate.h": {
+    "origin": "src/streaming/measured_bitrate.h",
+    "source": "37a9e2fa0e6d336a945f1936cbf32c28ca5682f3",
+    "local": "9e18d80c77d15c6e372515c038fac0d7864ca33afe377228b53c1cfc9ed79f21",
+    "modified": false
+  },
+  "src/stream.h": {
+    "origin": [
+      "src/stream.h"
+    ],
+    "source": [
+      "b390cb5b947606b4b6c285fddd713c13138ed012"
+    ],
+    "local": "3b77f4bb738bcf55760b6b1bcc90435b5da1abf98e070e1ad48c5943a02b6e00",
+    "modified": true
+  },
+  "src/datagram_win.cpp": {
+    "origin": [
+      "src/platform/windows/misc.cpp"
+    ],
+    "source": [
+      "d6be8d680986a62c1bc61ed2b6fe70793a4ae54f"
+    ],
+    "local": "de13bfd4d7ec95ae1bb604cce6702aba39976e7d21a94aac82ee986d1491519b",
+    "modified": true
+  },
+  "src/sound_win.cpp": {
+    "origin": [
+      "src/platform/windows/audio.cpp",
+      "src/audio.cpp",
+      "src/audio.h",
+      "src/platform/common.h"
+    ],
+    "source": [
+      "15b09626d1c3a1c281059e3f65781a5c0c20d80d",
+      "a94b3670c88aacd7cc1315226487994bbeee0efc",
+      "798e69882d12ced4bebf9bac43852e988aa34971",
+      "52bef071129594656ad10bf302f45ee3e0057549"
+    ],
+    "local": "2b8dc3b5e2285524f39e52be3e3c9e4bede002eb21a53f06ba8c0cea71cae9e5",
+    "modified": true
+  },
+  "src/frame_loop.inl": {
+    "origin": [
+      "src/video.cpp"
+    ],
+    "source": [
+      "ae30c5a4e8d7ef719e03bdf35e1590cc044476e5"
+    ],
+    "local": "ce52b6a199e86c20aa77b217ead29a6a1ae87ab444e6f1d2c50906ec4d9b4b71",
+    "modified": true
+  },
+  "src/stream_media.cpp": {
+    "origin": [
+      "src/stream.cpp",
+      "src/network.cpp",
+      "third-party/moonlight-common-c/src/Video.h",
+      "third-party/moonlight-common-c/src/RtpAudioQueue.h",
+      "third-party/moonlight-common-c/src/Limelight-internal.h"
+    ],
+    "source": [
+      "fef0b3abd84bad2e5c4e7338cb37702a84e9436d",
+      "692f74390b2b1927325ae503d26db745026f06f3",
+      "1cfb510a7de27b3a3543f364f08c2a6ed2bbc3b381944cec87087b96878245d2",
+      "4f848bd9504380effa9ffec77c181e1d8220cf9b0608b48f94bbc2a1f6046487",
+      "54cedf8ad839825d4fd17813858ebba714e3bf64546d18006372854b7394afcb"
+    ],
+    "local": "9ee6fb8af751ebdb52aeed55a016f5ddca6d2cf702a3dcb4944c5a01559d199d",
+    "modified": true
+  },
+  "src/pointer_win.cpp": {
+    "origin": [
+      "src/input.cpp",
+      "src/input.h",
+      "src/platform/windows/input.cpp",
+      "src/platform/common.h",
+      "third-party/moonlight-common-c/src/Input.h"
+    ],
+    "source": [
+      "2c8e5e80c6f9ae07def1b533f35ef2dc1933dd8a",
+      "762d3a7eb13360e0959103a74dd2498d13b525e6",
+      "d86d355218a19a581faba55081a1c80f3cf62882",
+      "52bef071129594656ad10bf302f45ee3e0057549",
+      "b9720b1362346c2c9cf4243413db847baa2c9ff4d1273259796bced33879ed71"
+    ],
+    "local": "aace75947d6d7d8298e2df3fd6ec2a4e7d4d85573e01f59b7b29501c154feda4",
+    "modified": true
+  },
+  "shaders/convert_yuv420_nv12_cs_passthrough.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/convert_yuv420_nv12_cs_passthrough.hlsl",
+    "source": "05190caf4c4dc66bb12c1557bebc875e5ad7188e",
+    "local": "c1a1a790b1e47f1d168093de43c2ab05aa4f170e2d39943e734fb3b82dd138ae",
+    "modified": false
+  },
+  "shaders/include/convert_base.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/convert_base.hlsl",
+    "source": "6d0c1e5943e09e6bc5cdc3bf934d0a3b20516c1f",
+    "local": "0fd50ed978640d6487e64a9e276fcd0fb7e8944888085adcae7d3c8b0059abc6",
+    "modified": false
+  },
+  "shaders/include/convert_yuv420_nv12p010_cs_base.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/convert_yuv420_nv12p010_cs_base.hlsl",
+    "source": "6b9b1fef6ca944cb3c43aa3a7bdeafe864d4b1ba",
+    "local": "eb2431bb072d01530b0e5482706f54e556837e88f765f4d21e8be29c6b5b4308",
+    "modified": false
+  },
+  "shaders/include/hdr_analysis_snapshot.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/hdr_analysis_snapshot.hlsl",
+    "source": "0dbaca5cbef46e69e9225620c6d3cdf622bd7772",
+    "local": "319ea24b08ae40fc9422ff1e24e4e99b2ec642f859f7a2cb7e7b9bd8021a6884",
+    "modified": false
+  },
+  "shaders/include/hdr_analysis_histogram.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/hdr_analysis_histogram.hlsl",
+    "source": "ae0ffd161253beb7f7b980f2c0f85bfb66ff5f2d",
+    "local": "a90e9c469f369eedf083be929dc2f2eb420528b4107aaa0fc69f2fb855585eb4",
+    "modified": false
+  },
+  "shaders/convert_yuv420_nv12_cs_linear.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/convert_yuv420_nv12_cs_linear.hlsl",
+    "source": "82765694684c620997c5d4fcd2b0b7bbdd11d288",
+    "local": "6de8266eb78d751a9e0cb2e383932ac357702e3c9fcf82e2a93cfaeb3eb170f0",
+    "modified": false
+  },
+  "shaders/include/convert_linear_base.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/convert_linear_base.hlsl",
+    "source": "d8dbe1822a03b5ffa0ff88bb8a1909f12a77c3f3",
+    "local": "182c45ef0b1fb5b0e3f20d09bcf4829a8a82f02ed383c1175e9791e37d7512d1",
+    "modified": false
+  },
+  "shaders/include/common.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/common.hlsl",
+    "source": "c82a79d565b9d5276e6431df2c260614af475c21",
+    "local": "6b9ee69bb36958a9cd72f3ec8b5a24c53ea6bf68b3bb88c7d9cd8c0e08f8d791",
+    "modified": false
+  },
+  "shaders/include/hdr_encoding_params.hlsl": {
+    "origin": "src_assets/windows/assets/shaders/directx/include/hdr_encoding_params.hlsl",
+    "source": "8b0e994c9bbbd1fad2974493a934988dd6db4ae1",
+    "local": "dd9927fadbf7bec58efb845ac30e423982c733f3fcb6849c8e1371ecb71fdb81",
+    "modified": false
+  },
+  "src/colors.inl": {
+    "origin": [
+      "src/video_colorspace.h",
+      "src/video_colorspace.cpp"
+    ],
+    "source": [
+      "cc766c2bdd9c635dd1150cf32ef8cb2b7ea1d81d",
+      "f9b3da3645d02472ab3155c2d3aca72db1de638c"
+    ],
+    "local": "16c78d74e55527e282b5934ac6c01e73c5bc0b77c6029a4420e4939c3700fe0f",
+    "modified": true
+  },
+  "src/convert.inl": {
+    "origin": "src/platform/windows/display_vram.cpp",
+    "source": "0abc80016b8ec296f2022e2ac245b50582130193",
+    "local": "c29a0a63e8da0133852c4b6bf10105ad1470a96642840b7818765c701e3020e1",
+    "modified": true
+  },
+  "src/verify_luma.inl": {
+    "origin": [
+      "src/platform/windows/display_vram.cpp",
+      "src/platform/windows/display_ram.cpp"
+    ],
+    "source": [
+      "0abc80016b8ec296f2022e2ac245b50582130193",
+      "0701de2431f6a3d36bd82c68e0b8eecf1ff8cba9"
+    ],
+    "local": "88f8cf171cf7e15876c8987b0379c66591cc466ab2d9df23851f1ee6b7e461d8",
+    "modified": true
+  }
+}

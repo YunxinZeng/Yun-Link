@@ -1,0 +1,13 @@
+{
+  "third-party/nanors/rs.c": "50c4f18fe776c4c7cd4b4eb0309e7538dacefd3b82eb22ee14134f68090f7aee",
+  "third-party/nanors/rs.h": "d12f4ca5c7f4ce9726f01d134af77f4966bb6d639a278cc78f14dd3d7b62d5d4",
+  "third-party/nanors/deps/obl/oblas_common.c": "25894526c4fe9092829ac1b9d7d71d2d07f5321f711d5265ba7d60b80056341b",
+  "third-party/nanors/deps/obl/oblas_common.h": "a7948cb4bc37842e0bf1ade8cda6907a023e11c31112a687ae601c46374ec434",
+  "third-party/nanors/deps/obl/oblas_lite.c": "2c818d21d20b92e3924b75a15819b66bdc69cc4840f43bda86dc7171647a60fc",
+  "third-party/nanors/deps/obl/oblas_lite.h": "ff68e76d40146de1273b7ea013fc6b741096681664df885938235f6fbc0a38c7",
+  "third-party/nanors/deps/obl/gf2_8_tables.h": "ed4480ba7cb72217724b24ae2cb51c58c74a10456bb0d7c8317f9a5e613a31db",
+  "third-party/nanors/deps/obl/gf2_8_mul_table.h": "3e1edf62873f2dfbc6c2ac076c325fbdba014d7cfeaadb4cd6dad1b2cc142e20",
+  "third-party/nanors/deps/obl/gf2_8_affine_mat.h": "7742dcb53c95a6c04771b60ebd60f281a50684faf4599b4a9b0962daa5161d2a",
+  "third-party/nanors/LICENSE": "3fdda5f011d8490331950398e86427d67dfae05e048681476c2c6b8c34bdd033",
+  "third-party/moonlight-common-c/src/Video.h": "1cfb510a7de27b3a3543f364f08c2a6ed2bbc3b381944cec87087b96878245d2"
+}

@@ -1,0 +1,62 @@
+# scope | stable family | owning file | one independently testable behavior per comma
+V|touch|TouchInputHandler.kt|原生多点触控,绝对触控,相对触控,触控板模式,单指按下,单指抬起,长按,双指操作,多指交叉,手写笔悬停,手写笔压力,手写笔侧键,橡皮擦,旋转坐标映射,缩放坐标映射,黑边区域处理,触点取消,先抬首指,多指独立释放,输入失焦清理,输入焦点恢复,切换模式清理,手势中断,连续快速按压,十指并发
+V|pad|RelativeTouchContext.kt|相对位移,轻点左键,双指右键,双指纵向滚动,长按拖动,双击拖动,越界移动后释放
+V|native|NativeTouchContext.kt|触点 ID 复用,触点取消转发,压力归一化,主机不支持原生触摸时回退
+V|ime|KeyboardInputHandler.kt|物理键按下,物理键释放,修饰键组合,按键重复,软键盘调起,中文文本,特殊符号,返回键,键盘失焦复位
+V|screen|Game.kt|手势切换键盘,外屏切换,系统导航抢焦,画中画切换,后台恢复,沉浸模式,断线重连,音频焦点恢复,屏幕旋转,连接超时
+V|clipboard|ClipboardSyncManager.kt|Android 到 Windows 文本,Windows 到 Android 文本,Android 到 Windows PNG,Windows 到 Android PNG,中文与特殊字符,内联边界,大载荷上传,大载荷下载,64 MiB 上限拒绝,图片像素上限,引用长度校验,网络重试,回声令牌抑制,重复同步保护,焦点恢复补读,无 URI 读取权限,关闭时移除监听,断开后拒绝旧回调
+V|pair|PairingManager.kt|随机 PIN,证书交换,错误 PIN,主机繁忙,配对取消,重复配对,撤销配对,证书变更拒绝,超时恢复
+V|host|PcView.kt|局域网发现,手动 IPv4,IPv6 地址,自定义端口,域名主机,重命名主机,删除主机,主机状态刷新,主机设置,切换路由,主机快捷方式,进入控制面板,离线反馈,主机分组
+V|wake|WakeOnLanSender.kt|唤醒已知主机,多地址唤醒,无 MAC 反馈
+V|games|AppView.kt|枚举游戏,启动桌面,启动游戏,恢复会话,退出主机应用,刷新库,应用详情,隐藏应用,显示已隐藏应用,封面缓存,快捷方式,应用独立配置,切换运行中应用确认,离线反馈
+V|widget|GameListWidgetProvider.kt|配置小组件,刷新小组件,小组件启动游戏
+V|route|HostRouteProbe.kt|候选路由探测,优先级回退,失效路由处理
+V|video|NvConnection.kt|H.264 协商,HEVC 协商,AV1 协商,PyroWave 协商,HDR10 协商,主机能力回退,加密协商,串流启动,会话恢复,正常断开,异常断开,弱网丢包恢复
+V|abr|AdaptiveBitrateService.kt|协商自适应码率,带宽反馈,码率提升,拥塞降码率,不支持主机回退,断线停止反馈
+V|display|ResolutionSwitchController.kt|热切分辨率,热切刷新率,切换失败恢复,切换中输入隔离,重新连接后应用
+V|frame|FramegenRuntimePlanner.kt|设备兼容性判断,导入 DLL 后加载,不支持设备回退,固定插帧,弱网补帧,FSR 放大,分辨率变化重建,断开释放
+V|controller|ControllerHandler.kt|设备识别,玩家分配,多手柄独立,左扳机无符号合并,右扳机无符号合并,摇杆合并,断开单台清理,最后一台断开归零,失焦键位清空,重新聚焦不重放旧输入,Start 长按,组合键,十字键,触摸板,加速度计,陀螺仪,电池上报,震动,扳机震动,LED
+V|joy|JoyConPairing.kt|左右 JoyCon 组合,拆分,重接后玩家分配
+V|usb|UsbForwardingController.kt|设备发现,授权拒绝,共享,停止共享,自动共享,反向隧道,拔出恢复,异常清理
+V|osc|VirtualController.kt|屏幕手柄显示,布局编辑,布局复位,按键透明度,传感器输入,横竖屏适配
+V|crown|CrownSessionController.kt|启用王冠,切换档案,启用布局,停用布局,屏幕元素与实体手柄并存,重连恢复,退出回收
+V|editor|CrownEditorActivity.kt|新建档案,离线编辑,添加控件,移动控件,缩放控件,删除控件,复制控件,网格吸附,组合按键,轮盘,摇杆,颜色编辑,撤销,重做,保存并重新加载
+V|market|CrownStoreActivity.kt|浏览社区布局,筛选布局,预览,下载,导入,失败提示
+V|share|CrownProfileShareManager.kt|导出档案包,分享档案,导入冲突,异常包拒绝
+V|ai|CrownAiLayout.kt|生成按键布局,解析布局,无效指令处理
+V|menu|GameMenu.kt|打开菜单,关闭菜单后恢复焦点,手柄导航,触摸导航,透明度编辑,实时码率,主机显示切换,超级指令枚举,超级指令授权执行,无指令状态,重排卡片,自定义快捷动作
+V|keys|SpecialKeyPanel.kt|新增特殊键,重命名,单个删除,批量删除,拖动排序,导入,分享,发送组合键
+V|float|FloatBallHandler.kt|悬浮球显示,拖动位置,单击,双击,长按,自动隐藏,恢复上次位置
+V|mic|MicrophoneManager.kt|录音权限,拒绝权限,输入设备枚举,切换输入设备,蓝牙路由,采集中断恢复,静音,取消静音,增益,音量均衡,语音增强,断开停止采集,无主机通道回退
+V|perf|PerformanceOverlayManager.kt|打开性能浮窗,隐藏浮窗,锁定位置,拖动位置,选择指标,重置位置,旋转保持位置
+V|lan|EasyTierController.kt|建立虚拟局域网,断开虚拟局域网,VPN 授权拒绝,网络切换恢复,导入 TOML,导出 TOML,状态展示
+V|enroll|LanEnrollmentFlow.kt|加入网络,主机身份验证,授权拒绝,重复登记,撤销授权,异常恢复
+V|sync|ConfigurationSyncManager.kt|导出配置,导入配置,合并冲突,外部快照,计划同步,旧版本迁移,损坏快照拒绝
+V|settings|StreamSettings.kt|分类跳转,设置搜索,子页返回,搜索无结果,横竖屏状态恢复,键盘焦点,能力条件刷新,语言切换,恢复默认值
+V|updates|UpdateManager.kt|启动检查,手动检查,版本说明,镜像重试,下载,安装授权,安装包身份校验,取消下载
+V|probe|Iperf3Tester.kt|带宽探测,协议选择,取消测速,超时反馈
+FS|clipboard|clipboard_bridge.cpp|接收文本,接收图片,推送文本,推送图片,主机防回声,剪贴板暂不可用,客户端断开
+FS|clipboardBlob|clipboard_blob_store.cpp|上传缓存,按引用读取,过期回收,容量限制
+FS|display|display_control.cpp|枚举显示器,选择输出,多屏组合,虚拟显示器,刷新模式,恢复显示器
+FS|video|video.cpp|选择编码器,NVENC,AMF,QSV,软件编码,编码器回退,捕获恢复
+FS|hdr|dynamic_hdr_selection.cpp|动态 HDR 选择,客户端能力回退,元数据匹配
+FS|pyro|packetizer.cpp|分包,帧边界,动态元数据传递
+FS|fec|fec.cpp|冗余调节,丢包反馈,固定比例
+FS|mic|mic_mixer.cpp|接收麦克风,混音,静音,会话退出
+FS|usb|remote_usb_host_controller.cpp|设备授权,连接 USB,断开 USB,异常清理
+FS|remote|lan_enrollment.cpp|登记请求,证明校验,客户端记录恢复,超时拒绝
+FS|file|file_transfer_http.cpp|上传,下载,取消,授权校验,非法路径拒绝
+FS|mount|file_mapping_operations.cpp|目录浏览,打开文件,读取,写入,重命名,删除,共享边界
+FS|scan|scanner.cpp|扫描游戏库,去重,取消扫描
+FS|apps|process.cpp|主机启动应用,准备动作,退出清理,工作目录,进程跟踪
+FS|webhook|webhook.cpp|事件分发,发送失败,重试
+FS|ai|proxy.cpp|模型代理,凭据隔离,服务失败
+FS|doctor|doctor_checks.cpp|故障检测,报告,修复建议
+FS|stats|stream_stats.cpp|统计采样,会话隔离,退出上报
+FS|audio|audio.cpp|主机音频捕获,立体声,5.1,7.1,音频设备切换,主机静音恢复
+V|lan|EasyTierController.kt|手动启动网络,手动停止网络,更新配置,节点状态,延迟显示,设备地址显示,启动时自动加入,屏幕重建保持会话,退出时释放会话
+V|address|RouteAddressInput.kt|拒绝非法主机名,拒绝重复端口,拒绝端口零,接受端口上界,拒绝溢出端口,IPv6 方括号端口,裸 IPv6,数字 IPv4 越界拒绝,域名尾点,独立端口栏
+V|shortcut|ShortcutTrampoline.kt|主机快捷方式还原已选地址,主机快捷方式返回工作台,恢复运行游戏,快捷方式证书变更检查
+V|libraryRoute|AppView.kt|恢复手选地址,认证后更新 HTTPS 端口,拒绝未知会话路由,主机身份不符时拒绝刷新运行状态,异步显示器列表过期丢弃,显示器重排序匹配,保留虚拟屏选择
+FS|advertise|client_interface.cpp|应用信息能力发布,封面能力发布,海报变体能力发布,大屏入口条件,配对前保护主机详情
+FS|detect|nvhttp.cpp|H.264 能力位,HEVC 能力位,AV1 能力位,HEVC 10 位能力,AV1 10 位能力,4:4:4 色度能力,虚拟显示器版本,主机占用状态,HTTPS 端口提示,配对状态,匿名查询遮蔽 MAC

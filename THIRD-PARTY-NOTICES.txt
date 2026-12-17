@@ -1,1 +1,22 @@
 QRCoder 1.9.0 采用 MIT 许可，许可证见 wireless control。scrcpy 为 Genymobile 开源项目，见 https://github.com/Genymobile/scrcpy。Android SDK Platform-Tools 由 Google 官方提供并适用其下载条款。
+
+Windows 使用 Fleck 源码，MIT，见 源码/ThirdParty/Fleck/LICENSE 或包内 Fleck-LICENSE.txt。NVENC 接口使用 FFmpeg/nv-codec-headers n13.0.19.0 的 nvEncodeAPI.h，提交 e844e5b26f46bb77479f063029595293aa8f812d。NVIDIA 声明与许可见头文件及 NVENC-header-LICENSE.txt。发行包未包含 NVIDIA 驱动。
+AndroidDesk-VPlus 为独立 Android GPL v3 项目，见其 NOTICE.md、上游 LICENSE.txt 及各组件声明。Windows 项目未链接其客户端代码。
+
+2026-12-17 · AndroidDesk.Host 源码测试目标
+Windows 主机模块选取 AlkaidLab/foundation-sunshine 92e8a850158e50b8b78e43c8bb9668b1be7b7a36 与其 moonlight-common-c 0bebe7a182f68e9d1722136d5144c14afc46702e 的源码。见 源码/Native/Host/LICENSE、NOTICE、sources.json 和 源码/Native/Foundation/ 下对应文件，含原作者声明及取自 nv-codec-headers、FFmpeg 的头文件。以上引入 GPL 代码的组合须保留 GPL 和对应源码义务。不能沿用旧版仅引入单个 NVENC 头文件的描述。原有 Fleck 限旧路径。
+测试夹具单独编译 qiin2333/moonlight-vplus 94bcac94ae43296cf80c3afc98af22ea224932d0 锁定的客户端源码。相关许可见 AndroidDesk-VPlus/NOTICE.md 与 源码/Native/Host/licenses/。本地离线测试使用 Boost 1.88 和 OpenSSL 1.1.1t，保留 Boost_LICENSE.txt 和 OpenSSL_License.txt。没有发行。
+This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/).
+This product includes cryptographic software written by Eric Young (eay@cryptsoft.com).
+This product includes software written by Tim Hudson (tjh@cryptsoft.com).
+
+AndroidDesk Link 测试构建 · 2026-12-17
+Windows 常规构建新增源码摘取位于 源码/Native/Listener，来源为 AlkaidLab/foundation-sunshine 92e8a850158e50b8b78e43c8bb9668b1be7b7a36。协议、认证、发现、RTSP、色彩与着色器的摘取修改见 tools/import_listener.py、tools/import_conversion.py、Listener/sources.json、Host/NOTICE 与 Foundation/NOTICE。保留 GPL-3.0-only 和各原文件许可。产品身份、UI 与生命周期适配见 ListenerApi.cpp、DeskBinding.h、Encoder.cpp 与 DeskListener.cs。Android 客户端见 AndroidDesk-VPlus/NOTICE.md 与 sources.lock.json。未发布。
+Windows 进程内监听使用 OpenSSL 3.5.10，Apache-2.0，Copyright The OpenSSL Project Authors。来源 conda-forge win-64 openssl-3.5.10-hcddeb53_0.conda，包 SHA-256 9573f874b2873e225e42fff83afa3c37dadab6d4cdf7b511385dbcaef3248d61。许可见构建目录 licenses/listener/OpenSSL.txt。Boost 1.88.0 头文件使用 Boost Software License 1.0，见 Host/licenses/Boost_LICENSE.txt。nlohmann/json 见 Listener/nlohmann/LICENSE.MIT。离线测试夹具使用的 OpenSSL 1.1.1t 不用于本次产品监听。
+Link 4.4 新增 Foundation src/stream.cpp 及配套数据结构的提取，见 tools/import_shards.py 与 tools/shards.lock.json。nanors 57ee5e921bd5047bca7ad377b181b7c28ea09731，Copyright (c) 2021 Joseph Calderon，MIT，原许可见 源码/Native/Listener/nanors/LICENSE 及输出 licenses/listener/nanors-LICENSE。Windows clang-cl 特性查询由 NanorsWin.h 适配。
+
+Link 5.2 局域网媒体测试构建 · 2026-12-17
+Foundation Sunshine 的 stream、network、video、audio、input 及 Windows 平台源码拆分及修改记录见 tools/import_media.py、tools/media.lock.json、tools/import_listener.py、tools/import_shards.py、tools/import_conversion.py 和 源码/Native/Listener/sources.json。ENet 取自上述 moonlight-common-c 锁定的 aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1，Copyright (c) 2002-2020 Lee Salzman，MIT，见 Listener/enet/LICENSE 和输出 licenses/listener/enet-LICENSE。
+本机静态链接 libOpus 1.3.1-12 的 Windows x64 Release 库，用于 WASAPI 回环音频的 Opus 编码。Copyright (c) 2010-2011 Xiph.Org Foundation, Skype Limited。随本地头文件的声明见 源码/Native/Opus-NOTICE.txt 及输出 licenses/listener/Opus-NOTICE.txt。构建输入为本机第三方开发库。本机链接库标识为 1.3.1-12。上游作者和完整许可见源码/Native/Opus-AUTHORS.txt、Opus-COPYING.txt。完整源码包另附 Xiph.Org 官方 1.3.1 源码，未收录开发环境的预编译库。二者的供应商补丁差异未确认。
+
+Link 5.4 为 2026-12-18 的公开测试版。上述早期阶段的未发布记录描述当时状态。客户端与主机修改、构建和测试范围分别见 AndroidDesk-VPlus/NOTICE.md、BUILD.md、README.md。原版各项目许可和署名继续有效。
