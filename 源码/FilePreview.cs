@@ -107,6 +107,7 @@ internal static class FilePreview {
         await Task.Run(()=>endpoint.Make(remote,CancellationToken.None));
         Console.WriteLine("UI test "+folder+" "+(port.Emulated?"Emulator":port.Wifi?"Wi-Fi":"USB"));
         var view=new FileManagerWindow(desk.Window,port,()=>desk.Route,local,remote);
+        view.Observe(port,snapshot);
         var w=view.Window;
         w.ShowActivated=false;w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;
         w.Left=-11000;w.Top=10;w.Opacity=0;w.Show();
@@ -162,6 +163,8 @@ internal static class FilePreview {
                 await Until(()=>row.History.Length>=3&&row.RateValue>0&&
                     view.Get<TextBlock>("BitRate").Text.Length>0,"measured throughput and live chart");
                 shot(w,"meter");
+                w.Width=930;w.Height=660;await Task.Delay(300);shot(w,"meter-small");
+                w.Width=1250;w.Height=835;
                 Click(view.Get<Button>("Cancel"));
                 await Until(()=>!view.Running&&job.State==Stage.Cancelled,"UI cancel after samples");
                 if(ep.List(remote,CancellationToken.None).Any(e=>FileNames.Reserved(e.Name)||e.Name=="传输测速.bin"))

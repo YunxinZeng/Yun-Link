@@ -68,6 +68,7 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         else super.onBackPressed()
     }
     private var statusView:TextView?=null
+    private var wifiView:TextView?=null
     private var lastSession:TextView?=null
     private var axisView:TextView?=null
     private var keyView:TextView?=null
@@ -117,12 +118,13 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         main.label("协同工作台",if(wide)31 else 26,ink,true,5)
         val studio=col(if(wide)24 else 18).apply{background=box("#10294F","#1B4A96",radius=22)}
         studio.label("我的电脑",23,white,true)
-        studio.label("在电脑上打开「跨端协同」，选择同一局域网中的电脑。",15,"#D5E6FF",gap=8)
+        studio.label("要查看电脑桌面，请在电脑端开启「跨端协同」。",15,"#D5E6FF",gap=8)
         studio.action("连接我的电脑",true,18){startActivity(Intent(this,DeskHosts::class.java))}
         val documents=col(if(wide)24 else 18).apply{background=box(white)}
         documents.label("文件管理",23,ink,true)
-        documents.label("浏览和整理本机授权目录。电脑映射磁盘需单独授权。",15,muted,gap=8)
+        documents.label("浏览本机已授权的目录。用电脑管理文件需另行连接。",15,muted,gap=8)
         documents.action("浏览文件",false,18){files()}
+        documents.action("如何用电脑管理这台设备"){showDebugGuide()}
         main.pair(studio,documents)
         main.label("串流与外设",19,ink,true,24)
         fun card(title:String,detail:String,cta:String,fn:()->Unit)=col(18).apply{
@@ -136,7 +138,8 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         },card("手柄与外设","查看连接的手柄，测试摇杆、扳机和按键。","检测手柄"){padPage()})
         val info=col(18).apply {background=box(white)}
         main.add(info,14)
-        info.label("设备与串流能力",18,ink,true)
+        info.label("设备与网络",18,ink,true)
+        wifiView=info.label("正在读取无线连接…",14,ink,true,gap=7)
         val status=info.label("正在读取显示与解码能力…",14,muted,gap=7)
         info.action("刷新设备信息"){diagnose(status,epoch)}
         info.action("虚拟局域网"){network.showControlDialog()}
@@ -166,11 +169,60 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
                 }.show()
         }
     }
+    private fun showDebugGuide(){
+        val guide=DeskSheet(this,"电脑管理文件与投屏")
+            .detail("ADB 高级模式允许电脑调试这台设备。只授权自己的电脑。普通桌面串流无需调试。")
+        if(Build.VERSION.SDK_INT>=30){
+            guide.detail("1  两端连到同一可信网络。电脑点「无线连接」→「扫码配对」。")
+                .detail("2  在系统「开发者选项」→「无线调试」中选「使用二维码配对设备」，扫描电脑上的码。")
+                .detail("扫码一直等待？两端改选「配对码」，在电脑输入手机弹窗里的地址、配对端口和六位码。")
+                .detail("已配对但没上线？确认两端连着同一 Wi-Fi，检查「无线调试」是否仍开启。换网或重新开启后，连接端口可能改变。")
+                .detail("等电脑自动重连，或在「直接连接」输入无线调试主页当前的 IP 和端口。不要再填配对弹窗的端口。")
+        }else guide.detail("此版本请用 USB 数据线连接电脑，打开 USB 调试后核对电脑的调试授权请求。")
+        guide.detail("在电脑「我的设备」选中本机。用完先等写回完成、卸载磁盘，再断开调试连接。")
+            .detail("若系统没有打开对应页面，请在系统设置里查找「开发者选项」。")
+            .applyButton("开发者选项"){
+                try { startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) }
+                catch(_:android.content.ActivityNotFoundException){toast("请在系统设置中查找「开发者选项」。")}
+                catch(_:SecurityException){toast("系统限制打开此页，请在设置中查找「开发者选项」。")}
+                false // Keep these steps visible when the system returns without showing the page.
+            }.show()
+    }
     private fun rates()=if(Build.VERSION.SDK_INT>=23)windowManager.defaultDisplay.supportedModes.map{it.refreshRate.roundToInt()}.distinct().sorted() else listOf(60)
+    @Suppress("DEPRECATION")
+    private fun wifiDescription():String {
+        val unavailable="未获取到 Wi-Fi 链路信息"
+        return runCatching {
+            val manager=applicationContext.getSystemService(WIFI_SERVICE) as android.net.wifi.WifiManager
+            val wifi=manager.connectionInfo ?: return unavailable
+            if(wifi.supplicantState!=android.net.wifi.SupplicantState.COMPLETED) return "Wi-Fi 未连接"
+            val standard=if(Build.VERSION.SDK_INT>=30) when(wifi.wifiStandard) {
+                android.net.wifi.ScanResult.WIFI_STANDARD_11BE -> "Wi-Fi 7"
+                android.net.wifi.ScanResult.WIFI_STANDARD_11AX -> "Wi-Fi 6"
+                android.net.wifi.ScanResult.WIFI_STANDARD_11AC -> "Wi-Fi 5"
+                android.net.wifi.ScanResult.WIFI_STANDARD_11N -> "Wi-Fi 4"
+                else -> "Wi-Fi（制式未知）"
+            } else "Wi-Fi（制式未知）"
+            val parts=mutableListOf(standard)
+            when(wifi.frequency) {
+                in 2400..2500 -> parts.add("2.4 GHz")
+                in 4900..5924 -> parts.add("5 GHz")
+                in 5925..7125 -> parts.add("6 GHz")
+            }
+            val rates=mutableListOf<String>()
+            if(Build.VERSION.SDK_INT>=29){
+                if(wifi.rxLinkSpeedMbps>0)rates.add("接收 ${wifi.rxLinkSpeedMbps}\u00a0Mbps")
+                if(wifi.txLinkSpeedMbps>0)rates.add("发送 ${wifi.txLinkSpeedMbps}\u00a0Mbps")
+            } else if(wifi.linkSpeed>0)rates.add("${wifi.linkSpeed}\u00a0Mbps")
+            parts.joinToString("  ·  ")+(if(rates.isEmpty()) "" else "\n链路速率    "+rates.joinToString("  /  "))+
+                "\n文件速度请看电脑「文件管理」中的「传输中心」。"
+        }.getOrDefault(unavailable)
+    }
     private fun diagnose(view:TextView, gen:Int){
         val rate=rates().joinToString(" / ")
         val hdr=Build.VERSION.SDK_INT>=24 && windowManager.defaultDisplay.hdrCapabilities.supportedHdrTypes.isNotEmpty()
         io.execute{
+            val connection=wifiDescription()
             val decoders=runCatching {
                 val list=MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.filter { !it.isEncoder && (Build.VERSION.SDK_INT<29||it.isHardwareAccelerated) }
                 mapOf("video/avc" to "H.264","video/hevc" to "HEVC","video/av01" to "AV1").filter { (mime,_) -> list.any{mime in it.supportedTypes} }.values.joinToString(" / ")
@@ -178,7 +230,10 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
             val pad=DeskPad.connected().joinToString("、",transform=DeskPad::explain).ifEmpty{"未检测到，接入 G9 后刷新"}
             val config=runCatching{PreferenceConfiguration.readPreferences(this)}.getOrNull()
             val mode=config?.run{"${width} × ${height}  ·  $fps fps  ·  ${bitrate/1000.0} Mbps"}?:"读取失败"
-            runOnUiThread{if(epoch==gen)view.text="${Build.MODEL}   ·   $rate Hz   ·   ${if(hdr)"HDR" else "SDR"}\n解码器    $decoders\n手柄    $pad\n预期请求    $mode"}
+            runOnUiThread{if(epoch==gen){
+                wifiView?.text=connection
+                view.text="${Build.MODEL}   ·   $rate Hz   ·   ${if(hdr)"HDR" else "SDR"}\n解码器    $decoders\n手柄    $pad\n预期请求    $mode"
+            }}
         }
     }
     private fun save(k:String,v:Any?,editor:android.content.SharedPreferences.Editor) {

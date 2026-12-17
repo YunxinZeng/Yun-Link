@@ -75,7 +75,10 @@
     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8CB;" FontSize="16" Foreground="#2861EE" Margin="0,0,8,0"/><TextBlock FontSize="16" FontWeight="SemiBold" Text="传输中心"/>
     <TextBlock x:Name="Stats" Style="{DynamicResource Muted}" Margin="16,0,0,0" TextTrimming="CharacterEllipsis"/>
    </DockPanel>
-   <TextBlock DockPanel.Dock="Bottom" x:Name="Detail" FontSize="12" Foreground="#496282" TextTrimming="CharacterEllipsis" Margin="4,4,4,0"/>
+   <DockPanel DockPanel.Dock="Bottom" Margin="4,4,4,0">
+    <TextBlock DockPanel.Dock="Right" x:Name="TransferLink" Margin="12,0,0,0" FontSize="12" Foreground="#28548C"/>
+    <TextBlock x:Name="Detail" FontSize="12" Foreground="#496282" TextTrimming="CharacterEllipsis"/>
+   </DockPanel>
    <Grid>
     <StackPanel x:Name="Idle" IsHitTestVisible="False" VerticalAlignment="Center" HorizontalAlignment="Center" Orientation="Horizontal">
      <TextBlock Text="&#xE8B7;" FontFamily="Segoe MDL2 Assets" Foreground="#91A7C7" FontSize="21" Margin="0,0,10,0"/>

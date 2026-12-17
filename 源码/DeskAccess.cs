@@ -282,7 +282,7 @@ internal partial class Desk {
             // leave keyboard focus on it, or let WPF scroll the new header out of view.
             if(Open&&Txt("PaneTitle").Text=="跨端协同"){
                 Btn("ClosePane").Focus();
-                Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>
+                _=Window.Dispatcher.BeginInvoke(DispatcherPriority.Loaded,new Action(()=>
                     Get<ScrollViewer>("AccessPane").ScrollToTop()));
             }
         }catch(Exception ex){

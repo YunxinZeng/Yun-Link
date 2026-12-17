@@ -27,6 +27,25 @@ internal static class FileChecks {
         Console.WriteLine("PASS "+name);
     }
     static bool Reject(Action f){try{f();return false;}catch{return true;}}
+    static void CheckUploadRanges(){
+        foreach(int lanes in new[]{4,8})
+        foreach(long bytes in new[]{0L,1L,512L<<20,(1L<<32)+131071,30150691111L}){
+            var ranges=new UploadRanges(bytes,lanes);
+            var parts=new System.Collections.Concurrent.ConcurrentDictionary<long,long>();
+            Parallel.For(0,lanes,i=>{
+                while(ranges.Take(out long offset,out long count)){
+                    if(count<=0||count>(272L<<20)||!parts.TryAdd(offset,count))throw new Exception("invalid or duplicate range");
+                }
+            });
+            long next=0;
+            foreach(var pair in parts.OrderBy(p=>p.Key)){
+                if(pair.Key!=next)throw new Exception("gap or overlap");
+                next=checked(next+pair.Value);
+            }
+            if(next!=bytes||bytes>=(512L<<20)&&parts.Count<=lanes)throw new Exception("wrong scheduled length");
+        }
+        Assert(true,"concurrent upload ranges cover odd lengths and >4 GiB exactly once");
+    }
     public static void Test(){
         var root=Path.Combine(Path.GetTempPath(),"AndroidDesk-Check-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(root);
@@ -36,6 +55,7 @@ internal static class FileChecks {
         }
     }
     static void Run(string dir){
+        CheckUploadRanges();
         var local=new Fault();var remote=new Fault();var ct=CancellationToken.None;
         var deep=dir;
         for(int depth=0;depth<5;depth++){deep=local.Join(deep,new string('d',48));local.Make(deep,ct);}

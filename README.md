@@ -1,10 +1,14 @@
-# AndroidDesk · Link 5.4
+# AndroidDesk · Link 5.7
 
 把 Windows 主屏和系统声音传到 Android，在平板上操作电脑。也可以反向投屏、管理安卓文件，或把指定文件夹挂成 Windows 盘符。
 
-[Windows x64](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.4/AndroidDesk-Link-5.4-Windows-x64.zip) · [Android ARM](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.4/AndroidDesk-1.2.2-link.5.4.apk) · [完整源码包](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.4/AndroidDesk-Link-5.4-Source.zip) · [中文使用说明](使用说明.md) · [构建](BUILD.md) · [校验值](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.4/SHA256SUMS.txt)
+[Windows x64](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/AndroidDesk-Link-5.7-Windows-x64.zip) · [Android ARM](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/AndroidDesk-1.2.2-link.5.7.apk) · [完整源码包](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/AndroidDesk-Link-5.7-Source.zip) · [中文使用说明](使用说明.md) · [构建](BUILD.md) · [校验值](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/SHA256SUMS.txt)
 
 ![Windows 设备总览，串流和设备管理同时可用](docs/overview.png)
+
+## Link 5.7 无线连接修复
+
+已配对却没上线时，确认手机与电脑连接同一 Wi-Fi，并检查无线调试开关。换网后端口可能改变，使用「无线连接 → 直接连接」填写手机无线调试主页当前的地址和端口。支持中文冒号。
 
 ## 第一次连接
 
@@ -23,7 +27,7 @@
 
 ## 验证范围
 
-Link 5.4 是公开测试版。Y700 无线实测覆盖已有配对、重新授权、两段 AV1 桌面串流、解码显示、音频播放计数、点击、停止与重连，另验证了两种虚拟磁盘入口的读写和卸载。首次会话约 118 秒，3440 × 1440，申请 165 fps，采样显示约 74.7 fps。下图是重连后短时采样，无法代表持续帧率。
+Link 5.7 是公开测试版。实测 vivo Y77e 与 Y700 无线同时在线。首次配对和完整换网恢复仍待新版复测。以下是 Link 5.4 的串流记录。Y700 无线实测覆盖已有配对、重新授权、两段 AV1 桌面串流、解码显示、音频播放计数、点击、停止与重连，另验证了两种虚拟磁盘入口的读写和卸载。首次会话约 118 秒，3440 × 1440，申请 165 fps，采样显示约 74.7 fps。下图是重连后短时采样，无法代表持续帧率。
 
 ![Y700 串流测试画面与 Windows 收到的点击](docs/stream.png)
 

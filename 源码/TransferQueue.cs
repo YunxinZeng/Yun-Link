@@ -179,6 +179,31 @@ internal static class SpeedProbe {
     }
 }
 
+// Large wireless uploads share a cursor. Keep the working set bounded, amortize
+// ADB shell setup, then shorten assignments as the remaining queue drains.
+internal sealed class UploadRanges {
+    readonly object gate=new object();
+    readonly long length;
+    readonly int lanes;
+    long next;
+    internal UploadRanges(long length,int lanes){
+        if(length<0||lanes<=0)throw new ArgumentOutOfRangeException();
+        this.length=length;this.lanes=lanes;
+    }
+    internal bool Take(out long offset,out long count){
+        const long unit=32L<<20;
+        lock(gate){
+            offset=next;
+            long remaining=length-next;
+            long blocks=Math.Max(1,Math.Min(8,remaining/lanes/2/unit));
+            count=Math.Min(remaining,blocks*unit);
+            if(remaining-count<unit/2)count=remaining;
+            next+=count;
+            return count>0;
+        }
+    }
+}
+
 internal static class Transfers {
     sealed class Node {
         public Entry Source;
@@ -296,7 +321,10 @@ internal static class Transfers {
         var path=upload?src.Path:target;
         local.Guard(path,ct);
         Entry remote=src;
-        int lanes=job.Lanes=4;
+        bool scheduled=upload&&src.Size>=(512L<<20);
+        int standard=adb.Port.Info.WifiStandard;
+        int lanes=job.Lanes=scheduled&&adb.Port.Wifi&&(standard==6||standard==8)?8:4;
+        var ranges=scheduled?new UploadRanges(src.Size,lanes):null;
         if(upload){
             adb.Reserve(target,ct);
             area.Track(target,false);
@@ -321,19 +349,25 @@ internal static class Transfers {
                     long left=(i==lanes-1?src.Size:src.Size/lanes*(i+1))-start;
                     using(var f=new FileStream(LocalFileEndpoint.Native(path),FileMode.Open,upload?FileAccess.Read:FileAccess.Write,
                         upload?FileShare.Read:FileShare.ReadWrite,262144,FileOptions.SequentialScan)){
-                        f.Position=start;
                         if(upload){
-                            adb.Range(target,remote,start,left,token,source:send=>{
-                                byte[] b=new byte[65536];
-                                while(left>0){
-                                    token.ThrowIfCancellationRequested();
-                                    int n=f.Read(b,0,(int)Math.Min(left,b.Length));
-                                    if(n<=0)throw new EndOfStreamException("源文件缩短");
-                                    send(b,n);
-                                    left-=n;Interlocked.Add(ref job.Count,n);
-                                }
-                            });
+                            var b=new byte[65536];
+                            while(ranges==null||ranges.Take(out start,out left)){
+                                token.ThrowIfCancellationRequested();
+                                f.Position=start;
+                                adb.Range(target,remote,start,left,token,source:send=>{
+                                    while(left>0){
+                                        token.ThrowIfCancellationRequested();
+                                        int n=f.Read(b,0,(int)Math.Min(left,b.Length));
+                                        if(n<=0)throw new EndOfStreamException("源文件缩短");
+                                        send(b,n);
+                                        left-=n;Interlocked.Add(ref job.Count,n);
+                                    }
+                                });
+                                if(left!=0)throw new IOException("未发送完整分段");
+                                if(ranges==null)break;
+                            }
                         }else{
+                            f.Position=start;
                             adb.Range(src.Path,src,start,left,token,sink:(b,n)=>{
                                 token.ThrowIfCancellationRequested();
                                 if(n>left)throw new IOException("接收数据超出区间");

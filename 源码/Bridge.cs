@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Net;
+using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
@@ -30,13 +31,26 @@ internal class Info {
     public int Api, Level=-1, Charge, Temp, WifiStandard, TxMbps, RxMbps, Frequency;
     public string Radio=>WifiStandard==8?"Wi-Fi 7":WifiStandard==7?"802.11ad":WifiStandard>=4&&WifiStandard<=6?"Wi-Fi "+WifiStandard:"WLAN";
     public string Band=>Frequency>=5925?"6 GHz":Frequency>=4900?"5 GHz":Frequency>=2400?"2.4 GHz":"";
-    public bool Wireless;
+    public bool Wireless,DebugStateKnown;
+    public int TlsPort;
+    public bool? SameLan;
     public double Total, Used;
     public DateTime ReadAt=DateTime.UtcNow;
 }
 internal class Discovery {
     public string Name, Address;
     public bool Pair;
+}
+internal sealed class PairedOffline : Exception {
+    public readonly string Guid;
+    public PairedOffline(string guid=""):base("已配对，尚未连接。请确认两端在同一网络、无线调试已开启。等待自动连接或输入主页上的新地址和连接端口。"){Guid=guid;}
+    public bool Service(string name)=>Guid.Length>0&&(name==Guid||Regex.IsMatch(name,@"\A"+Regex.Escape(Guid)+@" \([0-9]{1,5}\)\z"));
+    public bool Matches(Port p){
+        if(p?.Ready!=true||p.Info.Anonymous||String.IsNullOrEmpty(p.Key))return false;
+        int last=Guid.LastIndexOf('-');
+        return last>4&&last<Guid.Length-1&&Guid.Substring(0,last)=="adb-"+p.Key;
+    }
+    public Port Online(IEnumerable<Port> ports)=>ports.FirstOrDefault(p=>p.Wifi&&Matches(p));
 }
 internal class Device {
     public List<Port> Links;
@@ -112,10 +126,20 @@ internal static class Bridge {
     static readonly Dictionary<string,string> previousAddress=new Dictionary<string,string>();
     static readonly HashSet<string> paused=new HashSet<string>();
     static readonly Regex safe=new Regex(@"^[0-9A-Za-z._:%\[\]@+\-]{1,220}$");
+    // DNS-SD adds e.g. " (2)" on name conflicts. Never allow arbitrary spaces
+    // in CLI targets and never drop the suffix from the actual transport name.
+    const string Numbered=@"adb-[A-Za-z0-9_.-]{1,160} \([0-9]{1,5}\)";
+    static bool ServiceName(string s)=>safe.IsMatch(s)||Regex.IsMatch(s,@"\A"+Numbered+@"\z");
+    static bool ValidTarget(string s)=>!String.IsNullOrEmpty(s)&&!s.StartsWith("-")&&
+        (safe.IsMatch(s)||Regex.IsMatch(s,@"\A"+Numbered+@"\._adb-tls-connect\._tcp\.?\z"));
+    static string Argument(string s){
+        if(!ValidTarget(s))throw new Exception("设备标识无效，请重新连接");
+        return s.Contains(" ")?"\""+s+"\"":s;
+    }
     public static string Version="";
     static Bridge(){
         if(File.Exists(Memory)) foreach(var row in File.ReadAllLines(Memory)){
-            var p=row.Split('\t');if(p.Length<3||!safe.IsMatch(p[0])||!safe.IsMatch(p[1]))continue;
+            var p=row.Split('\t');if(p.Length<3||!safe.IsMatch(p[0])||!ServiceName(p[1]))continue;
             known[p[0]]=p[1]; if(p[2]=="0") paused.Add(p[0]);
             if(p.Length>=4&&safe.IsMatch(p[3]))previousAddress[p[0]]=p[3];
         }
@@ -147,11 +171,10 @@ internal static class Bridge {
     static int Num(string s){int n;return int.TryParse(s,out n)?n:0;}
     static double GiB(string s){long n;return long.TryParse(s,out n)?n/1048576.0:0;}
     internal static string Target(string a){
-        if(a==null || !safe.IsMatch(a) || a.StartsWith("-")) throw new Exception("设备标识无效，请重新连接");
-        return "-s "+a+" ";
+        return "-s "+Argument(a)+" ";
     }
     public static string Endpoint(string value){
-        value=value.Trim();
+        value=Regex.Replace(value.Trim().Replace('：',':'),@"\s*:\s*(?=[0-9]{1,5}$)",":");
         var m=Regex.Match(value,@"^(\d{1,3}(?:\.\d{1,3}){3}|\[[0-9a-fA-F:%\.]+\]):(\d{1,5})$");
         IPAddress ip;
         if(!m.Success || !IPAddress.TryParse(m.Groups[1].Value,out ip) || Num(m.Groups[2].Value)<1||Num(m.Groups[2].Value)>65535)throw new Exception("请输入设备页面上的 IP 地址和端口，例如 192.168.1.8:37001");
@@ -197,25 +220,27 @@ internal static class Bridge {
     public static List<Port> ParseList(string list) {
         var result=new List<Port>();
         foreach(var row in list.Split('\n')){
-            var p=Regex.Split(row.Trim(),@"\s+");
-            if(p.Length<2||p[0]=="List"||!safe.IsMatch(p[0])||!Regex.IsMatch(p[1],@"^(device|unauthorized|offline|recovery|bootloader|sideload|authorizing|connecting|rescue)$"))continue;
+            var entry=Regex.Match(row.Trim(),@"^(\S+(?: \([0-9]{1,5}\)\._adb-tls-connect\._tcp\.?)?)\s+(device|unauthorized|offline|recovery|bootloader|sideload|authorizing|connecting|rescue)(?:\s|$)");
+            if(!entry.Success)continue;
+            var address=entry.Groups[1].Value;
+            if(address=="List"||!ValidTarget(address))continue;
             var model=Match(row,@"\bmodel:(\S+)").Replace('_',' ');
-            bool emu=p[0].StartsWith("emulator-")||p[0].StartsWith("127.0.0.1:")||p[0].StartsWith("localhost:");
-            result.Add(new Port{Address=p[0],Transport=Match(row,@"\btransport_id:(\d+)\b"),Status=p[1],Model=model.Length>0?model:null,Emulated=emu,Wifi=!emu&&(Regex.IsMatch(p[0],@":\d+$")||p[0].Contains("._adb-tls-connect."))});
+            bool emu=address.StartsWith("emulator-")||address.StartsWith("127.0.0.1:")||address.StartsWith("localhost:");
+            result.Add(new Port{Address=address,Transport=Match(row,@"\btransport_id:(\d+)\b"),Status=entry.Groups[2].Value,Model=model.Length>0?model:null,Emulated=emu,Wifi=!emu&&(Regex.IsMatch(address,@":\d+$")||address.Contains("._adb-tls-connect."))});
         }
         return result;
     }
     public static List<Discovery> ParseServices(string text){
         var r=new List<Discovery>();
         foreach(var line in text.Split('\n')){
-            var m=Regex.Match(line,@"^\s*(\S+)\s+_adb-tls-(connect|pairing)\._tcp\.?\s+(\S+)");
-            if(!m.Success||!safe.IsMatch(m.Groups[1].Value))continue;
+            var m=Regex.Match(line,@"^\s*(\S+(?: \([0-9]{1,5}\))?)\s+_adb-tls-(connect|pairing)\._tcp\.?\s+(\S+)");
+            if(!m.Success||!ServiceName(m.Groups[1].Value))continue;
             try{r.Add(new Discovery{Name=m.Groups[1].Value,Pair=m.Groups[2].Value=="pairing",Address=Endpoint(m.Groups[3].Value)});}catch{}
         }
         return r;
     }
     static List<Discovery> Discover(){try{return ParseServices(Run("mdns services",3500));}catch{return new List<Discovery>();}}
-    const string Query=@"shell ""getprop ro.serialno; settings get global device_name; getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk; wm size; wm density; df -k /data | tail -1; dumpsys battery; ip -o -4 addr show wlan0 2>/dev/null; echo wireless=$(settings get global adb_wifi_enabled); echo boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); echo characteristics=$(getprop ro.build.characteristics); cmd wifi status 2>/dev/null | grep -oiE '(Wi-Fi standard|Tx Link speed|Rx Link speed|Frequency): [0-9a-z.]+'; true""";
+    const string Query=@"shell ""getprop ro.serialno; settings get global device_name; getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk; wm size; wm density; df -k /data | tail -1; dumpsys battery; ip -o -4 addr show wlan0 2>/dev/null; echo wireless=$(settings get global adb_wifi_enabled); echo tlsport=$(getprop service.adb.tls.port 2>/dev/null); echo boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); echo characteristics=$(getprop ro.build.characteristics); cmd wifi status 2>/dev/null | grep -oiE '(Wi-Fi standard|Tx Link speed|Rx Link speed|Frequency): [0-9a-z.]+'; true""";
     internal static bool IsTablet(string characteristics,string model,int shortSide,int density){
         var values=characteristics.ToLowerInvariant().Split(',');
         if(values.Contains("tablet")||model=="TB324ZC")return true;
@@ -228,6 +253,34 @@ internal static class Bridge {
             case "11be":return 8;case "11ad":return 7;case "11ax":return 6;case "11ac":return 5;case "11n":return 4;
             default:return Num(token);
         }
+    }
+    internal static bool InSubnet(IPAddress remote,IPAddress local,IPAddress mask){
+        var a=remote.GetAddressBytes();var b=local.GetAddressBytes();var m=mask.GetAddressBytes();
+        if(a.Length!=4||b.Length!=4||m.Length!=4||m[0]==0||remote.Equals(local)||IPAddress.IsLoopback(remote)||a[0]>=224)return false;
+        for(int i=0;i<4;i++)if((a[i]&m[i])!=(b[i]&m[i]))return false;
+        return true;
+    }
+    static bool? OnLocalLan(string ip){
+        if(!IPAddress.TryParse(ip,out var remote))return null;
+        try{
+            var addresses=NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up&&
+                (n.NetworkInterfaceType==NetworkInterfaceType.Wireless80211||n.NetworkInterfaceType==NetworkInterfaceType.Ethernet))
+                .SelectMany(n=>n.GetIPProperties().UnicastAddresses).Where(u=>u.Address.AddressFamily==System.Net.Sockets.AddressFamily.InterNetwork&&u.IPv4Mask!=null).ToList();
+            if(addresses.Count>0)return addresses.Any(u=>InSubnet(remote,u.Address,u.IPv4Mask));
+        }catch(NetworkInformationException){}
+        return null;
+    }
+    internal static string UsbHint(Info h){
+        if(h==null||h.Api<30)return "";
+        if(String.IsNullOrEmpty(h.Ip))return "未读到手机 Wi-Fi 地址，请确认已连接电脑所在的网络。";
+        if(h.SameLan==false)return "手机和电脑不在同一网段，请检查 Wi-Fi。"+(h.DebugStateKnown&&!h.Wireless?"手机无线调试已关闭。":"");
+        if(h.DebugStateKnown&&!h.Wireless)return "手机无线调试已关闭。请在开发者选项中开启，已有配对可继续使用。";
+        return "等待无线连接。若已配对，请核对手机无线调试主页当前的连接端口。";
+    }
+    internal static string UsbEndpoint(Port usb){
+        if(usb?.Ready!=true||usb.Wifi||usb.Emulated||usb.Info.Anonymous||usb.Info.Api<30||
+            !usb.Info.Wireless||usb.Info.SameLan!=true||usb.Info.TlsPort<1||usb.Info.TlsPort>65535)return null;
+        return Endpoint(usb.Info.Ip+":"+usb.Info.TlsPort);
     }
     static Info Read(Port p){
         var data=Run(p.Pinned+Query,6500);
@@ -242,8 +295,11 @@ internal static class Bridge {
         var res=size.Split('x');
         var dpi=Match(data,@"Physical density: (\d+)");
         bool tablet=IsTablet(Match(data,@"^characteristics=(.*)"),lines[3].Trim(),res.Length==2?Math.Min(Num(res[0]),Num(res[1])):0,Num(dpi));
+        var ip=Match(data,@"\binet ([\d.]+)/");
+        var wireless=Match(data,@"^wireless=([01])\r?$");
         return new Info{Tablet=tablet,RawSerial=sn,Boot=Match(data,@"^boot=([a-fA-F0-9-]+)"),Anonymous=anon,Serial=anon?p.Address:sn,Name=name,Maker=lines[2].Trim(),Model=lines[3].Trim(),Android=lines[4].Trim(),Api=Num(lines[5]),
-            Ip=Match(data,@"\binet ([\d.]+)/"),Wireless=data.Contains("wireless=1"),
+            Ip=ip,Wireless=wireless=="1",DebugStateKnown=wireless.Length>0,TlsPort=Num(Match(data,@"^tlsport=([0-9]{1,5})\r?$")),
+            SameLan=p.Wifi||p.Emulated?null:OnLocalLan(ip),
             WifiStandard=Standard(data),Frequency=Num(Match(data,@"(?i)^Frequency: (\d+)")),
             TxMbps=Num(Match(data,@"(?i)^Tx Link speed: (\d+)")),RxMbps=Num(Match(data,@"(?i)^Rx Link speed: (\d+)")),
             Dpi=dpi,Size=res.Length==2?(tablet?Math.Max(Num(res[0]),Num(res[1]))+" × "+Math.Min(Num(res[0]),Num(res[1])):res[0]+" × "+res[1]):"—",
@@ -255,6 +311,16 @@ internal static class Bridge {
         return list.GroupBy(p=>p.Key).Select(g=>new Device{Id=g.Key,Links=g.ToList()}).OrderByDescending(x=>x.Ready).ThenBy(x=>x.Label).ToList();
     }
     static bool ServiceLink(Discovery d,Port p)=>d.Address==p.Address||p.Address.StartsWith(d.Name+"._adb-tls-connect.");
+    // adb devices can still expose an authenticated TLS transport after mDNS
+    // expires. Retain that service identity, never invent its current port.
+    internal static string TransportService(Port p){
+        if(!p.Ready||!p.Wifi||p.Info.Anonymous||p.Emulated)return null;
+        const string suffix="._adb-tls-connect._tcp";
+        var address=p.Address.TrimEnd('.');
+        if(!address.EndsWith(suffix,StringComparison.Ordinal))return null;
+        var name=address.Substring(0,address.Length-suffix.Length);
+        return ServiceName(name)&&name.StartsWith("adb-"+p.Key+"-",StringComparison.Ordinal)?name:null;
+    }
     static AdbEpoch epoch;
     static List<Port> Poll(bool fresh) {
         if(epoch==null||!epoch.Alive){
@@ -268,7 +334,7 @@ internal static class Bridge {
         foreach(var p in ports.Where(x=>x.Status=="device")){
             try{
                 Info info;var key=p.Address+"#"+p.Transport;
-                if(fresh||!cache.TryGetValue(key,out info)||(DateTime.UtcNow-info.ReadAt).TotalSeconds>14)
+                if(fresh||!cache.TryGetValue(key,out info)||(DateTime.UtcNow-info.ReadAt).TotalSeconds>(p.Wifi||p.Emulated?14:4))
                     cache[key]=info=Read(p);
                 p.Info=info;
             }catch{p.Status="offline";cache.Remove(p.Address+"#"+p.Transport);}
@@ -290,66 +356,128 @@ internal static class Bridge {
                 }catch{}
             }
         }
-        if(!safe.IsMatch(key)||!safe.IsMatch(service))return;
+        if(!safe.IsMatch(key)||!ServiceName(service))return;
         var changed=!known.ContainsKey(key)||known[key]!=service||old!=endpoint;
         previousAddress[key]=endpoint;
         if(enable)changed|=paused.Remove(key);
         known[key]=service;
         if(changed)Save();
     }
-    public static Snapshot Scan(bool force=false) {
+    static bool Connected(string message)=>message.StartsWith("connected to ",StringComparison.OrdinalIgnoreCase)||
+        message.StartsWith("already connected to ",StringComparison.OrdinalIgnoreCase);
+    internal static string ConnectError(string message){
+        if(message.Contains("10061")||message.IndexOf("refused",StringComparison.OrdinalIgnoreCase)>=0)
+            return "手机拒绝了连接。请确认无线调试已开启，换网或重新开启后请使用主页的新连接端口。";
+        if(message.Contains("10060")||message.IndexOf("timed out",StringComparison.OrdinalIgnoreCase)>=0||message.Contains("超时"))
+            return "连接超时。请确认两端在同一网络、手机无线调试仍开启，并核对主页地址。";
+        if(message.IndexOf("authenticate",StringComparison.OrdinalIgnoreCase)>=0)
+            return "手机未通过调试认证。请在无线调试的已配对设备中核对这台电脑。";
+        return "连接失败，请使用无线调试主页上的连接端口。";
+    }
+    public static Snapshot Scan(bool force=false,PairedOffline waiting=null) {
         lock(gate) {
             var ports=Poll(force);
             var services=Discover();
+            foreach(var port in ports){
+                var name=TransportService(port);
+                if(name==null||known.ContainsKey(port.Key)||services.Any(s=>!s.Pair&&ServiceLink(s,port)))continue;
+                known[port.Key]=name;
+                Save();
+            }
             foreach(var d in services.Where(x=>!x.Pair)){
                 var live=ports.FirstOrDefault(p=>p.Ready&&p.Wifi&&ServiceLink(d,p));
-                if(live!=null){if(!live.Info.Anonymous)Remember(live.Key,d.Name,false,d.Address,ports);continue;}
+                if(live!=null){if(!live.Info.Anonymous)Remember(live.Key,d.Name,waiting?.Matches(live)==true,d.Address,ports);continue;}
                 // Never dial unrelated LAN devices. Match a remembered service or an authorized USB identity and its WLAN address.
                 var usb=ports.FirstOrDefault(p=>p.Ready&&!p.Info.Anonymous&&!p.Wifi&&p.Info.Ip.Length>0&&d.Address.StartsWith(p.Info.Ip+":")&&d.Name.StartsWith("adb-"+p.Key+"-"));
                 var id=usb?.Key??known.FirstOrDefault(k=>k.Value==d.Name).Key;
-                if(id==null||paused.Contains(id)||ports.Any(p=>p.Wifi&&p.Ready&&p.Key==id))continue;
-                DateTime last;
-                if(!force && attempts.TryGetValue(d.Name,out last)&&(DateTime.UtcNow-last).TotalSeconds<20)continue;
-                attempts[d.Name]=DateTime.UtcNow;
-                try{
-                    var msg=Run("connect "+d.Address,4800);
-                    if(!msg.Contains("connected to"))continue;
-                    ports=Poll(true);
-                    var online=ports.FirstOrDefault(p=>p.Ready&&p.Wifi&&ServiceLink(d,p));
-                    if(online!=null && online.Key==id)Remember(id,d.Name,true,d.Address,ports);
-                    else if(online!=null){Run("disconnect "+d.Address);ports=Poll(false);}
-                }catch{}
+                var justPaired=waiting?.Service(d.Name)==true;
+                if(id==null&&!justPaired)continue;
+                TryWireless(ref ports,d,id,force,justPaired?waiting:null);
+            }
+            // Some Android builds publish the current TLS port only over an
+            // authorized USB session. Never dial a saved IP or a guessed port.
+            foreach(var usb in ports.Where(p=>p.Ready&&!p.Wifi&&!p.Emulated).ToArray()){
+                var endpoint=UsbEndpoint(usb);
+                if(endpoint==null||services.Any(s=>!s.Pair&&s.Address==endpoint))continue;
+                var paired=waiting?.Matches(usb)==true;
+                if(!known.TryGetValue(usb.Key,out var service)&&!paired)continue;
+                TryWireless(ref ports,new Discovery{Name=paired?waiting.Guid:service,Address=endpoint},usb.Key,force,paired?waiting:null);
             }
             return new Snapshot{Devices=Group(ports),Services=services};
         }
     }
-    public static string Connect(string addr,string pass=null){
+    static void TryWireless(ref List<Port> ports,Discovery d,string id,bool force,PairedOffline waiting){
+        if(waiting==null&&paused.Contains(id))return;
+        if(ports.Any(p=>p.Wifi&&p.Ready&&(p.Key==id||waiting?.Matches(p)==true)))return;
+        if(!force&&attempts.TryGetValue(d.Name,out var last)&&(DateTime.UtcNow-last).TotalSeconds<20)return;
+        attempts[d.Name]=DateTime.UtcNow;
+        try{
+            var msg=Run("connect "+Endpoint(d.Address),4800);
+            if(!Connected(msg))return;
+            ports=Poll(true);
+            var online=ports.FirstOrDefault(p=>p.Ready&&p.Wifi&&ServiceLink(d,p));
+            if(online==null)return;
+            if((id==null||online.Key==id)&&(waiting==null||waiting.Matches(online)))
+                Remember(online.Key,d.Name,true,d.Address,ports);
+            else if(!msg.StartsWith("already ",StringComparison.OrdinalIgnoreCase)){
+                Run("disconnect "+d.Address);ports=Poll(false);
+            }
+        }catch{ /* Retain USB and retry only on the next discovery cycle. */ }
+    }
+    internal static Discovery PairedService(IEnumerable<Discovery> services,string host,string guid){
+        var same=services.Where(x=>!x.Pair&&x.Address.StartsWith(host,StringComparison.Ordinal)).ToList();
+        if(guid.Length==0)return same.Count==1?same[0]:null;
+        var exact=same.FirstOrDefault(x=>x.Name==guid);
+        if(exact!=null)return exact;
+        var numbered=same.Where(x=>Regex.IsMatch(x.Name,@"\A"+Regex.Escape(guid)+@" \([0-9]{1,5}\)\z")).ToList();
+        return numbered.Count==1?numbered[0]:null;
+    }
+    public static Port Connect(string addr,string pass=null,PairedOffline waiting=null){
         lock(gate) {
             addr=Endpoint(addr);
-            string guid="";
+            Discovery paired=null;
             if(pass!=null){
                 var message=Run("pair "+addr,16000,pass);
                 if(!message.Contains("Successfully paired"))throw new Exception("配对失败，请检查配对码和配对端口");
-                guid=Match(message,@"guid=([A-Za-z0-9_.-]+)");
+                var guid=Match(message,@"guid=([A-Za-z0-9_.-]+)");
+                waiting=new PairedOffline(guid);
                 string host=addr.Substring(0,addr.LastIndexOf(':')+1);
                 for(int i=0;i<10;i++){
                     Thread.Sleep(480);
-                    var candidates=Discover().Where(x=>!x.Pair&&x.Address.StartsWith(host)).ToList();
-                    var svc=candidates.FirstOrDefault(x=>x.Name==guid)??(candidates.Count==1?candidates[0]:null);
-                    if(svc!=null){addr=svc.Address;break;}
-                    if(i==9)return "配对成功。等待设备广播，或用无线调试主页的连接端口直接连接";
+                    if(i==0||i==9){
+                        var online=waiting.Online(Poll(false));
+                        if(online!=null){if(paused.Remove(online.Key))Save();return online;}
+                    }
+                    paired=PairedService(Discover(),host,guid);
+                    if(paired==null&&i==2){
+                        var native=AdbDiscovery.Resolve(guid,false);
+                        if(native!=null)paired=PairedService(new[]{native},host,guid);
+                    }
+                    if(paired!=null){addr=paired.Address;break;}
+                    if(i==9)throw waiting;
                 }
             }
-            var s=Run("connect "+addr,10000);
-            if(!s.Contains("connected to"))throw new Exception((pass==null?"":"已配对。")+"连接失败，请使用无线调试主页上的连接端口");
+            string s;
+            try{s=Run("connect "+addr,10000);}
+            catch(Exception ex){
+                if(paired!=null)throw waiting;
+                throw new Exception(ConnectError(ex.Message));
+            }
+            if(!Connected(s)){
+                if(paired!=null)throw waiting;
+                throw new Exception(ConnectError(s));
+            }
             Thread.Sleep(450);
-            var d=Discover().FirstOrDefault(x=>x.Address==addr&&!x.Pair);
+            var d=paired??Discover().FirstOrDefault(x=>x.Address==addr&&!x.Pair);
             var routes=Poll(true);
             var port=routes.FirstOrDefault(p=>p.Ready&&p.Wifi&&(p.Address==addr||(d!=null&&ServiceLink(d,p))));
+            if(port==null&&paired!=null)throw waiting;
             if(port==null)throw new Exception("请在设备上完成授权，然后刷新连接");
+            if(waiting!=null&&waiting.Guid.StartsWith("adb-")&&!waiting.Matches(port))
+                throw new Exception("这个地址对应另一台设备。请核对刚配对手机的无线调试主页。");
             if(d!=null&&!port.Info.Anonymous)Remember(port.Key,d.Name,true,d.Address,routes);
             else if(paused.Remove(port.Key))Save();
-            return (pass==null?"已无线连接  ":"已配对并连接  ")+port.Info.Name;
+            return port;
         }
     }
     public static string Enable(Device d){
@@ -365,7 +493,7 @@ internal static class Bridge {
     public static string Disconnect(Device d){
         lock(gate){
             paused.Add(d.Id);Save();
-            foreach(var p in d.Links.Where(x=>x.Wifi))Run("disconnect "+p.Address);
+            foreach(var p in d.Links.Where(x=>x.Wifi))Run("disconnect "+Argument(p.Address));
             return "已断开这台设备的无线连接，保留配对";
         }
     }

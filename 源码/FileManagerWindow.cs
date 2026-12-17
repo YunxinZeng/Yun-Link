@@ -152,15 +152,33 @@ internal sealed class FileManagerWindow {
         var label=port.Info.Name+"   ·   "+port.Badge;
         Get<TextBlock>("Binding").Text=port.Info.Name;
         Get<TextBlock>("Channel").Text=port.Badge;
+        Get<TextBlock>("TransferLink").Text=port.Wifi?"无线 ADB":port.Emulated?"模拟器 ADB":"USB ADB";
         Get<System.Windows.Shapes.Ellipse>("Light").Fill=Brushes.Turquoise;
         Window.Title="文件管理 · "+label;
         Help("ADB 授权访问共享存储    /    拖放复制    /    右键查看更多操作");
         Left.Go(home);Right.Go(device);
         Update();
     }
-    public void Observe(Port current){
-        if(closed||detached||!queue.Lost&&Bound.Same(current)&&Bound.Epoch?.Alive==true)return;
+    public void Observe(Port current,Snapshot network=null){
+        if(closed||detached)return;
+        if(!queue.Lost&&Bound.Same(current)&&Bound.Epoch?.Alive==true){
+            if(network!=null){
+                var link=Get<TextBlock>("TransferLink");
+                var device=current.Info;
+                var pc=network.WirelessMode.Split('·')[0].Trim();
+                var radios=pc=="WLAN"?"":"电脑 "+pc+"  /  ";
+                link.Text=current.Emulated?"模拟器 ADB":!current.Wifi?"USB ADB":
+                    "无线 ADB   ·   "+radios+"设备 "+(device.Radio=="WLAN"?"制式未知":device.Radio);
+                link.ToolTip=current.Wifi?"电脑无线网卡   "+network.WirelessMode+"   "+network.WirelessInfo+
+                    "\n设备主链路   "+device.Radio+"   "+device.Band+
+                    (device.TxMbps>0&&device.RxMbps>0?"   ↑ "+device.TxMbps+"   ↓ "+device.RxMbps+" Mbps":"")+
+                    "\n以上为最近一次协商速率。传输中心显示实际文件速度，多路共用连接。":null;
+            }
+            return;
+        }
         detached=true;
+        Get<TextBlock>("TransferLink").Text="连接已停止";
+        Get<TextBlock>("TransferLink").ToolTip=null;
         probe?.Cancel();
         queue.Disconnect();
         Detach();

@@ -1,6 +1,6 @@
-# 构建 Link 5.4
+# 构建 Link 5.7
 
-建议将 [AndroidDesk-Link-5.4-Source.zip](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.4/AndroidDesk-Link-5.4-Source.zip) 完整解压到短路径，例如 `D:\AD`。下文的工作目录为包含 `源码` 和 `AndroidDesk-VPlus` 的目录。GitHub 自动生成的 Source code 只含仓库文件。另附的完整源码包包含 Android 整合工程和部分依赖。首次下载其余依赖需要网络。
+建议将 [AndroidDesk-Link-5.7-Source.zip](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/AndroidDesk-Link-5.7-Source.zip) 完整解压到短路径，例如 `D:\AD`。下文的工作目录为包含 `源码` 和 `AndroidDesk-VPlus` 的目录。GitHub 自动生成的 Source code 只含仓库文件。另附的完整源码包包含 Android 整合工程和部分依赖。首次下载其余依赖需要网络。
 
 ## Windows x64
 

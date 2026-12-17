@@ -99,6 +99,8 @@ internal partial class Desk {
     int quality=0,draft=0,tab=0,pending;
     string selected="",listVersion="",qrName="",qrPassword="",serviceStamp="",lastFill="";
     DateTime expires, noticeUntil;
+    bool resolvingQr;
+    PairedOffline waiting;
     readonly string prefs=Path.Combine(Bridge.Screen,"settings.ini");
 #if LOCAL_TEST
     bool autoUpdates=false;
@@ -117,6 +119,7 @@ internal partial class Desk {
         var view=browsers.FirstOrDefault(x=>x.Active&&x.Bound.Same(port));
         if(view==null){
             view=new FileManagerWindow(Window,port,()=>Route);
+            view.Observe(port,data);
             browsers.Add(view);
             view.Window.Closed+=(s,e)=>browsers.Remove(view);
             view.Window.Show();
@@ -145,8 +148,8 @@ internal partial class Desk {
         pending=cmd;
         using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
             Window=(Window)XamlReader.Load(resource);
-        Window.Title="AndroidDesk 1.2.2 · 协同测试版 Link 5.4";
-        Set("Edition","ANDROID  DESK   /   LINK 5.4");
+        Window.Title="AndroidDesk 1.2.2 · 协同测试版 Link 5.7";
+        Set("Edition","ANDROID  DESK   /   LINK 5.7");
         var work=SystemParameters.WorkArea;
         Window.MinHeight=Math.Min(work.Height,Window.MinHeight);
         Window.MinWidth=Math.Min(work.Width,Window.MinWidth);
@@ -323,7 +326,8 @@ internal partial class Desk {
         polling=true;
         if(force)Btn("Scan").IsEnabled=false;
         try {
-            data=await Task.Run(()=>Bridge.Scan(force));
+            var pendingPair=waiting;
+            data=await Task.Run(()=>Bridge.Scan(force,pendingPair));
             Set("Service","ADB  "+Bridge.Version+"   ·   运行中");
             Get<System.Windows.Shapes.Ellipse>("ServerLight").Fill=Color("#57DCB3");
             Draw();
@@ -387,7 +391,7 @@ internal partial class Desk {
     void Draw() {
         current=data.Devices.FirstOrDefault(x=>x.Id==selected)??data.Devices.FirstOrDefault();
         if(current!=null)selected=current.Id;
-        foreach(var view in browsers)view.Observe(Route);
+        foreach(var view in browsers)view.Observe(Route,data);
         Set("Count",data.Devices.Count.ToString());
         DrawList();
         Show("LinkCard",data.WirelessLink.Length>0);
@@ -438,16 +442,20 @@ internal partial class Desk {
         Bar("Storage",h.Total==0?0:h.Used/h.Total);
         Set("Display",h.Size);Set("Density",h.Dpi==""?h.Model:h.Dpi+" dpi");
         State("PreferUSB",preferUSB);State("PreferWifi",!preferUSB);
-        Set("AirAddr",r.Emulated?"模拟器独立连接":w!=null?(data.Services.FirstOrDefault(x=>!x.Pair&&w.Address.StartsWith(x.Name+"."))?.Address??w.Address):h.Ip.Length>0?h.Ip:"未连接 Wi-Fi");
+        var usbHint=w==null&&u!=null&&!u.Emulated?Bridge.UsbHint(u.Info):"";
+        var air=w==null?Bridge.UsbEndpoint(u):data.Services.FirstOrDefault(x=>!x.Pair&&w.Address.StartsWith(x.Name+"."))?.Address;
+        if(air==null&&w!=null)air=w.Address.Contains("._adb-tls-connect.")?(h.Ip.Length>0?h.Ip+" · 已验证":"无线通道已验证"):w.Address;
+        Set("AirAddr",r.Emulated?"模拟器独立连接":air??(h.Ip.Length>0?h.Ip:"未读到 Wi-Fi 地址"));
         Set("CableAddr",u?.Address??"可随时接入数据线");
-        Set("AirState",r.Emulated?"不适用":w==null?"未连接":r==w?"使用中":"已连接");
+        Set("AirState",r.Emulated?"不适用":w!=null?(r==w?"使用中":"已连接"):
+            h.SameLan==false?"网段不同":h.DebugStateKnown&&!h.Wireless?"调试已关":"未连接");
         Set("CableState",u==null?"未连接":r==u?"使用中":"已授权");
         Txt("AirState").Foreground=Color(w==null?"#7889A1":"#087F68");
         Txt("CableState").Foreground=Color(u==null?"#7889A1":"#087F68");
-        Set("AirActionText",w!=null?"断开无线":u!=null&&h.Api>=30&&!u.Emulated?"开启无线":"无线连接");
+        Set("AirActionText",w!=null?"断开无线":u!=null&&h.Api>=30&&!u.Emulated?(h.Wireless?"连接无线":"开启无线"):"无线连接");
         Set("CableActionText",u==null?"接入方法":r==u?"连接说明":"切换 USB");
         if(DateTime.UtcNow>noticeUntil){
-            Set("Notice",data.Devices.Any(x=>!x.Ready)?"有设备等待确认，请查看左侧设备列表":r.Wifi?(u==null?"无线传输已就绪 · 无需连接数据线":"无线调试已就绪，可以拔掉数据线"):"已选择 "+RouteName(r)+" 连接");
+            Set("Notice",usbHint.Length>0?usbHint:data.Devices.Any(x=>!x.Ready)?"有设备等待确认，请查看左侧设备列表":r.Wifi?(u==null?"无线传输已就绪 · 无需连接数据线":"无线调试已就绪，可以拔掉数据线"):"已选择 "+RouteName(r)+" 连接");
             Txt("Notice").Foreground=Color("#60718A");
         }
     }
@@ -495,20 +503,22 @@ internal partial class Desk {
     }
     void Close(){
         if(pairBusy)return;
-        HideInvite();Show("Shade",false);qrName=qrPassword="";
+        HideInvite();Show("Shade",false);qrName=qrPassword="";waiting=null;
         Get<Image>("QR").Source=null;
         Get<PasswordBox>("Pin").Clear();Get<TextBox>("Address").Clear();
         Get<Grid>("Details").IsEnabled=true;Get<Grid>("Welcome").IsEnabled=true;
     }
     void Switch(int j){
         if(pairBusy)return;
+        if(j!=2)waiting=null;
+        lastHint=null;
         qrName=qrPassword="";Get<Image>("QR").Source=null;
         Get<PasswordBox>("Pin").Clear();Get<TextBox>("Address").Clear();lastFill="";
         tab=j;PaintChoice("Tab",j);Show("QRPane",j==0);Show("Codes",j!=0);Show("PinRow",j==1);
-        Set("CodeHint",j==1?"在设备的「开发者选项 → 无线调试」中选择「使用配对码配对设备」。输入弹窗里的地址和六位配对码。":"适用于已授权设备。请填写无线调试主页上的 IP 地址和连接端口。此处不使用配对弹窗里的端口。");
+        Set("CodeHint",j==1?"在手机「无线调试」里选择「使用配对码配对设备」。输入弹窗中的地址和六位码。已配对请选「直接连接」。":"在手机「无线调试」主页查看当前地址。换网或重新开启后，连接端口可能改变。请勿使用配对弹窗里的端口。");
         Set("AddressLabel",j==1?"IP 地址和配对端口":"IP 地址和连接端口");
         Set("SendCodeText",j==1?"配对并连接":"连接设备");
-        Set("PairStatus",j==1?"平板与电脑应接入同一局域网。配对码不会保存。":"手动断开后可以在此重新连接。");
+        Set("PairStatus",j==1?"没有自动填入地址时，请手动填写弹窗里的 IP 和配对端口。配对码不会保存。":"核对目标设备，再填写无线调试主页上的地址和连接端口。");
         serviceStamp=null;
         if(j==0)MakeQR();else UpdatePair();
     }
@@ -522,7 +532,16 @@ internal partial class Desk {
             var img=new BitmapImage();img.BeginInit();img.CacheOption=BitmapCacheOption.OnLoad;img.StreamSource=mem;img.EndInit();img.Freeze();
             Get<Image>("QR").Source=img;
         }
-        Set("PairStatus","请连接同一局域网。二维码 3 分钟内有效，关闭窗口后失效。");
+        Set("PairStatus","等待手机扫码 · 两端请连同一局域网。二维码 3 分钟内有效。");
+    }
+    async void ResolveQr(string name){
+        if(resolvingQr)return;
+        resolvingQr=true;
+        try{
+            var result=await Task.Run(()=>AdbDiscovery.Resolve(name,true));
+            if(result!=null&&Window.IsVisible&&Pairing&&tab==0&&!pairBusy&&qrName==name&&DateTime.UtcNow<expires)
+                DoConnect(result.Address,qrPassword);
+        }finally{resolvingQr=false;}
     }
     void UpdatePair(){
         if(!Pairing||pairBusy)return;
@@ -530,16 +549,28 @@ internal partial class Desk {
             if(qrName.Length==0)return;
             if(DateTime.UtcNow>=expires){qrName=qrPassword="";Get<Image>("QR").Source=null;Set("PairStatus","二维码已过期，点击上方按钮重新生成。");return;}
             var d=data.Services.FirstOrDefault(x=>x.Pair&&x.Name==qrName);
-            if(d!=null)DoConnect(d.Address,qrPassword);
+            if(d!=null){DoConnect(d.Address,qrPassword);return;}
+            int seconds=(int)Math.Ceiling((expires-DateTime.UtcNow).TotalSeconds);
+            if(seconds<=175)ResolveQr(qrName);
+            if(seconds<=168)Set("PairStatus","尚未收到配对请求 · 剩余 "+seconds+" 秒\n已扫码？两端改选「配对码」，输入手机弹窗里的地址、配对端口和六位码。");
             return;
         }
-        var found=data.Services.Where(x=>x.Pair==(tab==1)&&!x.Name.StartsWith("studio-")).ToArray();
+        if(waiting!=null){
+            var links=data.Devices.SelectMany(x=>x.Links);
+            var ready=waiting.Online(links);
+            if(ready!=null){FinishWireless(ready,true);return;}
+            var usb=links.FirstOrDefault(p=>!p.Wifi&&waiting.Matches(p));
+            var hint=usb==null?waiting.Message:"已配对，尚未连接。"+Bridge.UsbHint(usb.Info);
+            if(Txt("PairStatus").Text==lastHint||lastHint==null)Set("PairStatus",lastHint=hint);
+        }
+        var found=data.Services.Where(x=>x.Pair==(tab==1)&&!x.Name.StartsWith("studio-")&&
+            (waiting==null||waiting.Service(x.Name))).ToArray();
         string stamp=string.Join("|",found.Select(x=>x.Address));
         if(stamp==serviceStamp)return;
         serviceStamp=stamp;
         var target=Get<TextBox>("Address");
         if(target.Text==""||target.Text==lastFill){
-            lastFill=found.Length==1?found[0].Address:"";target.Text=lastFill;
+            lastFill=tab==1&&found.Length==1?found[0].Address:"";target.Text=lastFill;
         }
         var area=Get<StackPanel>("Found");area.Children.Clear();
         foreach(var d in found){
@@ -561,16 +592,32 @@ internal partial class Desk {
         qrName=qrPassword="";Get<Image>("QR").Source=null;Get<PasswordBox>("Pin").Clear();
         Set("PairStatus",pass!=null?"正在配对，请保持无线调试页面打开…":"正在连接设备…");
         Btn("ClosePane").IsEnabled=false;Get<StackPanel>("WirelessPane").IsEnabled=false;
-        string message=null;
+        Port connected=null;
+        var pendingPair=waiting;
         try{
-            message=await Task.Run(()=>Bridge.Connect(addr,pass));
-            preferUSB=false;SavePrefs();
-        }catch(Exception ex){Set("PairStatus",ex.GetBaseException().Message+(tab==0?"，请更换二维码重试":""));}
+            connected=await Task.Run(()=>Bridge.Connect(addr,pass,pendingPair));
+        }catch(PairedOffline ex){
+            ShowPairedOffline(ex);
+        }catch(Exception ex){Set("PairStatus",ex.GetBaseException().Message+(tab==0?"。可更换二维码或改用「配对码」。":""));}
         finally{
             Btn("ClosePane").IsEnabled=true;Get<StackPanel>("WirelessPane").IsEnabled=true;pairBusy=false;
-            if(message!=null){Close();Tell(message);}
+            if(connected!=null)FinishWireless(connected,pass!=null||pendingPair!=null);
             Refresh(true);
         }
+    }
+    string lastHint;
+    void FinishWireless(Port connected,bool paired){
+        // Keep open file browsers pinned to their original device and channel.
+        var switchDevice=!browsers.Any(b=>b.Active||b.Running);
+        if(switchDevice){selected=connected.Key;preferUSB=false;SavePrefs();}
+        Close();
+        if(switchDevice&&data.Devices.Any(x=>x.Id==selected))Draw();
+        Tell((paired?"已配对并连接  ":"已无线连接  ")+connected.Info.Name+(switchDevice?"":" · 保留当前文件管理连接"));
+    }
+    internal void ShowPairedOffline(PairedOffline reason){
+        pairBusy=false;
+        waiting=reason;
+        Switch(2);
     }
 }
 }

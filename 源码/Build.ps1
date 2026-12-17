@@ -17,7 +17,7 @@ if($panelBuild -and !$LanOnly){
     if(!$DeviceToolsRoot){throw 'Desktop builds require -DeviceToolsRoot <local AndroidDesk tools folder>. For LAN-only tests use a separate output folder and -LanOnly.'}
     & "$PSScriptRoot\StageDeviceTools.ps1" -DeviceToolsRoot $DeviceToolsRoot -OutputDir $out
 }
-$core=@('Bridge.cs','AdbWire.cs','AdbFileEndpoint.cs','FileEndpoint.cs','TransferQueue.cs','NativeDrive.cs','DriveChanges.cs','Integration.cs')
+$core=@('Bridge.cs','AdbDiscovery.cs','AdbWire.cs','AdbFileEndpoint.cs','FileEndpoint.cs','TransferQueue.cs','NativeDrive.cs','DriveChanges.cs','Integration.cs')
 if($Check){$core+=@('StreamQuality.cs','TouchChannel.cs')}
 $ui=@('Desk.cs','FileManagerWindow.cs','FilePane.cs')
 $ui+=@('DeskAccess.cs','DeskListener.cs')
