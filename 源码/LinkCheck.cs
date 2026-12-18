@@ -53,12 +53,14 @@ internal partial class Desk {
             Console.WriteLine(Txt("KeyboardStatus").Text);
             Shot("permission");
         }
-        Assert(!ComponentInstall.HasDisk&&!ImeRelay.NeuralReady,"no optional components loaded during USB detection");
+        Assert(Cable!=null&&iosList.Values.Any(d=>!d.Wireless&&d.IsPad&&UsbSetup.Key(d.Id)==Cable.Key),"only run device test on selected iPad");
+        Assert(keyboardVerified==null&&Btn("GetAppleExtras").Content.ToString()!="键鼠已验证","disk presence does not imply a device handshake");
         Click("GetAppleExtras");
         Assert(keyboardJob!=null&&componentJob==null,"keyboard button only prepares DDI");
         for(int i=0;keyboardJob!=null&&i<7200;i++)await Task.Delay(250);
         Shot("keyboard");
-        Assert(ComponentInstall.HasDisk&&!ImeRelay.NeuralReady,"DDI ready independently of NR");
+        Assert(ComponentInstall.HasDisk&&keyboardVerified==Cable.Key&&Btn("GetAppleExtras").Content.ToString()=="键鼠已验证","verified actual selected iPad touch and keyboard endpoints");
+        Console.WriteLine("PASS device verified, no remote input sent");
         Close();await Task.Delay(90);
         Click("GetExtras");
         Assert(componentJob!=null&&keyboardJob==null,"NR button only installs model");

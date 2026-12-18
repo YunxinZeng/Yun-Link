@@ -221,6 +221,11 @@ internal partial class Desk {
     }
     void DropApple(AppleItem d){
         iosList.Remove(d.Key);
+        if(!d.Wireless&&keyboardVerified==UsbSetup.Key(d.Id)){
+            keyboardVerified=null;
+            RenderComponent(true,null);
+            Set("KeyboardStatus","设备已断开，重新接入后请验证键鼠。");
+        }
         d.Input?.Dispose();d.Input=null;d.Ball?.Close();d.Ball=null;d.Video?.Close();d.Video=null;d.Art=null;
         if(selected==d.Key){selected="";lastAppleKey=null;}
     }

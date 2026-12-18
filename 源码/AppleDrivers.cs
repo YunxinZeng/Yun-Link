@@ -99,6 +99,35 @@ internal static class UsbSetup {
 }
 internal partial class Desk {
     bool checkingCable,installingCable;
+    string keyboardVerified;
+    async Task VerifyCableKeyboard(CableDevice target,System.Threading.CancellationToken token){
+        token.ThrowIfCancellationRequested();
+        if(target==null||target!=Cable)throw new IOException("请选择已连接的 USB 设备。");
+        var current=await UsbSetup.Run("diagnose");
+        token.ThrowIfCancellationRequested();
+        if(!current.Success||current.Devices?.Count(x=>x.Key==target.Key)!=1||target!=Cable)
+            throw new IOException("所选设备已断开，请重新检测。");
+        var existing=iosList.Values.Select(d=>d.Input).FirstOrDefault(x=>x!=null&&!x.IsClosed&&UsbSetup.Key(x.Target.udid)==target.Key);
+        if(existing!=null){
+            if(existing.KeyboardReady&&existing.Target.wired)return;
+            throw new IOException("请先结束这台设备已有的键鼠会话后再验证。");
+        }
+        var peer=new ApplePeer{udid=target.Udid,name=target.Name,wired=true};
+        var result=new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        AppleInput probe=null;
+        probe=new AppleInput(peer,Window.Dispatcher,()=>{
+            if(probe.Ready||probe.IsClosed)result.TrySetResult(probe.KeyboardReady);
+        });
+        using(probe){
+            probe.Start();
+            var timeout=Task.Delay(180000,token);
+            var first=await Task.WhenAny(result.Task,timeout);
+            token.ThrowIfCancellationRequested();
+            if(first!=result.Task)throw new IOException("设备验证超时，请解锁、信任并检查开发者模式。");
+            if(!await result.Task||!probe.KeyboardReady)throw new IOException(probe.State);
+            if(Cable!=target)throw new IOException("设备已切换，请重新验证。");
+        }
+    }
     ComboBox CableBox=>Get<ComboBox>("CableDevices");
     CableDevice Cable=>CableBox.SelectedItem as CableDevice;
     void SetupCable(){
@@ -120,21 +149,23 @@ internal partial class Desk {
         Window.Closing+=(s,e)=>{if(installingCable){e.Cancel=true;Tell("请等待 USB 驱动安装结束。");}};
     }
     void LockCable(){
-        CableBox.IsEnabled=Btn("RefreshCable").IsEnabled=!checkingCable&&!installingCable;
-        Btn("InstallCable").IsEnabled=Btn("CheckKeyboard").IsEnabled=Btn("EnableAppleWifi").IsEnabled=Cable!=null&&!checkingCable&&!installingCable;
+        CableBox.IsEnabled=Btn("RefreshCable").IsEnabled=!checkingCable&&!installingCable&&keyboardJob==null;
+        Btn("GetAppleExtras").IsEnabled=keyboardJob!=null||(Cable!=null&&!checkingCable&&!installingCable);
+        Btn("InstallCable").IsEnabled=Btn("CheckKeyboard").IsEnabled=Btn("EnableAppleWifi").IsEnabled=Cable!=null&&!checkingCable&&!installingCable&&keyboardJob==null;
     }
     UsbEnvironment cableStack;
     void PaintCable(){
-        LockCable();
         var d=Cable;
+        if(d==null||d.Key!=keyboardVerified)keyboardVerified=null;
+        RenderComponent(true,null);LockCable();
         Set("CableStatus",d==null?(CableBox.Items.Count==0?"未发现 USB 设备。请用数据线连接并解锁。":"请选择本次要安装驱动的设备。"):
             cableStack?.AppleReady!=true?"缺少 Apple USB 支持，点击安装可自动准备。":
             d.FilterInstalled&&d.Healthy&&cableStack.UsbFilesMatch&&cableStack.UsbRunning?"该设备的 USB 投屏驱动已就绪。":
             "已识别 USB，当前设备尚需安装或修复采集驱动。");
-        Set("KeyboardStatus","仅键鼠控制需要信任、开发者模式和开发者映像。");
+        Set("KeyboardStatus",keyboardVerified!=null?"此设备已通过触控和键盘验证。":"仅键鼠控制需要信任、开发者模式和开发者映像。");
     }
     async void RefreshCable(){
-        if(checkingCable||installingCable)return;
+        if(checkingCable||installingCable||keyboardJob!=null)return;
         string preferred=SelectedApple?.Wireless==false?UsbSetup.Key(SelectedApple.Id):Cable?.Key;
         checkingCable=true;LockCable();Set("CableStatus","正在检查 USB 和当前设备的采集驱动…");
         try{
@@ -176,7 +207,7 @@ internal partial class Desk {
         checkingCable=true;LockCable();Set("KeyboardStatus","正在检查信任与开发者模式…");
         try{
             string message=await Task.Run(()=>AppleInput.SetupStatus(d.Udid));
-            if(Cable==d)Set("KeyboardStatus",message);
+            if(Cable==d){Set("KeyboardStatus",message);if(!message.StartsWith("信任及开发者模式检查通过"))keyboardVerified=null;RenderComponent(true,null);}
         }catch(Exception){Set("KeyboardStatus","请解锁 iPhone 或 iPad，在设备上点「信任」再重试。");}
         finally{checkingCable=false;LockCable();}
     }

@@ -65,7 +65,7 @@ internal sealed class AppleInput:IDisposable {
             if(!p.WaitForExit(30000)){try{p.Kill();}catch{}throw new TimeoutException();}
             var data=new JavaScriptSerializer().Deserialize<Dictionary<string,object>>(read.GetAwaiter().GetResult());
             if(data!=null&&Value(data,"state")=="Completed"&&p.ExitCode==0)
-                return wifi?"已开启 Wi-Fi 同步。请在同一局域网内查找已配对设备。":"设备授权及开发者模式检查通过。请在设备页开启键鼠。";
+                return wifi?"已开启 Wi-Fi 同步。请在同一局域网内查找已配对设备。":"信任及开发者模式检查通过。键鼠通道需单独验证。";
             string code=data==null?"":Value(data,"code");
             if(code.Contains("developer_mode"))return "该设备尚未开启开发者模式。请按上方路径开启后重启并确认。";
             if(code.Contains("wifi"))return "请检查设备的无线同步设置，或使用 USB 控制。";
@@ -79,6 +79,7 @@ internal sealed class AppleInput:IDisposable {
     }
     public bool Ready{get;private set;}
     public bool IsClosed{get;private set;}
+    internal bool KeyboardReady=>Ready&&canKey;
     public string State{get;private set;}="正在验证键鼠通道…";
     public readonly ApplePeer Target;
     readonly Dispatcher ui;
@@ -151,7 +152,7 @@ internal sealed class AppleInput:IDisposable {
                     var caps=(d["capabilities"] as IEnumerable)?.Cast<object>().Select(x=>x.ToString()).ToList()??new List<string>();
                     if(!caps.Contains("iphoneMirror.usb_touch.v2")){Fail("设备未提供触控服务");return;}
                     CanHub=caps.Contains("iphoneMirror.hub.rpc.v1");
-                    canKey=Value(d,"authMode")!="indigo"||caps.Contains("iphoneMirror.usb_keyboard.v1");
+                    canKey=caps.Contains("iphoneMirror.usb_keyboard.v1")||caps.Contains("iphoneMirror.native_keyboard.v1");
                     canClip=caps.Contains("iphoneMirror.clipboard.rpc.v1");
                     canImages=caps.Contains("iphoneMirror.clipboard.image.v1");
                     held.Clear();touched=false;Ready=true;State=canKey?"键鼠控制已开启":"仅触控，键盘不可用";changed();break;

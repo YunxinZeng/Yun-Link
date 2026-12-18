@@ -185,15 +185,16 @@ internal partial class Desk {
         RenderComponent(false,null);RenderComponent(true,null);
     }
     void RenderComponent(bool keyboard,string note){
-        bool ready=keyboard?ComponentInstall.HasDisk:ImeRelay.NeuralReady;
+        bool ready=keyboard?Cable!=null&&keyboardVerified==Cable.Key:ImeRelay.NeuralReady;
         bool running=(keyboard?keyboardJob:componentJob)!=null;
-        string action=running?"取消下载":note!=null?"重试安装":ready?"已安装":keyboard?"一键安装键鼠驱动":"一键安装";
+        string action=running?"取消":note!=null?"重试安装":ready?(keyboard?"键鼠已验证":"已安装"):keyboard?"一键安装键鼠驱动":"一键安装";
         foreach(var key in keyboard?new[]{"GetAppleExtras"}:new[]{"GetExtras","GetNeuralExtras"}){
             Btn(key).Content=action;
             Btn(key).ToolTip=note??(ready?"点击校验并修复组件":keyboard?"下载和校验 Apple 开发者映像 27B52，仅用于键鼠控制":"下载并校验 DLSS-NR 模型，支持断点续传");
         }
         if(keyboard){
-            Set("AppleInstallInfo",note??(ready?"开发者映像 27B52 已就绪。":"仅键鼠需要，约 34 MiB。"));
+            Set("AppleInstallInfo",note??(ready?"当前设备已通过 USB 触控和键盘验证。":ComponentInstall.HasDisk?"电脑已缓存映像，点击安装以连接并验证所选设备。":"本机下载约 34 MiB，随后为所选设备准备并验证键鼠。"));
+            LockCable();
         }else{
             Set("ExtrasLabel",running?note:ready?"DLSS-NR 已就绪":note!=null?"下载暂停 · 可续传":"DLSS-NR 增强");
             Set("NeuralInstallInfo",note??(ready?"DLSS-NR 已就绪。":"自动选择加速线路，约 176 MiB。"));
@@ -202,12 +203,23 @@ internal partial class Desk {
     async void InstallComponent(bool keyboard){
         var current=keyboard?keyboardJob:componentJob;
         if(current!=null){current.Cancel();return;}
+        var device=keyboard?Cable:null;
+        if(keyboard&&(device==null||checkingCable||installingCable))return;
+        if(keyboard){keyboardVerified=null;Set("KeyboardStatus","正在为 "+device+" 准备键鼠…");}
         var job=new CancellationTokenSource();
         if(keyboard)keyboardJob=job;else componentJob=job;
         string error=null;
         RenderComponent(keyboard,"正在检查组件…");
         IProgress<string> progress=new Progress<string>(s=>{if((keyboard?keyboardJob:componentJob)==job)RenderComponent(keyboard,s);});
-        try{await Task.Run(()=>new ComponentInstall(job.Token,progress.Report).Run(keyboard));}
+        try{
+            await Task.Run(()=>new ComponentInstall(job.Token,progress.Report).Run(keyboard));
+            if(keyboard){
+                RenderComponent(true,"请保持设备解锁，正在连接设备并验证键鼠…");
+                await VerifyCableKeyboard(device,job.Token);
+                keyboardVerified=device.Key;
+                Set("KeyboardStatus",device+" · USB 键鼠已就绪。请在设备页开启控制。");
+            }
+        }
         catch(OperationCanceledException){error="下载已取消，点击重试可继续。";}
         catch(Exception ex){
             var cause=ex is AggregateException a?a.Flatten().InnerExceptions[0]:ex;
@@ -217,7 +229,7 @@ internal partial class Desk {
         RenderComponent(keyboard,error);
         if(!keyboard&&ImeRelay.NeuralReady)Set("NeuralHelp","模型已就绪。勾选后保存，重开投屏生效。");
         Tell(error??(keyboard?"键鼠组件已就绪，请检查设备授权后开启键鼠。":"模型已就绪，请在投屏设置开启 DLSS-NR。"),error!=null);
-        if(keyboard&&error==null&&Cable!=null)CheckKeyboard();
+        if(keyboard&&error!=null)Set("KeyboardStatus","未完成设备端键鼠验证。");
     }
 }
 }

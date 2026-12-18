@@ -19,7 +19,8 @@ internal partial class Desk {
             var candidates=paired.Where(x=>d.IsPad?!(x.productType??"").StartsWith("iPhone"):
                 !(d.Product??"").StartsWith("iPhone")||!(x.productType??"").StartsWith("iPad")).ToArray();
             combo.ItemsSource=candidates;
-            combo.SelectedItem=candidates.FirstOrDefault(x=>x.udid==d.Input?.Target.udid);
+            combo.SelectedItem=candidates.FirstOrDefault(x=>x.udid==d.Input?.Target.udid)??
+                (candidates.Length==1&&!string.IsNullOrEmpty(d.Product)&&candidates[0].productType==d.Product?candidates[0]:null);
             if(candidates.Length==0&&paired.Length>0)d.ControlNote="没有匹配的控制目标。请用 USB 信任这台电脑，在驱动与键鼠设置中检查授权。";
         }else{
             combo.ItemsSource=AppleInput.Valid(d.Id)?new[]{new ApplePeer{udid=d.Id,productType=d.Product,name=d.Name,osVersion=d.Os,wired=true}}:new ApplePeer[0];
