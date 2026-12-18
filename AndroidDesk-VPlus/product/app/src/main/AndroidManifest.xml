@@ -213,6 +213,9 @@
             </intent-filter>
         </activity>
         <activity android:name=".DeskHosts" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:name=".DeskClipboard" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <provider android:name=".DeskClipProvider" android:authorities="${applicationId}.desktopclip"
+            android:exported="true" android:permission="android.permission.DUMP" android:grantUriPermissions="true" />
         <!-- AndroidDesk LAN. No exported invitation receiver. -->
         
 
@@ -274,7 +277,7 @@
         </activity>
         <activity android:name=".DeskSettings" android:theme="@android:style/Theme.Material.Light.NoActionBar"
             android:exported="false" android:windowSoftInputMode="adjustResize"
-            android:resizeableActivity="true" android:label="AndroidDesk · 串流设置" />
+            android:resizeableActivity="true" android:label="LinkDesk · 串流设置" />
         <activity
             android:name=".preferences.OpenSourceNoticesActivity"
             android:exported="false"

@@ -84,8 +84,8 @@ class DeskHosts: DeskPage() {
                 v.setPadding(i.systemWindowInsetLeft,i.systemWindowInsetTop,i.systemWindowInsetRight,i.systemWindowInsetBottom); i
             }
         }
-        val root=col(if(wide)24 else 16)
-        scroll.addView(root,FrameLayout.LayoutParams(if(wide) minOf(px(1080),resources.displayMetrics.widthPixels) else -1,-2,Gravity.CENTER_HORIZONTAL))
+        val root=pageColumn(if(wide)24 else 16,1080)
+        scroll.addView(root,FrameLayout.LayoutParams(-1,-2,Gravity.CENTER_HORIZONTAL))
         root.label("‹   工作台",16,blue,true).apply {minHeight=px(45);isFocusable=true;setOnClickListener{finish()}}
         root.label("我的电脑",28,ink,true)
         hint=root.label("正在查找电脑…",15,muted,gap=6)

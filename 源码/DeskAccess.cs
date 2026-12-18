@@ -326,8 +326,8 @@ internal partial class Desk {
         Run(()=>{
             var result=Bridge.Run(p.Pinned+"shell am start -W --user current -n dev.androiddesk.client.parity/com.limelight.DeskHome",18000);
             if(result.IndexOf("Status: ok",StringComparison.OrdinalIgnoreCase)<0)
-                throw new InvalidOperationException("无法启动，请检查是否已安装 AndroidDesk 安卓测试版");
-            return "已请求打开 "+p.Info.Name+" 上的 AndroidDesk";
+                throw new InvalidOperationException("无法启动，请检查是否已安装 LinkDesk 安卓测试版");
+            return "已请求打开 "+p.Info.Name+" 上的 LinkDesk";
         });
     }
     void PrepareAccess(){
@@ -360,7 +360,7 @@ internal partial class Desk {
         }
         if(!p.Same(Route)){Tell("无线设备已断开",true);return;}
         BrowseFiles(false);
-        var view=browsers.FirstOrDefault(v=>v.Active&&v.Bound.Same(p));
+        var view=browsers.FirstOrDefault(v=>!fixedViews.Contains(v)&&v.Active&&v.Bound.Same(p));
         if(map&&view!=null)view.MountPath(AdbFileEndpoint.Storage);
     }
 }

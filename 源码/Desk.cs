@@ -20,10 +20,10 @@ using System.Security.Cryptography;
 using QRCoder;
 using Brushes=System.Windows.Media.Brushes;
 
-[assembly:AssemblyTitle("安卓设备管理面板")]
-[assembly:AssemblyVersion("1.2.2.0")]
+[assembly:AssemblyTitle("联屏 LinkDesk")]
+[assembly:AssemblyVersion("1.3.0.0")]
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly:AssemblyProduct("Android Desk")]
+[assembly:AssemblyProduct("LinkDesk")]
 
 namespace DroidDesk {
 internal static class Program {
@@ -44,7 +44,7 @@ internal static class Program {
         }
     }
 #endif
-    static readonly string[] commands={"--home","--wireless","--usb","--mirror","--hid","--otg","--terminal","--wifi-mirror","--usb-mirror","--usb-hid","--wifi-hid","--wireless-terminal","--usb-terminal"};
+    static readonly string[] commands={"--home","--wireless","--usb","--mirror","--hid","--otg","--terminal","--wifi-mirror","--usb-mirror","--usb-hid","--wifi-hid","--wireless-terminal","--usb-terminal","--airplay"};
     public static void ResolveQR(){
         AppDomain.CurrentDomain.AssemblyResolve+=(s,e)=>{
             if(new AssemblyName(e.Name).Name!="QRCoder")return null;
@@ -85,7 +85,7 @@ internal static class Program {
                 }
 #endif
                 app.Run(main.Window);
-            }catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"安卓设备管理面板",MessageBoxButton.OK,MessageBoxImage.Warning);}
+            }catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"联屏 LinkDesk",MessageBoxButton.OK,MessageBoxImage.Warning);}
         }
 #endif
     }
@@ -110,13 +110,14 @@ internal partial class Desk {
     bool checkingUpdate;
     readonly List<FileManagerWindow> browsers=new List<FileManagerWindow>();
     internal void BrowseFiles(bool send){
+        if(SelectedApple!=null){if(send)SendApple(SelectedApple,null);else BrowseApple(SelectedApple);return;}
         if(!File.Exists(Bridge.Adb)){ChooseDeviceTools();return;}
         var port=Route;
         if(port==null){
             Tell("请先选择已授权的设备",true);
             return;
         }
-        var view=browsers.FirstOrDefault(x=>x.Active&&x.Bound.Same(port));
+        var view=browsers.FirstOrDefault(x=>!fixedViews.Contains(x)&&x.Active&&x.Bound.Same(port));
         if(view==null){
             view=new FileManagerWindow(Window,port,()=>Route);
             view.Observe(port,data);
@@ -148,14 +149,24 @@ internal partial class Desk {
         pending=cmd;
         using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
             Window=(Window)XamlReader.Load(resource);
-        Window.Title="AndroidDesk 1.2.2 · 协同测试版 Link 5.7";
-        Set("Edition","ANDROID  DESK   /   LINK 5.7");
+        const string version="1.3.0";
+        Window.Title="联屏 LinkDesk  ·  "+version;
+        Set("Edition","LINKDESK   /   "+version);
         var work=SystemParameters.WorkArea;
         Window.MinHeight=Math.Min(work.Height,Window.MinHeight);
         Window.MinWidth=Math.Min(work.Width,Window.MinWidth);
         if(work.Height<735||work.Width<1000)Window.WindowState=WindowState.Maximized;
-        Window.SizeChanged+=(s,e)=>Get<DockPanel>("SettingsPane").MaxHeight=Math.Max(180,Math.Min(510,Window.ActualHeight-140));
+        Window.SizeChanged+=(s,e)=>{
+            double budget=Math.Max(160,Window.ActualHeight-140);
+            Get<DockPanel>("SettingsPane").MaxHeight=Math.Min(510,budget);
+            Get<ScrollViewer>("ApplePane").MaxHeight=Math.Min(490,budget);
+            Get<ScrollViewer>("CompanionPane").MaxHeight=Math.Min(500,budget);
+            Get<ScrollViewer>("FramePane").MaxHeight=Math.Min(510,budget);
+            Get<ScrollViewer>("DriverPane").MaxHeight=Math.Min(495,budget);
+        };
         LoadPrefs();
+        SetupCompanions();
+        SetupAndroidFrame();SetupComponents();SetupCable();
         Set("Service","ADB  "+Bridge.Version+"   启动中");
         Window.SourceInitialized+=(s,e)=>{
             var h=HwndSource.FromHwnd(new WindowInteropHelper(Window).Handle);
@@ -169,6 +180,9 @@ internal partial class Desk {
         };
         Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();RestoreNetwork();if(autoUpdates)CheckUpdate(false);};
         Window.Closing+=(s,e)=>{
+            if(iosList.Values.Any(d=>d.Transferring)){
+                e.Cancel=true;Tell("请先完成苹果设备的文件操作并关闭文件窗口",true);return;
+            }
             if(browsers.Any(x=>x.Running)){
                 e.Cancel=true;
                 foreach(var browser in browsers.Where(x=>x.Running).ToList())browser.Window.Close();
@@ -180,7 +194,7 @@ internal partial class Desk {
         Window.PreviewKeyDown+=(s,e)=>{
             if(!Open&&e.Key==Key.E&&Keyboard.Modifiers==ModifierKeys.Control){BrowseFiles(false);e.Handled=true;}
             if(e.Key==Key.F5){Refresh(true);e.Handled=true;}
-            if(e.Key==Key.Escape&&Open){Close();e.Handled=true;}
+            if(e.Key==Key.Escape&&Open){DismissPane();e.Handled=true;}
             if(e.Key==Key.Enter&&Pairing&&tab!=0&&!pairBusy){Submit();e.Handled=true;}
         };
         On("Files",()=>BrowseFiles(false));On("SendFiles",()=>BrowseFiles(true));
@@ -199,10 +213,15 @@ internal partial class Desk {
         On("CableAction",()=>{if(current?.Wired==null||current.Wired==Route)Pane(2);else{preferUSB=true;SavePrefs();Draw();Tell("已优先使用 USB，后续投屏和命令将使用有线连接");}});
         On("PreferWifi",()=>Preference(false));
         On("PreferUSB",()=>Preference(true));
-        On("ClosePane",Close);On("UsbOK",()=>{Close();Refresh(true);});
+        On("ClosePane",DismissPane);On("UsbOK",()=>{Close();Refresh(true);});
         On("CheckUpdate",()=>CheckUpdate(true));
         On("OpenRelease",()=>Process.Start(new ProcessStartInfo(Releases){UseShellExecute=true}));
         On("SaveOptions",()=>{
+            if(Get<CheckBox>("Neural").IsChecked==true && !ImeRelay.NeuralReady){
+                Set("NeuralHelp","请点击「一键安装」，完成后保存。");return;
+            }
+            neural=Get<CheckBox>("Neural").IsChecked==true;
+            basicKeys=Get<CheckBox>("BasicKeys").IsChecked==true;
             quality=draft;
             audio=Get<CheckBox>("Audio").IsChecked==true;
             hid=Get<CheckBox>("Hid").IsChecked==true;
@@ -218,6 +237,8 @@ internal partial class Desk {
     void Command(int c){
         if(busy||pairBusy){Tell("操作进行中，请稍候");return;}
         if(c==0){Close();return;}
+        if(c==13){Pane(5);if(apple!=null&&!apple.Air)Btn("AirToggle").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));return;}
+        if(c==3&&SelectedApple!=null){OpenVideo(SelectedApple);return;}
         if(!File.Exists(Bridge.Adb)){Tell("请先在设备总览点「选择设备工具」接入 ADB。",true);return;}
         if(c==1){Pane(0);return;}
         if(c==2){Pane(2);return;}
@@ -241,10 +262,11 @@ internal partial class Desk {
         audio=p[1]=="1";hid=p[2]=="1";preferUSB=p[3]=="1";
         if(p.Length>4)selected=p[4];
         if(p.Length>5)autoUpdates=p[5]=="1";
+        neural=p.Length>6&&p[6]=="1";basicKeys=p.Length>7&&p[7]=="1";
     }
     void SavePrefs(){
         Directory.CreateDirectory(Bridge.Screen);
-        File.WriteAllLines(prefs,new[]{quality.ToString(),audio?"1":"0",hid?"1":"0",preferUSB?"1":"0",selected,autoUpdates?"1":"0"});
+        File.WriteAllLines(prefs,new[]{quality.ToString(),audio?"1":"0",hid?"1":"0",preferUSB?"1":"0",selected,autoUpdates?"1":"0",neural?"1":"0",basicKeys?"1":"0"});
     }
     async void CheckUpdate(bool manual){
         if(checkingUpdate)return;
@@ -255,7 +277,7 @@ internal partial class Desk {
             var tag=await Task.Run(()=>{
                 var request=System.Net.WebRequest.CreateHttp(
                     "https://api.github.com/repos/YunxinZeng/AndroidDesk/releases/latest");
-                request.UserAgent="AndroidDesk/1.2.2";
+                request.UserAgent="LinkDesk/1.3.0";
                 request.Timeout=8000;
                 request.ReadWriteTimeout=8000;
                 using(var response=request.GetResponse())
@@ -287,7 +309,7 @@ internal partial class Desk {
     }
     void ChooseDeviceTools(){
         var picker=new Microsoft.Win32.OpenFileDialog{
-            Filter="Android 调试桥 (adb.exe)|adb.exe",Title=@"仅本次使用 · 请选择可信 AndroidDesk 工具目录中的 adb\adb.exe",
+            Filter="Android 调试桥 (adb.exe)|adb.exe",Title=@"仅本次使用 · 请选择可信 LinkDesk 工具目录中的 adb\adb.exe",
             CheckFileExists=true,Multiselect=false
         };
         if(picker.ShowDialog(Window)!=true)return;
@@ -303,6 +325,7 @@ internal partial class Desk {
         if(!File.Exists(Bridge.Adb)){
             if(!toolsMissing){
                 current=null;listVersion="";toolsMissing=true;
+                SyncCompanions(null);
                 foreach(var view in browsers)view.Observe(null);
                 var list=Get<StackPanel>("DeviceList");
                 list.Children.Clear();
@@ -318,6 +341,10 @@ internal partial class Desk {
             Set("NewUSBText","选择设备工具");
             Btn("Files").IsEnabled=true;
             PaintLanHome();
+            if(iosList.Count>0){
+                data=new Snapshot();DrawList();Set("Count",iosList.Count.ToString());
+                if(SelectedApple!=null){Show("Welcome",false);Show("AppleDetails",true);PaintApple(SelectedApple);}
+            }else Show("AppleDetails",false);
             if(force)Tell("文件管理、投屏和截图需要 ADB，请点「选择设备工具」。");
             return;
         }
@@ -335,6 +362,7 @@ internal partial class Desk {
             if(pending!=0){var c=pending;pending=0;Command(c);}
         }catch(Exception ex){
             foreach(var view in browsers)view.Observe(null);
+            SyncCompanions(null);
             Set("Service","ADB 未响应");
             Get<System.Windows.Shapes.Ellipse>("ServerLight").Fill=Color("#FF967D");
             Tell(ex.GetBaseException().Message,true);
@@ -348,8 +376,10 @@ internal partial class Desk {
         finally{busy=false;Controls();Refresh(true);}
     }
     void Controls(){
-        Btn("Files").IsEnabled=Btn("SendFiles").IsEnabled=current?.Ready==true;
-        foreach(var id in new[]{"AirAction","CableAction","Shot","Mirror","Console"})Btn(id).IsEnabled=!busy&&current?.Ready==true;
+        Btn("Files").IsEnabled=current?.Ready==true||SelectedApple!=null;
+        Btn("Files").ToolTip=SelectedApple!=null?"浏览支持共享的苹果应用文稿 (Ctrl + E)":"浏览文件，双向拖放 (Ctrl + E)";
+        Btn("SendFiles").IsEnabled=current?.Ready==true;
+        foreach(var id in new[]{"AirAction","CableAction","Shot","Mirror","Console","FrameOptions"})Btn(id).IsEnabled=!busy&&current?.Ready==true;
     }
     void State(string name,bool on) {
         var b=Btn(name);b.Background=on?Brushes.White:Brushes.Transparent;
@@ -365,13 +395,13 @@ internal partial class Desk {
     string RouteName(Port p)=>p.Emulated?"模拟器":p.Wifi?"无线":"USB";
     string DayStatus(Device d)=>d.Status=="unauthorized"||d.Status=="authorizing"?"等待授权":d.Status=="offline"?"设备离线":"等待设备";
     void DrawList() {
-        var signature=selected+";"+string.Join("|",data.Devices.Select(x=>x.Id+x.Label+x.Info?.Tablet+x.Status+x.Wireless?.Address+x.Wired?.Address));
+        var signature=AppleSignature+";"+selected+";"+string.Join("|",data.Devices.Select(x=>x.Id+x.Label+x.Info?.Tablet+x.Status+x.Wireless?.Address+x.Wired?.Address));
         if(signature==listVersion)return;
         listVersion=signature;
         var list=Get<StackPanel>("DeviceList");list.Children.Clear();
         foreach(var d in data.Devices){
             bool active=d.Id==selected;
-            var button=new Button{Style=(Style)Window.Resources["Side"],Height=72,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,0,7,0),Margin=new Thickness(0,0,0,7),ToolTip=d.Label+"  ·  "+d.Id};
+            var button=new Button{Style=(Style)Window.Resources["Side"],Height=62,HorizontalContentAlignment=HorizontalAlignment.Stretch,Padding=new Thickness(11,0,7,0),Margin=new Thickness(0,0,0,5),ToolTip=d.Label+"  ·  "+d.Id};
             if(active){button.Background=Color("#253D66");button.BorderBrush=Color("#375787");}
             var row=new DockPanel();
             var icon=new TextBlock{FontFamily=new FontFamily("Segoe MDL2 Assets"),Text=d.Info?.Glyph??"\uE8EA",FontSize=21,Foreground=Color(active?"#81B4FF":"#ADC4E8"),Margin=new Thickness(1,0,11,0),VerticalAlignment=VerticalAlignment.Center};
@@ -386,13 +416,21 @@ internal partial class Desk {
             button.Click+=(s,e)=>{selected=key;Draw();SavePrefs();};
             list.Children.Add(button);
         }
-        if(data.Devices.Count==0) list.Children.Add(new TextBlock{Text="暂无设备",Margin=new Thickness(12,4,0,0),Foreground=Color("#8FA6C9")});
+        AppendAppleRows(list);
+        if(SelectedApple!=null)list.Dispatcher.BeginInvoke(new Action(()=>{
+            var ix=iosList.Keys.ToList().IndexOf(selected)+data.Devices.Count;
+            if(SelectedApple!=null&&ix>=0&&ix<list.Children.Count)((FrameworkElement)list.Children[ix]).BringIntoView();
+        }));
+        if(data.Devices.Count==0 && iosList.Count==0) list.Children.Add(new TextBlock{Text="暂无设备",Margin=new Thickness(12,4,0,0),Foreground=Color("#8FA6C9")});
     }
     void Draw() {
-        current=data.Devices.FirstOrDefault(x=>x.Id==selected)??data.Devices.FirstOrDefault();
+        var ios=SelectedApple;
+        current=ios!=null?null:data.Devices.FirstOrDefault(x=>x.Id==selected)??data.Devices.FirstOrDefault();
+        if(current==null&&ios==null&&iosList.Count!=0){selected=iosList.Keys.First();ios=SelectedApple;}
         if(current!=null)selected=current.Id;
-        foreach(var view in browsers)view.Observe(Route,data);
-        Set("Count",data.Devices.Count.ToString());
+        SyncCompanions(data);
+        foreach(var view in browsers)view.Observe(fixedViews.Contains(view)?FindBound(view.Bound):Route,data);
+        Set("Count",(data.Devices.Count+iosList.Count).ToString());
         DrawList();
         Show("LinkCard",data.WirelessLink.Length>0);
         Set("PcLink",data.WirelessLink);
@@ -402,6 +440,10 @@ internal partial class Desk {
         Set("Time",DateTime.Now.ToString("HH:mm:ss")+"  更新");
         Show("Welcome",current?.Ready!=true);Show("Details",current?.Ready==true);
         Controls();
+        Show("AppleDetails",ios!=null);
+        RefreshFrameSession();
+        if(ios!=null){Show("Welcome",false);Show("Details",false);PaintApple(ios);return;}
+        lastAppleKey=null;
         if(current?.Ready!=true){
             Set("EmptyTitle",current==null?"连接安卓设备":DayStatus(current));
             Set("EmptyHelp",current==null?"在安卓设备上开启无线调试，选择无线连接进行配对。\n也可以用 USB 数据线连接并允许调试。":
@@ -412,6 +454,7 @@ internal partial class Desk {
         var d=current;var u=d.Wired;var w=d.Wireless;var h=d.Info;
         var r=Route;
         Set("MainName",h.Name);
+        PaintAndroidFrame(r);
         Txt("MainName").ToolTip=h.Name;
         Set("RadioTitle",r.Wifi?"无线链路":"连接通道");
         Set("RadioValue",r.Emulated?"模拟器":r.Wifi?h.Radio:"USB");
@@ -461,21 +504,23 @@ internal partial class Desk {
     }
 
     readonly Dictionary<string,Process> mirrors=new Dictionary<string,Process>();
-    void Mirror(bool otg=false,bool forceHid=false,int mode=0) {
-        var p=otg||mode==8?current?.Wired:mode==7?current?.Wireless:Route;
+    bool neural, basicKeys;
+    void Mirror(bool otg=false,bool forceHid=false,int mode=0,Port pinned=null) {
+        var p=pinned??(otg||mode==8?current?.Wired:mode==7?current?.Wireless:Route);
         if(p==null){if(mode==7)Pane(0);else Tell("当前通道不可用，请检查设备连接",true);return;}
         if(mirrors.TryGetValue(p.Key,out var running)&&!running.HasExited){
-            if(running.MainWindowHandle!=IntPtr.Zero){ShowWindow(running.MainWindowHandle,9);FocusWindow(running.MainWindowHandle);}
-            Tell("该设备已在投屏。切换模式前请先关闭原投屏窗口");return;
+            RevealMirror(running);
+            Tell("该设备已在投屏。可在「投屏外观」中直接切换机身和比例。");return;
         }
         if(!File.Exists(Bridge.Scrcpy)){
             Tell("缺少投屏工具，请在工具目录中补齐 Screen control miracast 文件夹。",true);return;
         }
-        var child=Bridge.Mirror(p,quality,audio,hid||forceHid,otg);
+        var child=Bridge.Mirror(p,quality,audio,hid||forceHid,otg,neural,basicKeys,otg?null:AndroidFrameFile(p));
         mirrors[p.Key]=child;
         child.Exited+=(s,e)=>Window.Dispatcher.BeginInvoke(new Action(()=>{
             if(mirrors.TryGetValue(p.Key,out var old)&&old==child){
                 mirrors.Remove(p.Key);
+                RefreshFrameSession();
                 Tell(child.ExitCode==0?"投屏已结束":"投屏中断，请确认连接或关闭外设直通后重试",child.ExitCode!=0);
             }
             child.Dispose();
@@ -483,18 +528,36 @@ internal partial class Desk {
         child.EnableRaisingEvents=true;
         Tell(otg?"正在启动 OTG 直通":"正在通过 "+RouteName(p)+" 启动投屏…");
     }
+    static void RevealMirror(Process player){
+        if(player==null||player.HasExited)return;
+        var handle=player.MainWindowHandle;
+        if(handle==IntPtr.Zero)return;
+        if(IsIconic(handle))ShowWindow(handle,9);
+        FocusWindow(handle);
+    }
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h,int c);
     [DllImport("user32.dll",EntryPoint="SetForegroundWindow")] static extern bool FocusWindow(IntPtr h);
     void Pane(int type){
         if(pairBusy)return;
         Close();Show("Shade",true);
         Get<Grid>("Details").IsEnabled=false;Get<Grid>("Welcome").IsEnabled=false;
-        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入","跨端协同"}[type]);
+        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入","跨端协同","桌面悬浮球与剪贴板","添加苹果设备","投屏外观","iPhone 与 iPad 驱动"}[type]);
         Show("WirelessPane",type==0);Show("SettingsPane",type==1);Show("UsbPane",type==2);Show("AccessPane",type==3);
+        Show("CompanionPane",type==4);Show("ApplePane",type==5);
+        Show("FramePane",type==6);Show("DriverPane",type==7);
+        if(type==7)RefreshCable();
+        if(type==6)PrepareAndroidFrame();
+        if(type==4)RenderCompanions();
+        if(type==5)OpenApple();
         if(type==3)PrepareAccess();
         if(type==0)Switch(0);
         if(type==1){
+            Show("FrameSettingsRow",Route?.Ready==true);
             Get<CheckBox>("AutoUpdates").IsChecked=autoUpdates;
+            Get<CheckBox>("Neural").IsChecked=neural;
+            Get<CheckBox>("BasicKeys").IsChecked=basicKeys;
+            Set("NeuralHelp",ImeRelay.NeuralReady?"对安卓和苹果投屏画面做本机神经渲染。可能改变文字细节并增加延迟，重开投屏生效。":"点击「一键安装」获取增强组件。安装期间仍可使用原画投屏。");
             draft=quality;PaintChoice("Quality",draft);
             Get<CheckBox>("Audio").IsChecked=audio;Get<CheckBox>("Hid").IsChecked=hid;
             Btn("Otg").IsEnabled=current?.Wired!=null&&!current.Wired.Emulated;
@@ -504,6 +567,8 @@ internal partial class Desk {
     void Close(){
         if(pairBusy)return;
         HideInvite();Show("Shade",false);qrName=qrPassword="";waiting=null;
+        frameFromSettings=false;frameDraft=null;framePreview=null;frameTarget=null;
+        PaintFrameArt("Draft",null);
         Get<Image>("QR").Source=null;
         Get<PasswordBox>("Pin").Clear();Get<TextBox>("Address").Clear();
         Get<Grid>("Details").IsEnabled=true;Get<Grid>("Welcome").IsEnabled=true;

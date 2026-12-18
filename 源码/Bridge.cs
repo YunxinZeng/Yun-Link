@@ -27,7 +27,7 @@ internal class Port {
 internal class Info {
     public bool Anonymous,Tablet;
     public string Glyph=>Tablet?"\uE70A":"\uE8EA";
-    public string RawSerial, Boot, Serial, Name, Maker, Model, Android, Size, Dpi, Ip;
+    public string RawSerial, Boot, Serial, Name, Maker, Model, Android, Size, Dpi, Ip, Avd;
     public int Api, Level=-1, Charge, Temp, WifiStandard, TxMbps, RxMbps, Frequency;
     public string Radio=>WifiStandard==8?"Wi-Fi 7":WifiStandard==7?"802.11ad":WifiStandard>=4&&WifiStandard<=6?"Wi-Fi "+WifiStandard:"WLAN";
     public string Band=>Frequency>=5925?"6 GHz":Frequency>=4900?"5 GHz":Frequency>=2400?"2.4 GHz":"";
@@ -180,7 +180,7 @@ internal static class Bridge {
         if(!m.Success || !IPAddress.TryParse(m.Groups[1].Value,out ip) || Num(m.Groups[2].Value)<1||Num(m.Groups[2].Value)>65535)throw new Exception("请输入设备页面上的 IP 地址和端口，例如 192.168.1.8:37001");
         return value;
     }
-    static ProcessStartInfo Config(string file,string args) {
+    internal static ProcessStartInfo Config(string file,string args) {
         var psi=new ProcessStartInfo(file,args){UseShellExecute=false,CreateNoWindow=true,WorkingDirectory=Path.GetDirectoryName(file)};
         psi.EnvironmentVariables["ADB"]=Adb;
         psi.EnvironmentVariables["PATH"]=Path.GetDirectoryName(Adb)+";"+Path.GetDirectoryName(Scrcpy)+";"+Environment.GetEnvironmentVariable("PATH");
@@ -240,7 +240,7 @@ internal static class Bridge {
         return r;
     }
     static List<Discovery> Discover(){try{return ParseServices(Run("mdns services",3500));}catch{return new List<Discovery>();}}
-    const string Query=@"shell ""getprop ro.serialno; settings get global device_name; getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk; wm size; wm density; df -k /data | tail -1; dumpsys battery; ip -o -4 addr show wlan0 2>/dev/null; echo wireless=$(settings get global adb_wifi_enabled); echo tlsport=$(getprop service.adb.tls.port 2>/dev/null); echo boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); echo characteristics=$(getprop ro.build.characteristics); cmd wifi status 2>/dev/null | grep -oiE '(Wi-Fi standard|Tx Link speed|Rx Link speed|Frequency): [0-9a-z.]+'; true""";
+    const string Query=@"shell ""getprop ro.serialno; settings get global device_name; getprop ro.product.manufacturer; getprop ro.product.model; getprop ro.build.version.release; getprop ro.build.version.sdk; wm size; wm density; df -k /data | tail -1; dumpsys battery; ip -o -4 addr show wlan0 2>/dev/null; echo wireless=$(settings get global adb_wifi_enabled); echo tlsport=$(getprop service.adb.tls.port 2>/dev/null); echo boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null); echo avd=$(getprop ro.boot.qemu.avd_name); echo characteristics=$(getprop ro.build.characteristics); cmd wifi status 2>/dev/null | grep -oiE '(Wi-Fi standard|Tx Link speed|Rx Link speed|Frequency): [0-9a-z.]+'; true""";
     internal static bool IsTablet(string characteristics,string model,int shortSide,int density){
         var values=characteristics.ToLowerInvariant().Split(',');
         if(values.Contains("tablet")||model=="TB324ZC")return true;
@@ -289,6 +289,10 @@ internal static class Bridge {
         var sn=lines[0].Trim();
         var anon=p.Emulated||!Regex.IsMatch(sn,@"^[A-Za-z0-9_.-]{4,128}$")||Regex.IsMatch(sn,@"^(unknown|null|0123456789abcdef|0+|1234567890|none|default|android|emulator.*)$",RegexOptions.IgnoreCase);
         var name=lines[1].Trim();if(name==""||name=="null")name=lines[3].Trim();
+        string avd=null;
+        if(p.Emulated){
+            avd=Match(data,@"^avd=([A-Za-z0-9_.-]{1,64})\r?$");if(avd.Length>0)name=avd;
+        }
         var df=Regex.Match(data,@"(?m)^\S+\s+(\d+)\s+(\d+)\s+\d+\s+\d+%\s+/data");
         var size=Match(data,@"Override size: (\d+x\d+)");if(size=="")size=Match(data,@"Physical size: (\d+x\d+)");
         var lvl=Match(data,@"^\s*level: (\d+)");int scale=Num(Match(data,@"^\s*scale: (\d+)"));
@@ -297,7 +301,7 @@ internal static class Bridge {
         bool tablet=IsTablet(Match(data,@"^characteristics=(.*)"),lines[3].Trim(),res.Length==2?Math.Min(Num(res[0]),Num(res[1])):0,Num(dpi));
         var ip=Match(data,@"\binet ([\d.]+)/");
         var wireless=Match(data,@"^wireless=([01])\r?$");
-        return new Info{Tablet=tablet,RawSerial=sn,Boot=Match(data,@"^boot=([a-fA-F0-9-]+)"),Anonymous=anon,Serial=anon?p.Address:sn,Name=name,Maker=lines[2].Trim(),Model=lines[3].Trim(),Android=lines[4].Trim(),Api=Num(lines[5]),
+        return new Info{Tablet=tablet,RawSerial=sn,Avd=avd,Boot=Match(data,@"^boot=([a-fA-F0-9-]+)"),Anonymous=anon,Serial=anon?p.Address:sn,Name=name,Maker=lines[2].Trim(),Model=lines[3].Trim(),Android=lines[4].Trim(),Api=Num(lines[5]),
             Ip=ip,Wireless=wireless=="1",DebugStateKnown=wireless.Length>0,TlsPort=Num(Match(data,@"^tlsport=([0-9]{1,5})\r?$")),
             SameLan=p.Wifi||p.Emulated?null:OnLocalLan(ip),
             WifiStandard=Standard(data),Frequency=Num(Match(data,@"(?i)^Frequency: (\d+)")),
@@ -506,13 +510,16 @@ internal static class Bridge {
             return "截图已保存到投屏目录的「截图」文件夹";
         }catch{if(File.Exists(path))File.Delete(path);throw;}
     }
-    public static Process Mirror(Port p,int quality,bool sound,bool input,bool otg){
+    public static Process Mirror(Port p,int quality,bool sound,bool input,bool otg,bool neural=false,bool basicKeys=false,string frameFile=null){
         if(otg&&(p.Wifi||p.Emulated))throw new Exception("OTG 直通需要 USB 连接");
         var args=Target(p.Address);
         if(otg)args+="--otg --gamepad=aoa";
         else args+=new[]{"--max-size=1600 --video-bit-rate=10M","--max-size=0 --video-bit-rate=20M","--max-size=1024 --video-bit-rate=5M"}[quality]+
-            " --max-fps=60 --no-clipboard-autosync"+(sound?"":" --no-audio")+(input?" --keyboard=uhid --mouse=uhid --gamepad=uhid":"");
-        var psi=Config(Scrcpy,args+" --window-title=\"Android • "+(otg?"OTG":p.Wifi?"Wi-Fi":"USB")+" • "+p.Address+"\"");
+            " --max-fps=60 --no-clipboard-autosync"+(sound?"":" --no-audio")+
+            (input?" --keyboard=uhid --mouse=uhid --gamepad=uhid":" --keyboard=sdk --prefer-text");
+        var title="LinkDesk · "+(otg?"OTG":p.Emulated?"Android":p.Wifi?"Wi-Fi":"USB")+" · "+FileNames.Badge(p.Key);
+        var psi=Config(Scrcpy,args+" --window-title=\""+title+"\"");
+        if(!otg)ImeRelay.Configure(psi,!input&&!basicKeys,neural,frameFile);
         return Process.Start(psi);
     }
     public static void Terminal(Port p){

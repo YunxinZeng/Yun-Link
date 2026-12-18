@@ -37,6 +37,7 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
     private val local by lazy { getSharedPreferences("desk", MODE_PRIVATE) }
     private var epoch = 0
     private val path = mutableListOf<Pair<String,String>>()
+    private val shortWide get() = wide && resources.configuration.screenHeightDp < 540
     private fun page():LinearLayout {
         epoch++
         val root=ScrollView(this).apply {
@@ -46,8 +47,8 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
                 i
             }
         }
-        val content=col(if(wide) 26 else 16)
-        root.addView(content,FrameLayout.LayoutParams(if(wide) minOf(px(1120),resources.displayMetrics.widthPixels) else -1,-2,Gravity.CENTER_HORIZONTAL))
+        val content=pageColumn(if(shortWide) 14 else if(wide) 26 else 16,1120)
+        root.addView(content,FrameLayout.LayoutParams(-1,-2,Gravity.CENTER_HORIZONTAL))
         setContentView(root)
         return content
     }
@@ -114,17 +115,22 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         axisView=null;keyView=null
         path.clear()
         val main=page()
-        main.label("AndroidDesk",16,blue,true)
-        main.label("协同工作台",if(wide)31 else 26,ink,true,5)
-        val studio=col(if(wide)24 else 18).apply{background=box("#10294F","#1B4A96",radius=22)}
+        if(shortWide)main.label("联屏 LinkDesk   ·   协同工作台",22,ink,true)
+        else {
+            main.label("联屏 LinkDesk",16,blue,true)
+            main.label("协同工作台",if(wide)31 else 26,ink,true,5)
+        }
+        val studio=col(if(shortWide)14 else if(wide)24 else 18).apply{background=box("#10294F","#1B4A96",radius=22)}
         studio.label("我的电脑",23,white,true)
         studio.label("要查看电脑桌面，请在电脑端开启「跨端协同」。",15,"#D5E6FF",gap=8)
         studio.action("连接我的电脑",true,18){startActivity(Intent(this,DeskHosts::class.java))}
-        val documents=col(if(wide)24 else 18).apply{background=box(white)}
+        val documents=col(if(shortWide)14 else if(wide)24 else 18).apply{background=box(white)}
         documents.label("文件管理",23,ink,true)
-        documents.label("浏览本机已授权的目录。用电脑管理文件需另行连接。",15,muted,gap=8)
-        documents.action("浏览文件",false,18){files()}
+        documents.label("浏览本机授权目录，或从电脑管理文件。",15,muted,gap=8)
+        documents.action("浏览文件",false,if(shortWide)10 else 18){files()}
         documents.action("如何用电脑管理这台设备"){showDebugGuide()}
+        val clipboardCard=if(shortWide)studio else documents
+        clipboardCard.action("共享剪贴板"){startActivity(Intent(this,DeskClipboard::class.java))}
         main.pair(studio,documents)
         main.label("串流与外设",19,ink,true,24)
         fun card(title:String,detail:String,cta:String,fn:()->Unit)=col(18).apply{
@@ -161,9 +167,9 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         if(local.contains("baseline")) info.action("还原切换模式前的设置"){restore()}
         main.pair(card("办公远控","1080p  ·  60 fps  ·  H.264\n适用于兼容主机","办公偏好"){preset(false)},
             card("低延迟游戏","按屏幕选择分辨率和帧率\n适用于兼容主机","游戏偏好"){preset(true)})
-        main.action("关于 AndroidDesk  ·  开源许可"){
-            AlertDialog.Builder(this).setTitle("AndroidDesk 1.2.2").setMessage(
-                "本地测试版本，基于 qiin2333 / Moonlight V+ 与 Moonlight Android。保留原作者版权与 GPL v3 授权。\n\n请在电脑的跨端协同中确认配对。\n\n可在串流设置中检查上游版本。上游安装包的签名与 AndroidDesk 不同，不能作为本产品更新安装。")
+        main.action("关于 LinkDesk  ·  开源许可"){
+            AlertDialog.Builder(this).setTitle("联屏 LinkDesk 1.3").setMessage(
+                "本地测试版本，基于 qiin2333 / Moonlight V+ 与 Moonlight Android。保留原作者版权与 GPL v3 授权。\n\n请在电脑的跨端协同中确认配对。\n\n可在串流设置中检查上游版本。上游安装包的签名与 LinkDesk 不同，不能作为本产品更新安装。")
                 .setPositiveButton("关闭",null).setNeutralButton("许可证"){_,_->
                     AlertDialog.Builder(this).setTitle("GPL v3").setMessage(assets.open("AndroidDesk-GPL.txt").bufferedReader().use{it.readText()}).setPositiveButton("关闭",null).show()
                 }.show()
@@ -179,6 +185,8 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
                 .detail("已配对但没上线？确认两端连着同一 Wi-Fi，检查「无线调试」是否仍开启。换网或重新开启后，连接端口可能改变。")
                 .detail("等电脑自动重连，或在「直接连接」输入无线调试主页当前的 IP 和端口。不要再填配对弹窗的端口。")
         }else guide.detail("此版本请用 USB 数据线连接电脑，打开 USB 调试后核对电脑的调试授权请求。")
+        guide.detail("在电脑「我的设备」选中这台设备，打开「投屏外观」选用 iPhone 边框。默认画面适配机身，圆角会遮住边角。要保持安卓原比例，选「边框适配画面」。按住 Alt 可从画面任意位置拖动窗口。")
+        guide.detail("在电脑左栏「悬浮球与剪贴板」中为本机显示悬浮球。点击圆球投屏，拖入文件会发送到 Download。剪贴板共享需单独开启。")
         guide.detail("在电脑「我的设备」选中本机。用完先等写回完成、卸载磁盘，再断开调试连接。")
             .detail("若系统没有打开对应页面，请在系统设置里查找「开发者选项」。")
             .applyButton("开发者选项"){

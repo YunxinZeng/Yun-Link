@@ -7,7 +7,6 @@ adb/
 **/截图/
 **/安装包/
 *.exe
-
 .gradle/
 .idea/
 .cxx/
@@ -35,3 +34,14 @@ listener-obj/
 *.dmp
 *.tsv
 .env
+
+# LinkDesk local devices and optional vendor runtimes
+**/wireless control/*ball*.ini
+**/wireless control/ball-title-*.txt
+**/wireless control/frame-*.ini
+/Apple/
+/Screen control miracast/NR/
+
+**/wireless control/android-frame-*.ini
+**/Screen control miracast/settings.ini
+nr-obj/

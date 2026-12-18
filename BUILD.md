@@ -1,3 +1,65 @@
+# LinkDesk 1.3.0 正式版构建
+
+GitHub 的 Source.zip 另含 client、audio-haptics 和 archives。Windows 公开包使用下列命令，从锁定的目录尺寸绘制机身。构建输入为开发者准备的设备工具、Mirract 1.8.5 和 Skynizz 1.3.0。安装者只需打开 LinkDesk。打包排除 listener-obj、nr-obj、所有运行记录和测试程序，保留完整许可证和中文手册。
+
+~~~powershell
+py -3 -B -X utf8 tools/get_link_inputs.py T:\ --ios --client
+.\源码\BuildLinkDesk.ps1 -Work T:\ -OutputDir 'T:\release' -DeviceToolsRoot $env:DEVICE_TOOLS -AppleRoot $env:APPLE_ROOT -OptiRoot $env:OPTI_ROOT -PublicPackage
+~~~
+
+Android 使用 :app:assembleNonRootRelease。签名从 KEYSTORE_PATH、KEYSTORE_PASSWORD、KEY_ALIAS、KEY_PASSWORD 环境变量读取。自行构建时使用自己的密钥，不要覆盖签名不同的安装。调试和正式构建使用相同的应用标识。下方调试步骤用于开发测试。
+
+以下步骤在原 WPF 和 AndroidDesk-VPlus 工程中进行。先按本机开发指南准备 MSVC、Windows SDK、NDK、Boost、Opus、OpenSSL、JBR、Android SDK 36、Gradle 和本机设备工具。用 PowerShell 7，Python 3.11 最新维护版或更新版本。构建目录是未被其他程序使用的本地目录。下例以空闲短盘符 T 指向工作区内的隔离目录，避免 AIDL 路径编码问题。已有的映射不可覆盖。
+
+- 基础构建仍为 源码/Build.ps1。完整投屏输入需一并编译 linkdesk-server。使用下方 BuildLinkDesk.ps1 可直接完成普通面板、安卓输入和选配组件的部署。
+- 部署 iOS 时指定本机 Mirract 1.8.5 解压目录。校验 iPhoneMirror.Core.dll、WirelessHost 和 iUsbBridge 运行时清单。设备框仅按原许可本地使用。不会安装驱动，不包括完整上游管理程序。
+- 若选装 DLSS-NR，需要 Skynizz OptiScaler 本地目录和独立的、已取得使用权的模型文件。此处说明开发者离线构建，发行版可在面板点击下载。服务端与客户端用同一版 scrcpy 5.0.1。带机身版本用同一份 scrcpy 源码编译 LinkDesk.Mirror.exe，普通模式保留硬解，选配的 NR 模式在机身合成前处理视频帧。上游原客户端仍用于 OTG 和精简构建。
+- 环境变量 DEVICE_TOOLS、APPLE_ROOT、OPTI_ROOT 和 NR_MODEL 在本机设置，路径分别为原设备工具目录、苹果组件目录、OptiScaler 根目录及模型文件。只构建安卓基础投屏时，省略 --ios、--client、-AppleRoot、-OptiRoot 和 -Model。
+
+~~~powershell
+py -3 -B -X utf8 tools/get_link_inputs.py T:\ --ios --client
+.\源码\BuildLinkDesk.ps1 -Work T:\ -OutputDir 'T:\out' -DeviceToolsRoot $env:DEVICE_TOOLS -AppleRoot $env:APPLE_ROOT -OptiRoot $env:OPTI_ROOT -Model $env:NR_MODEL
+.\源码\Build.ps1 -Check -OutputDir 'T:\checks'
+.\源码\Build.ps1 -LinkCheck -OutputDir 'T:\out'
+& 'T:\out\LinkCheck.exe' 'T:\screens' nr
+~~~
+
+### 仅为安卓投屏加入机身
+
+使用同一份锁定目录和屏幕蒙版。下面的步骤不需要安装 iPhoneMirror、Apple 驱动或 DLSS-NR。请在空目录内构建。只下载与锁定哈希匹配的上游素材及许可证，不将这些文件提交到仓库。
+
+~~~powershell
+py -3 -B -X utf8 tools/get_link_inputs.py T:\ --ios --client
+.\源码\BuildLinkDesk.ps1 -Work T:\ -OutputDir 'T:\phone' -DeviceToolsRoot $env:DEVICE_TOOLS -PhoneFrames
+py -3 -B -X utf8 tools/test_frame_catalog.py 'T:\phone'
+~~~
+
+### 设备外观回归
+
+仅操作已授权的 Android17 模拟器。先确认当前 adb 序列、安装包签名及哈希，打开 LinkDesk 工作台，保持竖屏、自动旋转。下列示例假定模拟器序列是 emulator-5556，使用前核实。测试按单一目标注入 SDL 事件，读回真实投屏和 Android 控件。查询机身蒙版和四角需要 Pillow。每次使用新的空白 ASCII 测试目录或不同起始编号。测试期间会暂时锁定横屏，退出时恢复自由旋转。不要让其他会话接管测试设备。
+
+~~~powershell
+.\源码\Build.ps1 -LinkCheck -OutputDir 'T:\out'
+& 'T:\out\LinkCheck.exe' 'T:\frame-ui' android-frame
+$env:LINKDESK_QA='T:\frame-readback'
+$env:LINKDESK_TEST_FRAME='1'
+try {
+    py -3 -B -X utf8 tools/build_mirror.py T:\ 'T:\out\Screen control miracast' --client
+    if ($LASTEXITCODE) { throw 'FrameCheck build failed' }
+} finally {
+    $env:LINKDESK_TEST_FRAME=$null
+}
+py -3 -B -X utf8 tools/test_android_frames.py 'T:\out' --serial emulator-5556 --start 110
+# 仅限包含增强组件与模型的完整本机测试目录
+py -3 -B -X utf8 tools/test_android_frames.py 'T:\out' --serial emulator-5556 --start 130 --nr
+~~~
+
+验证脚本分别检查机身原始比例和原屏等比、圆角与开孔遮挡、位置与大小变化、焦点丢失、安卓返回、点按、旋转与退出。正式安装目录不含 LinkCheck.exe、LinkDesk.FrameCheck.exe、测试事件和中间目标文件。实际 Windows 普通入口仍要独立复测。安卓包使用下方 Gradle 工程，确认 DeskHome.kt 和 app/build.gradle 与 AndroidDesk-VPlus 中的维护版本对应。
+
+LinkCheck 仅用于隔离开发输出。运行 balls 需要分别命名为 Android17 和 Android17-Lab 的已授权模拟器。clip 使用私有 WPF DataObject 和真实的 Android17-Lab 调试通道。tools/test_projection.py 与 tools/test_clipboard_link.py 只操作 Android17-Lab。正式投屏程序不包含 SDL 测试事件。安卓构建在工作区的完整 Gradle 工程执行，源文件和生成器都应一致，验签使用 tools/verify-apk.ps1。不要用这些测试代替真实用户输入、实体设备和完整验收。
+
+## 早期构建记录
+
 # 构建 Link 5.7
 
 建议将 [AndroidDesk-Link-5.7-Source.zip](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/AndroidDesk-Link-5.7-Source.zip) 完整解压到短路径，例如 `D:\AD`。下文的工作目录为包含 `源码` 和 `AndroidDesk-VPlus` 的目录。GitHub 自动生成的 Source code 只含仓库文件。另附的完整源码包包含 Android 整合工程和部分依赖。首次下载其余依赖需要网络。

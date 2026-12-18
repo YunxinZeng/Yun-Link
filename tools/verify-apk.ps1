@@ -18,7 +18,7 @@ if((Get-VerifiedApkSigner $PreviousApk) -ne (Get-VerifiedApkSigner $apk)){throw 
 $package=& "$bt\aapt.exe" dump badging $apk
 if($LASTEXITCODE -or !($package -match "^package: name='dev\.androiddesk\.client\.parity'") -or
     !($package -match "^launchable-activity: name='com\.limelight\.DeskHome'") -or
-    !($package -match "^application-label:'AndroidDesk'")){throw "Unexpected APK identity"}
+    !($package -match "^application-label:'LinkDesk'")){throw "Unexpected APK identity"}
 $icons=& "$bt\aapt.exe" dump resources $apk |Select-String 'drawable/desk_logo'
 if(!$icons){throw "Missing AndroidDesk icon"}
 $package | Where-Object {$_ -match '^package:|^application:|^launchable-activity:|^native-code:'}

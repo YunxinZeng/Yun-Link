@@ -19,3 +19,15 @@
 ## 2026-12-18 · Link 5.4
 
 AndroidDesk 调整电脑离线提示、操作区和共享授权说明，沿用 V+ 的 ComputerManagerService 轮询、证书与会话入口。未改变上游协议和授权边界。
+
+## 联屏 LinkDesk 1.3 预览版 2 · 2026-12-18
+
+本轮维持 dev.androiddesk.client.parity 和签名。新的显示名为 LinkDesk。DeskHome 新增剪贴板入口及矮横屏排版，DeskClipboard 手动读写文字与图片，DeskClipProvider 仅向已授权的调试 shell 提供临时图像写入入口，其他应用通过系统授予的单张图片 URI 读取。Windows 向安卓桌面串流保留 Foundation 与 Moonlight V+ 集成，不使用早期自研直连。安卓向电脑投屏仍使用 scrcpy。上文 Direct 等条目为历史变更。
+
+## 联屏 LinkDesk 1.3 预览版 3 和 4 · 2026-12-18
+
+DeskHome 的电脑管理说明列出机身、颜色、比例适配和拖动入口。DeskPage、DeskHome、DeskHosts 和 DeskClipboard 在窄横屏按扣除系统边距的宽度排版。外观由 Windows 投屏渲染，安卓端保留原始屏幕与截图。包名、Moonlight V+ 上游协议和配对逻辑保持不变。
+
+## LinkDesk 1.3.0
+
+nonRootRelease 使用现有 dev.androiddesk.client.parity 包名，关闭可调试标志，保持旧安装的升级路径。安卓端不安装电脑驱动。

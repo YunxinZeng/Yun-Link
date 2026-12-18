@@ -105,7 +105,7 @@ internal class DeskCommands(val page:DeskSettings){
                 val names=page.assets.list("open_source_notices").orEmpty().associateWith{it}
                 page.choose(t,names,""){file->work(file){page.assets.open("open_source_notices/$file").bufferedReader().use{it.readText()}}}
             }
-            "about_us"->page.message("AndroidDesk",BuildConfig.VERSION_NAME+"\n跨设备协同与串流\n基于 Moonlight V+ 12.18.11 和 Moonlight Android，遵循 GPL v3。")
+            "about_us"->page.message("联屏 LinkDesk",BuildConfig.VERSION_NAME+"\n跨设备协同与串流\n基于 Moonlight V+ 12.18.11 和 Moonlight Android，遵循 GPL v3。")
             "documentation_handbook"->url("https://github.com/qiin2333/moonlight-vplus/tree/v12.18.11/docs")
             "sponsor_panel"->url(DeveloperUnlockSettings.GITHUB_REPO_URL+"#sponsor")
             "check_for_updates"->url(DeveloperUnlockSettings.GITHUB_REPO_URL+"/releases/latest")

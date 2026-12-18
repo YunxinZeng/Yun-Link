@@ -35,6 +35,17 @@ abstract class DeskPage : Activity() {
     protected fun toast(s:String) = Toast.makeText(this,s,Toast.LENGTH_LONG).show()
     protected fun box(vararg colors:String, radius:Int=20) =
         GradientDrawable(GradientDrawable.Orientation.TL_BR,colors.map {Color.parseColor(it)}.toIntArray().let { if(it.size==1) intArrayOf(it[0],it[0]) else it }).apply {cornerRadius=px(radius).toFloat()}
+    // Measure against the parent's post-inset width. Using the display width
+    // clips pages on landscape devices with a left or right camera cutout.
+    protected fun pageColumn(pad:Int,maxDp:Int):LinearLayout =
+        object:LinearLayout(this@DeskPage){
+            override fun onMeasure(widthMeasureSpec:Int,heightMeasureSpec:Int){
+                val limit=px(maxDp)
+                val bounded=if(View.MeasureSpec.getSize(widthMeasureSpec)>limit)
+                    View.MeasureSpec.makeMeasureSpec(limit,View.MeasureSpec.EXACTLY) else widthMeasureSpec
+                super.onMeasure(bounded,heightMeasureSpec)
+            }
+        }.apply{orientation=LinearLayout.VERTICAL;setPadding(px(pad),px(pad),px(pad),px(pad))}
     protected fun col(p:Int=0) = LinearLayout(this).apply {orientation=LinearLayout.VERTICAL; setPadding(px(p),px(p),px(p),px(p))}
     protected fun LinearLayout.add(v:View, gap:Int=0, weight:Float=0f) {
         val row=orientation==LinearLayout.HORIZONTAL

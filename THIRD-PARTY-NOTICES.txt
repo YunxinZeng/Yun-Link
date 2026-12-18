@@ -20,3 +20,25 @@ Foundation Sunshine 的 stream、network、video、audio、input 及 Windows 平
 本机静态链接 libOpus 1.3.1-12 的 Windows x64 Release 库，用于 WASAPI 回环音频的 Opus 编码。Copyright (c) 2010-2011 Xiph.Org Foundation, Skype Limited。随本地头文件的声明见 源码/Native/Opus-NOTICE.txt 及输出 licenses/listener/Opus-NOTICE.txt。构建输入为本机第三方开发库。本机链接库标识为 1.3.1-12。上游作者和完整许可见源码/Native/Opus-AUTHORS.txt、Opus-COPYING.txt。完整源码包另附 Xiph.Org 官方 1.3.1 源码，未收录开发环境的预编译库。二者的供应商补丁差异未确认。
 
 Link 5.4 为 2026-12-18 的公开测试版。上述早期阶段的未发布记录描述当时状态。客户端与主机修改、构建和测试范围分别见 AndroidDesk-VPlus/NOTICE.md、BUILD.md、README.md。原版各项目许可和署名继续有效。
+
+2026-12-18 · LinkDesk 1.3.0-preview.2 本地测试组件
+
+• 原 AndroidDesk 的产品标识迁移为联屏 LinkDesk，保留原有工程、包身份、历史路径及上游版权。组合程序保留 GPL v3，原有各文件的许可继续适用。以下组件仅用于这台机器的本地联调，不构成重新分发许可。
+• Genymobile scrcpy 5.0.1，https://github.com/Genymobile/scrcpy/tree/v5.0.1 ，Apache-2.0。保留原工具。tools/build_mirror.py 编译修改过的 Controller、Server、FakeContext、ClipboardManager、ActivityManager 和 LinkDesk 的输入及剪贴板适配。tools/mirror_client.py 在 scrcpy 的 SDL 软件帧导入点增加可选的 D3D12 神经渲染。编译依赖 FFmpeg 9.0.2、libusb 1.0.30、SDL 3.4.18、Zig 0.14.1。协议、设备输入、视频解码和呈现基于上游。许可随投屏组件保存。
+• RayrenSX / Mirract（原 iPhoneMirror）1.8.5，GPL-3.0-only。对应源码 https://github.com/RayrenSX/iPhoneMirror/tree/032c7bfd896c473fbdfbae685cf115563e80a70a 。直接调用本机 Core API 18、无线接收工作进程和 iUsbBridge。Windows 管理界面、设备绑定、帧显示、控制接口和文件操作界面由 LinkDesk 实现。使用的资源目录和 622 份机身图与蒙版的 SHA-256 见 tools/apple-frames.lock.json。主要图形来源含 Apple Design Resources 和 pixelsign，逐项来源与许可见 Apple/Frames/apple-device-frames.json 和 Apple/licenses/device-frames。开源代码许可不改变这些图形、Apple 开发者映像及各依赖的授权。不要将该本地目录作为公开安装包。
+• Skynizz / optiscaler-dlss5，https://github.com/Skynizz/optiscaler-dlss5 。本机版本的 nvngx.dll_dlssnr.dll 与原许可位于投屏目录 NR。调用约定参见 OptiScaler/shaders/dlssnr/DlssNr_Dx12.cpp 及 dlssnr/forwarder。LinkDesk 使用独立的 SDR 视频输入和合成着色器，未加载 OptiScaler 的界面代理。nvngx_dlssnr.dll 属于 NVIDIA，本机现有模型仅限本地，未加入源代码。该实验功能没有 NVIDIA 官方支持声明。
+• 本地设备支持依赖 Windows 的 Apple USB / 采集驱动、Microsoft 运行库、Windows D3D12 和 NVIDIA 显卡驱动。未安装或更改驱动。Android SDK 及 Google Platform-Tools 单独遵循其许可。
+
+2026-12-18 · LinkDesk 1.3.0-preview.3 / preview.4 本地增补
+
+• 安卓设备的投屏边框复用 RayrenSX/iPhoneMirror 032c7bfd896c473fbdfbae685cf115563e80a70a 的机型目录、彩色机身和屏幕蒙版。来源及原许可见 Apple/licenses/device-frames。仅将已核对的本机资源用于本地测试，未将素材打入仓库源码。
+• 安卓向 Windows 投屏继续使用 Genymobile scrcpy 5.0.1，Apache-2.0。tools/frame_client.py 在构建目录内修改 app/src/screen.c、app/src/events.h，接入源码/Mirror/phone_frame.c 与 phone_frame.h。改动包括解码后叠加、屏幕适配、鼠标和多点输入坐标、窗口移动与大小调整。轻点和滚动仍通过 scrcpy 原输入管理器。SDL 3.4.18、FFmpeg 和 libusb 随原设备工具使用，保留各自声明和许可证。投屏目录中的 scrcpy-LICENSE.txt 为上游许可。
+• 模型与图像素材按各自来源和使用范围单独管理。未随本轮改动对外分发。
+
+LinkDesk 1.3.0 · Windows x64
+
+The release includes the LinkDesk-modified scrcpy 5.0.1 client and server, upstream SDL, FFmpeg and libusb libraries and ADB components with their accompanying notices. See the adb and Screen control miracast directories. Source and build changes are under 源码/Mirror and tools. Original project https://github.com/Genymobile/scrcpy/tree/v5.0.1 .
+Mirract API 18 and iUsbBridge correspond to https://github.com/RayrenSX/iPhoneMirror/tree/032c7bfd896c473fbdfbae685cf115563e80a70a . See Apple/LICENSE, Apple/THIRD_PARTY_NOTICES.md and Apple/licenses. The numeric catalogue is from that revision. The public Windows package uses original LinkDesk drawings rendered by tools/DrawFrames.cs. It does not bundle the Apple bezel PNGs.
+The DLSS-NR forwarder is from https://github.com/Skynizz/optiscaler-dlss5/tree/v1.3.0 . The NVIDIA model and developer disk images are optional downloads initiated by the user. Model source https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.9.16-nvidia . Developer disk image source https://github.com/doronz88/DeveloperDiskImage/tree/a9ae4c1c47105d195d860badf04c0e2a835b99d8 . Each component retains its own terms. LinkDesk is not endorsed by Apple or NVIDIA.
+
+USB setup uses Mirract 1.8.5 iPhoneMirror.Driver.exe and its first-run pipe protocol. See Apple/DRIVER_DEPENDENCIES.md and https://github.com/RayrenSX/iPhoneMirror/tree/032c7bfd896c473fbdfbae685cf115563e80a70a/src/DriverInstaller . No Apple USB support MSI is included.
