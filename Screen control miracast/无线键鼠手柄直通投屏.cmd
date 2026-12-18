@@ -1,3 +1,3 @@
 @echo off
 chcp 65001 >nul
-start "" "%~dp0..\安卓设备管理面板.exe" --wifi-hid
+start "" "%~dp0..\Yun Link.exe" --wifi-hid

@@ -50,7 +50,7 @@ internal sealed class ComponentInstall {
         token.ThrowIfCancellationRequested();
         var q=WebRequest.CreateHttp(Routes[via]+url);
         q.AllowAutoRedirect=true;
-        q.UserAgent="LinkDesk/1.3.0";q.Timeout=20000;q.ReadWriteTimeout=23000;
+        q.UserAgent=ProductInfo.UserAgent;q.Timeout=20000;q.ReadWriteTimeout=23000;
         q.ServicePoint.ConnectionLimit=Math.Max(12,q.ServicePoint.ConnectionLimit);
         q.MaximumAutomaticRedirections=6;
         if(start!=0||end!=total-1)q.AddRange(start,end);

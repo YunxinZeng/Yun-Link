@@ -7,6 +7,8 @@ def apply(dst):
     main=dst/'app/src/main'
     java=main/'java'
     v=java/'com/limelight'
+    from product_brand import apply_brand
+    apply_brand(dst)
     # Direct migration sources remain on disk for comparison only.
     for f in root.glob("Desk*.kt"):
         if f.name not in {"DeskDirectOptions.kt","DeskCodec.kt","DeskTouch.kt"}:

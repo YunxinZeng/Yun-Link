@@ -14,6 +14,8 @@ internal partial class Desk {
         timer.Stop();appleTick.Stop();
         while(refreshingApple||polling)await Task.Delay(100);
         timer.Stop();appleTick.Stop();
+        // The public screenshot must contain the test emulator alone.
+        UpdateApple(new AppleCore.DeviceInfo[0],false);
         var device=data.Devices.Single(d=>d.Ready&&d.Info.Avd=="Android17");
         data.Devices=new System.Collections.Generic.List<Device>{device};
         selected=device.Id;Draw();
@@ -28,7 +30,12 @@ internal partial class Desk {
             box.IsChecked=box.IsChecked!=true;box.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
         }
         void Shot(string name)=>CaptureUI((FrameworkElement)Window.Content,Path.Combine(dir,name+".png"));
-        Assert(Window.Title.EndsWith("1.3.0")&&Txt("Edition").Text.EndsWith("1.3.0"),"panel and window use the same version label");
+        var version=typeof(Desk).Assembly.GetName().Version.ToString(3);
+        Assert(Window.Title=="Yun Link  ·  "+version&&Txt("ProductTitle").Text=="Yun Link"&&
+            Txt("Edition").Text.EndsWith(version)&&Txt("AboutProduct").Text.StartsWith("Yun Link "+version+" "),
+            "panel, window, about and assembly use the same release identity");
+        Assert(ProductInfo.ReleaseApi=="https://api.github.com/repos/YunxinZeng/Yun-Link/releases/latest"&&
+            ProductInfo.Releases=="https://github.com/YunxinZeng/Yun-Link/releases/latest","release API and page target Yun Link");
         var file=AndroidFrameFile(Route);
         Assert(!File.Exists(file),"isolated frame preference");
         var models=AndroidFrame.Phones;

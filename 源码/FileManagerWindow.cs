@@ -251,7 +251,7 @@ internal sealed class FileManagerWindow {
         Get<Button>("DriveOpen").Visibility=Visibility.Collapsed;
         Get<TextBlock>("DriveAction").Text="挂载为磁盘";
         Get<Button>("Mount").ToolTip="将右侧当前目录映射为 Windows 盘符";
-        if(d.NeedsReview&&!closed)MessageBox.Show(Window,"有写回未确认，请从本机缓存取回文件。\n"+retained,"LinkDesk");
+        if(d.NeedsReview&&!closed)MessageBox.Show(Window,"有写回未确认，请从本机缓存取回文件。\n"+retained,ProductInfo.Name);
     }
     void Reconnect(){
         var p=selected();
@@ -265,7 +265,7 @@ internal sealed class FileManagerWindow {
         var t=Get<TextBlock>("Help");t.Text=message;t.ToolTip=message;
         t.Foreground=(Brush)new BrushConverter().ConvertFromString(error?"#FFB69E":"#BFD0E8");
     }
-    public bool Confirm(string question)=>MessageBox.Show(Window,question,"LinkDesk · "+Bound.Badge,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
+    public bool Confirm(string question)=>MessageBox.Show(Window,question,ProductInfo.Name+" · "+Bound.Badge,MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes;
     void Button(string id,Action action){Get<Button>(id).Click+=(s,e)=>{try{action();}catch(Exception ex){Help(ex.Message,true);}};}
     TransferRow Chosen=>Jobs.SelectedItem as TransferRow;
     void DrawMeter(TransferRow row){

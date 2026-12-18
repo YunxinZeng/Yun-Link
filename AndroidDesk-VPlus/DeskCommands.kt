@@ -21,6 +21,12 @@ import kotlinx.coroutines.*
 import java.io.File
 import java.net.URL
 
+internal object DeskProduct {
+    const val repository="https://github.com/YunxinZeng/Yun-Link"
+    const val description="在电脑和手机、平板之间投屏、传文件、共享剪贴板，也能用安卓设备远程操作 Windows 桌面。"
+    const val credit="串流功能基于 qiin2333 / Moonlight V+ 12.18.11 和 Moonlight Android，保留原作者版权，遵循 GPL v3。"
+}
+
 internal class DeskCommands(val page:DeskSettings){
     private val prefs get()=page.store.prefs
     private val sync by lazy{Sync(page)}
@@ -97,7 +103,7 @@ internal class DeskCommands(val page:DeskSettings){
                     catch(e:java.io.IOException){page.message(t,"写入失败，请检查可用存储并重试。")}
                 }
             }
-            "config_sync_export"->pick(324,Intent.ACTION_CREATE_DOCUMENT,"application/json","AndroidDesk.json")
+            "config_sync_export"->pick(324,Intent.ACTION_CREATE_DOCUMENT,"application/json","Yun-Link.json")
             "config_sync_import"->pick(325)
             "config_sync_select_directory"->pick(326,Intent.ACTION_OPEN_DOCUMENT_TREE)
             "config_sync_import_external_snapshot"->readPackage{sync.readExternalSnapshot()}
@@ -105,10 +111,14 @@ internal class DeskCommands(val page:DeskSettings){
                 val names=page.assets.list("open_source_notices").orEmpty().associateWith{it}
                 page.choose(t,names,""){file->work(file){page.assets.open("open_source_notices/$file").bufferedReader().use{it.readText()}}}
             }
-            "about_us"->page.message("联屏 LinkDesk",BuildConfig.VERSION_NAME+"\n跨设备协同与串流\n基于 Moonlight V+ 12.18.11 和 Moonlight Android，遵循 GPL v3。")
-            "documentation_handbook"->url("https://github.com/qiin2333/moonlight-vplus/tree/v12.18.11/docs")
+            "about_us"->page.message(page.getString(R.string.app_label),BuildConfig.VERSION_NAME+"\n"+DeskProduct.description+"\n\n"+DeskProduct.credit)
+            "documentation_handbook"->AlertDialog.Builder(page).setTitle(t)
+                .setItems(arrayOf(page.getString(R.string.app_label)+" 使用说明","上游 Moonlight V+ 文档")){_,index->
+                    url(if(index==0)DeskProduct.repository+"/blob/main/使用说明.md"
+                        else "https://github.com/qiin2333/moonlight-vplus/tree/v12.18.11/docs")
+                }.show()
             "sponsor_panel"->url(DeveloperUnlockSettings.GITHUB_REPO_URL+"#sponsor")
-            "check_for_updates"->url(DeveloperUnlockSettings.GITHUB_REPO_URL+"/releases/latest")
+            "check_for_updates"->url(DeskProduct.repository+"/releases/latest")
             "pref_developer_unlock"->page.message(t,when{
                 DeveloperUnlockSettings.isUnlocked(prefs)->"授权有效"
                 !GitHubStarVerifier.isConfigured()->"构建未提供 GitHub OAuth 客户端 ID。请在构建时配置 githubOAuthClientId。"

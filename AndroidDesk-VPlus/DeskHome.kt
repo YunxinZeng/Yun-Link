@@ -115,9 +115,9 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         axisView=null;keyView=null
         path.clear()
         val main=page()
-        if(shortWide)main.label("联屏 LinkDesk   ·   协同工作台",22,ink,true)
+        if(shortWide)main.label(getString(R.string.app_label)+"   ·   协同工作台",22,ink,true)
         else {
-            main.label("联屏 LinkDesk",16,blue,true)
+            main.label(getString(R.string.app_label),16,blue,true)
             main.label("协同工作台",if(wide)31 else 26,ink,true,5)
         }
         val studio=col(if(shortWide)14 else if(wide)24 else 18).apply{background=box("#10294F","#1B4A96",radius=22)}
@@ -167,9 +167,9 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         if(local.contains("baseline")) info.action("还原切换模式前的设置"){restore()}
         main.pair(card("办公远控","1080p  ·  60 fps  ·  H.264\n适用于兼容主机","办公偏好"){preset(false)},
             card("低延迟游戏","按屏幕选择分辨率和帧率\n适用于兼容主机","游戏偏好"){preset(true)})
-        main.action("关于 LinkDesk  ·  开源许可"){
-            AlertDialog.Builder(this).setTitle("联屏 LinkDesk 1.3").setMessage(
-                "本地测试版本，基于 qiin2333 / Moonlight V+ 与 Moonlight Android。保留原作者版权与 GPL v3 授权。\n\n请在电脑的跨端协同中确认配对。\n\n可在串流设置中检查上游版本。上游安装包的签名与 LinkDesk 不同，不能作为本产品更新安装。")
+        main.action("关于 "+getString(R.string.app_label)+"  ·  开源许可"){
+            AlertDialog.Builder(this).setTitle(getString(R.string.app_label)+" "+BuildConfig.VERSION_NAME).setMessage(
+                DeskProduct.description+"\n\n请在电脑的「跨端协同」中确认配对。\n\n"+DeskProduct.credit)
                 .setPositiveButton("关闭",null).setNeutralButton("许可证"){_,_->
                     AlertDialog.Builder(this).setTitle("GPL v3").setMessage(assets.open("AndroidDesk-GPL.txt").bufferedReader().use{it.readText()}).setPositiveButton("关闭",null).show()
                 }.show()

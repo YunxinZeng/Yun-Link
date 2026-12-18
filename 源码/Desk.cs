@@ -20,10 +20,13 @@ using System.Security.Cryptography;
 using QRCoder;
 using Brushes=System.Windows.Media.Brushes;
 
-[assembly:AssemblyTitle("联屏 LinkDesk")]
-[assembly:AssemblyVersion("1.3.0.0")]
+[assembly:AssemblyTitle(DroidDesk.ProductInfo.Name)]
+[assembly:AssemblyDescription(DroidDesk.ProductInfo.Description)]
+[assembly:AssemblyVersion(DroidDesk.ProductInfo.Version+".0")]
+[assembly:AssemblyFileVersion(DroidDesk.ProductInfo.Version+".0")]
+[assembly:AssemblyInformationalVersion(DroidDesk.ProductInfo.Version)]
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly:AssemblyProduct("LinkDesk")]
+[assembly:AssemblyProduct(DroidDesk.ProductInfo.Name)]
 
 namespace DroidDesk {
 internal static class Program {
@@ -85,7 +88,7 @@ internal static class Program {
                 }
 #endif
                 app.Run(main.Window);
-            }catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,"联屏 LinkDesk",MessageBoxButton.OK,MessageBoxImage.Warning);}
+            }catch(Exception ex){MessageBox.Show(ex.GetBaseException().Message,ProductInfo.Name,MessageBoxButton.OK,MessageBoxImage.Warning);}
         }
 #endif
     }
@@ -129,7 +132,6 @@ internal partial class Desk {
         view.Window.Activate();
         if(send)view.SendFiles();
     }
-    const string Releases="https://github.com/YunxinZeng/AndroidDesk/releases/latest";
     readonly DispatcherTimer timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2.5)};
     T Get<T>(string name) where T:class=>(T)Window.FindName(name);
     TextBlock Txt(string name)=>Get<TextBlock>(name);
@@ -149,9 +151,9 @@ internal partial class Desk {
         pending=cmd;
         using(var resource=Assembly.GetExecutingAssembly().GetManifestResourceStream("Panel.xaml"))
             Window=(Window)XamlReader.Load(resource);
-        const string version="1.3.0";
-        Window.Title="联屏 LinkDesk  ·  "+version;
-        Set("Edition","LINKDESK   /   "+version);
+        Window.Title=ProductInfo.Name+"  ·  "+ProductInfo.Version;
+        Set("Edition","Windows   /   "+ProductInfo.Version);
+        Set("AboutProduct",ProductInfo.Name+" "+ProductInfo.Version+" · YunxinZeng · 开源许可见随附声明\n"+ProductInfo.Description);
         var work=SystemParameters.WorkArea;
         Window.MinHeight=Math.Min(work.Height,Window.MinHeight);
         Window.MinWidth=Math.Min(work.Width,Window.MinWidth);
@@ -215,7 +217,7 @@ internal partial class Desk {
         On("PreferUSB",()=>Preference(true));
         On("ClosePane",DismissPane);On("UsbOK",()=>{Close();Refresh(true);});
         On("CheckUpdate",()=>CheckUpdate(true));
-        On("OpenRelease",()=>Process.Start(new ProcessStartInfo(Releases){UseShellExecute=true}));
+        On("OpenRelease",()=>Process.Start(new ProcessStartInfo(ProductInfo.Releases){UseShellExecute=true}));
         On("SaveOptions",()=>{
             if(Get<CheckBox>("Neural").IsChecked==true && !ImeRelay.NeuralReady){
                 Set("NeuralHelp","请点击「一键安装」，完成后保存。");return;
@@ -275,9 +277,8 @@ internal partial class Desk {
         Set("UpdateStatus","正在检查…");
         try{
             var tag=await Task.Run(()=>{
-                var request=System.Net.WebRequest.CreateHttp(
-                    "https://api.github.com/repos/YunxinZeng/AndroidDesk/releases/latest");
-                request.UserAgent="LinkDesk/1.3.0";
+                var request=System.Net.WebRequest.CreateHttp(ProductInfo.ReleaseApi);
+                request.UserAgent=ProductInfo.UserAgent;
                 request.Timeout=8000;
                 request.ReadWriteTimeout=8000;
                 using(var response=request.GetResponse())
@@ -309,7 +310,7 @@ internal partial class Desk {
     }
     void ChooseDeviceTools(){
         var picker=new Microsoft.Win32.OpenFileDialog{
-            Filter="Android 调试桥 (adb.exe)|adb.exe",Title=@"仅本次使用 · 请选择可信 LinkDesk 工具目录中的 adb\adb.exe",
+            Filter="Android 调试桥 (adb.exe)|adb.exe",Title=@"仅本次使用 · 请选择可信 Yun Link 工具目录中的 adb\adb.exe",
             CheckFileExists=true,Multiselect=false
         };
         if(picker.ShowDialog(Window)!=true)return;

@@ -1,3 +1,3 @@
 @echo off
 chcp 65001 >nul
-start "" "%~dp0..\安卓设备管理面板.exe" --usb-hid
+start "" "%~dp0..\Yun Link.exe" --usb-hid

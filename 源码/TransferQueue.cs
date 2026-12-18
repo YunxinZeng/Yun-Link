@@ -132,7 +132,7 @@ internal static class SpeedProbe {
     internal static string Run(AdbFileEndpoint remote,string home,Action<TransferJob> show,CancellationToken ct){
         var local=new LocalFileEndpoint();
         string id=".AndroidDesk-part-"+Guid.NewGuid().ToString("N");
-        string folder="/sdcard/Download",name="AndroidDesk-测速.bin",back="AndroidDesk-回读.bin";
+        string folder="/sdcard/Download",name="YunLink-测速.bin",back="YunLink-回读.bin";
         var l=local.Join(home,id);var r=remote.Join(folder,id);
         var q=new TransferQueue();
         string digest="",message="";

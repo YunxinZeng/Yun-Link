@@ -1,4 +1,4 @@
-// LinkDesk changes to scrcpy (Apache-2.0). Runs on the existing ordered controller thread.
+// Yun Link changes to scrcpy (Apache-2.0). Runs on the existing ordered controller thread.
 package com.genymobile.scrcpy;
 
 import android.content.ClipData;
@@ -29,7 +29,7 @@ public final class DeskText {
         if (Build.VERSION.SDK_INT < 28 || ServiceManager.getClipboardManager() == null) return false;
         ClipboardManager manager = ServiceManager.getClipboardManager().system();
         ClipData before;
-        String tag = "LinkDesk-" + java.util.UUID.randomUUID();
+        String tag = "Yun Link-" + java.util.UUID.randomUUID();
         try {
             before = manager.getPrimaryClip();
             if (before == null && manager.hasPrimaryClip()) return false;

@@ -123,7 +123,7 @@ internal partial class Desk {
             if(loading||!Current()||!(list.SelectedItem is AppleEntry row))return;
             if(row.Folder){Load(row.Path,0);return;}
             var picker=new Microsoft.Win32.SaveFileDialog{Title="另存到电脑 · 不覆盖已有文件",OverwritePrompt=false};
-            try{FileNames.Validate(row.Name,true);picker.FileName=row.Name;}catch{picker.FileName="LinkDesk-export";}
+            try{FileNames.Validate(row.Name,true);picker.FileName=row.Name;}catch{picker.FileName=ProductInfo.Name+"-export";}
             if(picker.ShowDialog(w)!=true||!Current())return;
             if(File.Exists(picker.FileName)){msg.Text="该文件已存在，请另选文件名。";return;}
             Lock(true);

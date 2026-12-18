@@ -517,7 +517,7 @@ internal static class Bridge {
         else args+=new[]{"--max-size=1600 --video-bit-rate=10M","--max-size=0 --video-bit-rate=20M","--max-size=1024 --video-bit-rate=5M"}[quality]+
             " --max-fps=60 --no-clipboard-autosync"+(sound?"":" --no-audio")+
             (input?" --keyboard=uhid --mouse=uhid --gamepad=uhid":" --keyboard=sdk --prefer-text");
-        var title="LinkDesk · "+(otg?"OTG":p.Emulated?"Android":p.Wifi?"Wi-Fi":"USB")+" · "+FileNames.Badge(p.Key);
+        var title=ProductInfo.Name+" · "+(otg?"OTG":p.Emulated?"Android":p.Wifi?"Wi-Fi":"USB")+" · "+FileNames.Badge(p.Key);
         var psi=Config(Scrcpy,args+" --window-title=\""+title+"\"");
         if(!otg)ImeRelay.Configure(psi,!input&&!basicKeys,neural,frameFile);
         return Process.Start(psi);

@@ -1,6 +1,6 @@
-# LinkDesk 1.3.0 正式版构建
+# Yun Link 1.3.1 正式版构建
 
-GitHub 的 Source.zip 另含 client、audio-haptics 和 archives。Windows 公开包使用下列命令，从锁定的目录尺寸绘制机身。构建输入为开发者准备的设备工具、Mirract 1.8.5 和 Skynizz 1.3.0。安装者只需打开 LinkDesk。打包排除 listener-obj、nr-obj、所有运行记录和测试程序，保留完整许可证和中文手册。
+GitHub 的 Source.zip 另含 client、audio-haptics 和 archives。Windows 公开包使用下列命令，从锁定的目录尺寸绘制机身。构建输入为开发者准备的设备工具、Mirract 1.8.5 和 Skynizz 1.3.0。安装者只需打开 Yun Link。打包排除 listener-obj、nr-obj、所有运行记录和测试程序，保留完整许可证和中文手册。
 
 ~~~powershell
 py -3 -B -X utf8 tools/get_link_inputs.py T:\ --ios --client
@@ -36,7 +36,7 @@ py -3 -B -X utf8 tools/test_frame_catalog.py 'T:\phone'
 
 ### 设备外观回归
 
-仅操作已授权的 Android17 模拟器。先确认当前 adb 序列、安装包签名及哈希，打开 LinkDesk 工作台，保持竖屏、自动旋转。下列示例假定模拟器序列是 emulator-5556，使用前核实。测试按单一目标注入 SDL 事件，读回真实投屏和 Android 控件。查询机身蒙版和四角需要 Pillow。每次使用新的空白 ASCII 测试目录或不同起始编号。测试期间会暂时锁定横屏，退出时恢复自由旋转。不要让其他会话接管测试设备。
+仅操作已授权的 Android17 模拟器。先确认当前 adb 序列、安装包签名及哈希，打开 Yun Link 工作台，保持竖屏、自动旋转。下列示例假定模拟器序列是 emulator-5556，使用前核实。测试按单一目标注入 SDL 事件，读回真实投屏和 Android 控件。查询机身蒙版和四角需要 Pillow。每次使用新的空白 ASCII 测试目录或不同起始编号。测试期间会暂时锁定横屏，退出时恢复自由旋转。不要让其他会话接管测试设备。
 
 ~~~powershell
 .\源码\Build.ps1 -LinkCheck -OutputDir 'T:\out'
@@ -62,7 +62,7 @@ LinkCheck 仅用于隔离开发输出。运行 balls 需要分别命名为 Andro
 
 # 构建 Link 5.7
 
-建议将 [AndroidDesk-Link-5.7-Source.zip](https://github.com/YunxinZeng/AndroidDesk/releases/download/v1.2.2-link.5.7/AndroidDesk-Link-5.7-Source.zip) 完整解压到短路径，例如 `D:\AD`。下文的工作目录为包含 `源码` 和 `AndroidDesk-VPlus` 的目录。GitHub 自动生成的 Source code 只含仓库文件。另附的完整源码包包含 Android 整合工程和部分依赖。首次下载其余依赖需要网络。
+建议将 [AndroidDesk-Link-5.7-Source.zip](https://github.com/YunxinZeng/Yun-Link/releases/download/v1.2.2-link.5.7/AndroidDesk-Link-5.7-Source.zip) 完整解压到短路径，例如 `D:\AD`。下文的工作目录为包含 `源码` 和 `AndroidDesk-VPlus` 的目录。GitHub 自动生成的 Source code 只含仓库文件。另附的完整源码包包含 Android 整合工程和部分依赖。首次下载其余依赖需要网络。
 
 ## Windows x64
 

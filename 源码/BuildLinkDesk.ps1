@@ -31,4 +31,4 @@ if($PublicPackage){
 }
 & "$PSScriptRoot\Build.ps1" -DeviceToolsRoot $DeviceToolsRoot -OutputDir $out
 Copy-Item -LiteralPath "$repo\THIRD-PARTY-NOTICES.txt","$repo\LICENSE","$repo\wireless control\QRCoder-LICENSE.txt" -Destination "$out\licenses"
-Get-FileHash -LiteralPath "$out\LinkDesk.exe","$out\AndroidDesk.Host.dll","$screen\linkdesk-server"
+Get-FileHash -LiteralPath "$out\Yun Link.exe","$out\AndroidDesk.Host.dll","$screen\linkdesk-server"

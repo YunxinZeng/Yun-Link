@@ -53,7 +53,7 @@ internal class DeskShortcuts(private val game:Game,private val ui:DeskLive){
         val codes=input("Windows 键码，例如 0x11 0x43",key?.keys?.joinToString(" "){SpecialKeyLabeler.windowsHex(it)}.orEmpty())
         ui.show(DeskSheet(game,"组合键").content(name).content(short).content(codes).applyButton("保存"){
             val item=Codec.ShareItem(name.text.toString(),short.text.toString().ifBlank{null},codes.text.toString().trim().split(Regex("[ ,+]+")))
-            when(val result=Codec.decode(Codec.encodeJson(Codec.SharePack("AndroidDesk",listOf(item))))){
+            when(val result=Codec.decode(Codec.encodeJson(Codec.SharePack(game.getString(R.string.app_label),listOf(item))))){
                 is Codec.DecodeResult.Failure->{codes.error=game.getString(result.errorMessageRes);false}
                 is Codec.DecodeResult.Success->{
                     val new=editor.merged(result.pack,DeskKeyCodec.SPECIAL_KEY_IMPORT_DUPLICATE_ID).last()

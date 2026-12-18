@@ -241,7 +241,7 @@ internal partial class Desk {
         Get<CheckBox>("FrameEnabled").IsEnabled=supported;
         Get<Border>("FrameMode").IsEnabled=Get<CheckBox>("FrameSafe").IsEnabled=frameDraft.Enabled&&supported;
         Get<ComboBox>("FrameColors").IsEnabled=frameDraft.Color!=null;
-        Set("FrameStatus",!supported?"缺少本机边框素材或 LinkDesk 投屏组件，仍可使用无边框投屏。":
+        Set("FrameStatus",!supported?"缺少本机边框素材或 Yun Link 投屏组件，仍可使用无边框投屏。":
             !frameDraft.Enabled?"勾选开关或选择机型即可启用。":
             frameDraft.Safe?"保留完整画面，开孔和圆角处会有黑边。":
             frameDraft.FitScreen?"保持安卓原比例，机身随画面伸缩。圆角和开孔会遮住部分画面。":

@@ -25,7 +25,7 @@ class DeskConnection(private val game:Game) {
             background=GradientDrawable().apply{cornerRadius=px(22).toFloat();setColor(Color.rgb(245,248,255))}
         }
         body.addView(TextView(game).apply{
-            text="LinkDesk   /   我的电脑";textSize=14f;setTextColor(Color.rgb(39,85,190))
+            text=game.getString(R.string.app_label)+"   /   我的电脑";textSize=14f;setTextColor(Color.rgb(39,85,190))
         })
         body.addView(TextView(game).apply{
             text="正在建立串流连接";typeface=Typeface.DEFAULT_BOLD;textSize=23f

@@ -1,4 +1,4 @@
-// LinkDesk iOS projection. All video data is decoded by the Mirract Core API.
+// Yun Link iOS projection. All video data is decoded by the Mirract Core API.
 // Display and hit testing share the selected model's physical viewport and screen mask.
 using System;
 using System.Diagnostics;
@@ -60,7 +60,7 @@ internal sealed class AppleVideo:Window {
     double actual;
     public AppleVideo(string name,ulong session,bool wireless,Action<string> fail,Action manage,Func<AppleInput> input,bool nr){
         device=name;error=fail;management=manage;controller=input;neural=nr;
-        Session=session;Wireless=wireless;Title="LinkDesk · "+name;
+        Session=session;Wireless=wireless;Title=ProductInfo.Name+" · "+name;
         WindowStyle=WindowStyle.None;AllowsTransparency=true;ResizeMode=ResizeMode.NoResize;Background=Brushes.Transparent;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         size=Math.Min(SystemParameters.WorkArea.Height*.85,950);Width=size*.49;Height=size;
@@ -126,7 +126,7 @@ internal sealed class AppleVideo:Window {
         if(current==null)throw new IOException("尚无画面");
         Directory.CreateDirectory(Bridge.Saved);
         var encoder=new PngBitmapEncoder();encoder.Frames.Add(BitmapFrame.Create(current));
-        using(var file=new FileStream(Path.Combine(Bridge.Saved,"LinkDesk-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".png"),FileMode.CreateNew))encoder.Save(file);
+        using(var file=new FileStream(Path.Combine(Bridge.Saved,ProductInfo.Name+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".png"),FileMode.CreateNew))encoder.Save(file);
     }
     internal void Notify(string message){
         noticeUntil=DateTime.UtcNow.AddSeconds(2.8);info.Text=message;badge.Visibility=Visibility.Visible;

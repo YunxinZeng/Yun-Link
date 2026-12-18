@@ -41,7 +41,7 @@ class DeskClipProvider:ContentProvider(){
         if(!f.isFile||System.currentTimeMillis()-f.lastModified()>3600000L)throw FileNotFoundException()
         val cols=(projection?.toList()?:listOf(OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE)).toTypedArray()
         return MatrixCursor(cols).apply{
-            addRow(cols.map{when(it){OpenableColumns.SIZE->f.length();OpenableColumns.DISPLAY_NAME->"LinkDesk.png";else->null}})
+            addRow(cols.map{when(it){OpenableColumns.SIZE->f.length();OpenableColumns.DISPLAY_NAME->"Yun-Link.png";else->null}})
         }
     }
     override fun insert(uri:Uri,values:ContentValues?):Uri?=throw UnsupportedOperationException()

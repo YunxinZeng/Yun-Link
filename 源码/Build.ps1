@@ -50,7 +50,7 @@ if($Check){
  & $csc /nologo /target:exe /r:System.Web.Extensions.dll /utf8output /codepage:65001 "/out:$out\Preview.exe" $refsNetwork /main:DroidDesk.Preview /win32manifest:app.manifest @refs @ui @core Preview.cs FilePreview.cs
  if($LASTEXITCODE){throw 'Preview build failed'}
 } else {
- $panel=if($HostCheck){'AndroidDesk.HostCheck.exe'}else{'LinkDesk.exe'}
+ $panel=if($HostCheck){'AndroidDesk.HostCheck.exe'}else{'Yun Link.exe'}
  & $csc /nologo /target:winexe @options $refsNetwork /optimize+ /utf8output /codepage:65001 "/out:$out\$panel" /win32icon:Desk.ico /win32manifest:app.manifest @refs @ui @core
  if($LASTEXITCODE){throw 'Build failed'}
  if($HostCheck){

@@ -1,4 +1,4 @@
-# AndroidDesk Link 5.4. No elevation or system-wide installation.
+# Yun Link 1.3.1. No elevation or system-wide installation.
 [CmdletBinding()]
 param([string]$PlatformToolsZip, [string]$ScrcpyZip)
 $ErrorActionPreference = 'Stop'
@@ -48,5 +48,5 @@ function Get-VerifiedArchive([string]$Name, [string]$Local, [string]$Url, [strin
             }
         } finally { $zip.Dispose() }
     }
-    Write-Host 'Device tools ready. Start AndroidDesk.'
+    Write-Host 'Device tools ready. Start Yun Link.'
 }

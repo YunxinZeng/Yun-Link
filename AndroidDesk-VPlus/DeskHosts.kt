@@ -229,7 +229,7 @@ class DeskHosts: DeskPage() {
         scope.launch{
             try{
                 val apps=withContext(Dispatchers.IO){
-                    fun connection(host:ComputerDetails)=NvHTTP(ServerHelper.getCurrentAddressFromComputer(host),host.httpsPort,b.getUniqueId(),"AndroidDesk "+Build.MODEL,host.serverCert,PlatformBinding.getCryptoProvider(this@DeskHosts))
+                    fun connection(host:ComputerDetails)=NvHTTP(ServerHelper.getCurrentAddressFromComputer(host),host.httpsPort,b.getUniqueId(),getString(R.string.app_label)+" "+Build.MODEL,host.serverCert,PlatformBinding.getCryptoProvider(this@DeskHosts))
                     val http=connection(d)
                     if(d.serverCert==null||http.getPairState()!=PairingManager.PairState.PAIRED){
                         val code=PairingManager.generatePinString()

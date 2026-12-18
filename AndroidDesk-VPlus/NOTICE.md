@@ -31,3 +31,7 @@ DeskHome 的电脑管理说明列出机身、颜色、比例适配和拖动入�
 ## LinkDesk 1.3.0
 
 nonRootRelease 使用现有 dev.androiddesk.client.parity 包名，关闭可调试标志，保持旧安装的升级路径。安卓端不安装电脑驱动。
+
+## Yun Link 1.3.1
+
+产品以 Yun Link 的名称发布。仓库迁移至 https://github.com/YunxinZeng/Yun-Link 。保留原有第三方许可、源码归属、Android 应用标识和配对协议。

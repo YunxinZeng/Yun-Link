@@ -42,3 +42,5 @@ Mirract API 18 and iUsbBridge correspond to https://github.com/RayrenSX/iPhoneMi
 The DLSS-NR forwarder is from https://github.com/Skynizz/optiscaler-dlss5/tree/v1.3.0 . The NVIDIA model and developer disk images are optional downloads initiated by the user. Model source https://github.com/RankFTW/rhi-repo/releases/tag/dlssnr-310.9.16-nvidia . Developer disk image source https://github.com/doronz88/DeveloperDiskImage/tree/a9ae4c1c47105d195d860badf04c0e2a835b99d8 . Each component retains its own terms. LinkDesk is not endorsed by Apple or NVIDIA.
 
 USB setup uses Mirract 1.8.5 iPhoneMirror.Driver.exe and its first-run pipe protocol. See Apple/DRIVER_DEPENDENCIES.md and https://github.com/RayrenSX/iPhoneMirror/tree/032c7bfd896c473fbdfbae685cf115563e80a70a/src/DriverInstaller . No Apple USB support MSI is included.
+
+Yun Link 1.3.1 continues the AndroidDesk / LinkDesk project. Existing attribution, license terms and component notices above remain applicable. Internal compatibility identifiers and library filenames may retain the original names. Corresponding integration sources: https://github.com/YunxinZeng/Yun-Link/tree/v1.3.1 .

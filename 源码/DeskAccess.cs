@@ -326,8 +326,8 @@ internal partial class Desk {
         Run(()=>{
             var result=Bridge.Run(p.Pinned+"shell am start -W --user current -n dev.androiddesk.client.parity/com.limelight.DeskHome",18000);
             if(result.IndexOf("Status: ok",StringComparison.OrdinalIgnoreCase)<0)
-                throw new InvalidOperationException("无法启动，请检查是否已安装 LinkDesk 安卓测试版");
-            return "已请求打开 "+p.Info.Name+" 上的 LinkDesk";
+                throw new InvalidOperationException("无法启动，请检查是否已安装 Yun Link 安卓端");
+            return "已请求打开 "+p.Info.Name+" 上的 "+ProductInfo.Name;
         });
     }
     void PrepareAccess(){

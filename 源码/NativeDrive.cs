@@ -111,7 +111,7 @@ internal sealed partial class NativeDrive : IDisposable {
         lock(gate){
             ct.ThrowIfCancellationRequested();
             Directory.CreateDirectory(Cache);
-            var reg=new Registration{Size=Marshal.SizeOf(typeof(Registration)),Name="AndroidDesk",Version="1.2.2",
+            var reg=new Registration{Size=Marshal.SizeOf(typeof(Registration)),Name=ProductInfo.Name,Version=ProductInfo.Version,
                 Provider=new Guid("b0648c77-4930-4862-a29c-e0a68d85af03")};
             var pol=new Policies{Size=24,Hydration=2,Population=2,Tracking=0x100};
             Ok(CfRegisterSyncRoot(Cache,ref reg,ref pol,2));registered=true;

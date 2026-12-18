@@ -340,7 +340,7 @@ internal sealed class DeviceBall:Window {
         Clamp(anchor);
     }
     static Brush Brush(string hex){var b=(SolidColorBrush)new BrushConverter().ConvertFromString(hex);b.Freeze();return b;}
-    void InvokeSafe(Action fn){try{fn();}catch(Exception ex){MessageBox.Show(this,ex.GetBaseException().Message,"联屏 LinkDesk");}}
+    void InvokeSafe(Action fn){try{fn();}catch(Exception ex){MessageBox.Show(this,ex.GetBaseException().Message,ProductInfo.Name);}}
     void Clamp(Point at){
         var s=SystemParameters.WorkArea;
         Left=Math.Max(s.Left,Math.Min(s.Right-Width,at.X));Top=Math.Max(s.Top,Math.Min(s.Bottom-Height,at.Y));
@@ -348,7 +348,7 @@ internal sealed class DeviceBall:Window {
     internal void UpdateApple(string name,int level,bool controlled){
         Caption=name;clickable=cast.IsEnabled=send.IsEnabled=true;
         label.Text=ShortName??name;label.Foreground=Brush(controlled?"#54E6C6":"#C3D7FF");
-        Title="LinkDesk · "+name;ToolTip=name+"  ·  "+(level>=0?level+"%":"电量待获取")+"\n单击投屏 · 右键管理";
+        Title=ProductInfo.Name+" · "+name;ToolTip=name+"  ·  "+(level>=0?level+"%":"电量待获取")+"\n单击投屏 · 右键管理";
         Cursor=Cursors.Hand;percent.Text=level<0?"iOS":level+"%";ring.Stroke=Brush(level>=0&&level<20?"#FFAD63":"#67DCBF");
         double length=Math.PI*65/3;
         ring.StrokeDashArray=new DoubleCollection{level<0?length:length*level/100,120};
@@ -359,7 +359,7 @@ internal sealed class DeviceBall:Window {
             Caption=d.Label+" · "+FileNames.Badge(d.Id);
             label.Text=ShortName??d.Label;
         }
-        Title="LinkDesk · "+Caption;
+        Title=ProductInfo.Name+" · "+Caption;
         ToolTip=Caption+"\n"+(d==null?"已离线，单击管理":Power(d)+(shared?" · 正在共享剪贴板":"")+"\n单击投屏 · 拖入文件发送 · 右键管理");
         AutomationProperties.SetName(this,Title+" "+(d==null?"已离线":Power(d)));
         Cursor=Cursors.Hand;

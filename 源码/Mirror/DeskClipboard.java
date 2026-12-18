@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// LinkDesk: explicit ADB desktop clipboard sharing. Uses scrcpy's shell context/wrappers.
+// Yun Link: explicit ADB desktop clipboard sharing. Uses scrcpy's shell context/wrappers.
 // No listener on a network port, no initial copy, no plaintext in argv or logs.
 package com.genymobile.scrcpy;
 
@@ -84,7 +84,7 @@ public final class DeskClipboard {
     }
     private static void receive(int kind,byte[] data)throws IOException {
         ClipData clip;
-        if(kind==TEXT)clip=ClipData.newPlainText("LinkDesk",new String(data,"UTF-8"));
+        if(kind==TEXT)clip=ClipData.newPlainText("Yun Link",new String(data,"UTF-8"));
         else {
             BitmapFactory.Options check=new BitmapFactory.Options();
             check.inJustDecodeBounds=true;
@@ -96,7 +96,7 @@ public final class DeskClipboard {
                 if(stream==null)throw new IOException();
                 stream.write(data);
             }
-            clip=new ClipData("LinkDesk",new String[]{"image/png"},new ClipData.Item(uri));
+            clip=new ClipData("Yun Link",new String[]{"image/png"},new ClipData.Item(uri));
         }
         DeskText.mark(clip,false);
         manager.setPrimaryClip(clip);
@@ -125,7 +125,7 @@ public final class DeskClipboard {
                         try{receive(kind,payload);}catch(Exception|LinkageError ex){send(UNSUPPORTED,empty);}
                     }
                 }catch(IOException|IllegalArgumentException disconnected){}finally{System.exit(0);}
-            },"LinkDesk clipboard").start();
+            },"Yun Link clipboard").start();
             Looper.loop();
         }finally{System.exit(0);}
     }

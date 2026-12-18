@@ -92,7 +92,7 @@ internal static class FilePreview {
         var remote="/sdcard/Download/"+folder;
         Directory.CreateDirectory(local);
         Directory.CreateDirectory(Path.Combine(local,"本次导出"));
-        File.WriteAllText(Path.Combine(local,"传输记录.txt"),"AndroidDesk 文件预览 · UTF-8");
+        File.WriteAllText(Path.Combine(local,"传输记录.txt"),"Yun Link 文件预览 · UTF-8");
         File.WriteAllBytes(Path.Combine(local,"空文件.bin"),new byte[0]);
         var artFile=Path.Combine(local,"色彩样张.png");
         var visual=new DrawingVisual();

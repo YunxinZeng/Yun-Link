@@ -64,10 +64,10 @@ internal partial class Desk {
         Assert(p.Info.Level>=0&&q.Info.Level>=0,"battery values from both transports");
         CaptureUI((FrameworkElement)balls[a].Content,Path.Combine(dir,"device-ball.png"));
         Pane(4);CaptureUI((FrameworkElement)Window.Content,Path.Combine(dir,"device-balls.png"));Close();
-        var local=Path.Combine(dir,"LinkDesk-probe-"+Guid.NewGuid().ToString("N")+".txt");
+        var local=Path.Combine(dir,"YunLink-probe-"+Guid.NewGuid().ToString("N")+".txt");
         var name=Path.GetFileName(local);
         string remote="/sdcard/Download/"+name;
-        var bytes=Encoding.UTF8.GetBytes("LinkDesk · 双端隔离 "+Guid.NewGuid().ToString("N"));
+        var bytes=Encoding.UTF8.GetBytes("Yun Link · 双端隔离 "+Guid.NewGuid().ToString("N"));
         var endpoint=new AdbFileEndpoint(p);
         var other=new AdbFileEndpoint(q);
         var ct=CancellationToken.None;
@@ -113,7 +113,7 @@ internal static class IsolatedClipboard {
                 if(!state.StartsWith("正在共享"))throw new Exception("clipboard startup");
                 await Task.Delay(500);
                 if(acks!=0)throw new Exception("previous text leaked");
-                write("LinkDesk 私有剪贴板测试\nA+1 😃");
+                write("Yun Link 私有剪贴板测试\nA+1 😃");
                 for(int i=0;i<80&&acks<1;i++)await Task.Delay(100);
                 if(acks!=1)throw new Exception("text ack missing");
                 var img=BitmapSource.Create(256,128,96,96,PixelFormats.Bgra32,null,Enumerable.Range(0,256*128*4).Select(x=>(byte)(x%4==3?255:(x%199))).ToArray(),1024);

@@ -1,4 +1,4 @@
-// LinkDesk bindings for RayrenSX/iPhoneMirror 1.8.5 CoreApi.h (GPL-3.0-only).
+// Yun Link bindings for RayrenSX/iPhoneMirror 1.8.5 CoreApi.h (GPL-3.0-only).
 // USB ids and AirPlay ids are separate namespaces. Never infer identity from a display name.
 using System;
 using System.Collections.Generic;
@@ -141,7 +141,7 @@ internal partial class Desk {
     bool refreshingApple,updatingApple,searching;
     readonly DispatcherTimer appleTick=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
     readonly Dictionary<string,AppleItem> iosList=new Dictionary<string,AppleItem>();
-    readonly string receiverName="LinkDesk "+RandomId(2).ToUpperInvariant();
+    readonly string receiverName=ProductInfo.Name+" "+RandomId(2).ToUpperInvariant();
     AppleItem SelectedApple=>selected!=null&&iosList.TryGetValue(selected,out var currentIos)?currentIos:null;
     string AppleSignature=>string.Join(";",iosList.Values.Select(x=>x.Key+x.Label+x.Summary));
     string lastAppleKey,routeOrigin,routeTip;

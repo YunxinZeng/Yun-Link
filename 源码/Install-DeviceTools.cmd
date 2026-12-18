@@ -1,6 +1,6 @@
 @echo off
 setlocal
-echo AndroidDesk Link 5.4 - Optional ADB and scrcpy setup
+echo Yun Link 1.3.1 - Optional ADB and scrcpy setup
 echo Google Android SDK terms: https://developer.android.com/studio/terms
 echo scrcpy: https://github.com/Genymobile/scrcpy
 choice /M "Agree to the applicable terms and download the official archives"

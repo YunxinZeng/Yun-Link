@@ -22,7 +22,7 @@ internal static class ImeRelay {
             psi.EnvironmentVariables["LINKDESK_FRAME_SETTINGS"]=frameFile;
         }
         if(text){
-            if(!File.Exists(Server))throw new IOException("缺少 LinkDesk 输入组件，请补齐投屏文件或在投屏设置选择兼容按键模式。");
+            if(!File.Exists(Server))throw new IOException("缺少 Yun Link 输入组件，请补齐投屏文件或在投屏设置选择兼容按键模式。");
             psi.EnvironmentVariables["SCRCPY_SERVER_PATH"]=Server;
         }
         if(neural){

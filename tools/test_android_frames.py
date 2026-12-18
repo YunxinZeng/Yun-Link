@@ -1,4 +1,4 @@
-"""Integration test for the LinkDesk desktop and the authorized Android17 VM.
+"""Integration test for the Yun Link desktop and the authorized Android17 VM.
 Send test clicks to the test player via SDL. Do not send global mouse/keyboard
 events, write to the clipboard, change the installed app, or touch other devices.
 The readback observer is in LinkDesk.FrameCheck.exe only (LINKDESK_TEST_FRAME=1).
@@ -39,7 +39,7 @@ def get_ui():
     out='/data/local/tmp/linkdesk-frame-ui.xml'
     failure='not captured'
     for attempt in range(4):
-        if not home():raise RuntimeError("Not on LinkDesk home")
+        if not home():raise RuntimeError("Not on Yun Link home")
         try:
             result=call('shell','uiautomator','dump',out)
             if out in result and 'dumped to' in result and 'ERROR:' not in result:
@@ -53,7 +53,7 @@ def get_ui():
     raise RuntimeError('Could not acquire fresh Android UI: '+failure)
 if not re.fullmatch('emulator-[0-9]+',args.serial) or call('emu','avd','name').splitlines()[0].strip()!='Android17':
     raise RuntimeError("Only the intended Android17 emulator is eligible")
-expect(home(),'Android17 showing LinkDesk')
+expect(home(),'Android17 showing Yun Link')
 rotation=call('shell','wm','user-rotation')
 if rotation!='free':raise RuntimeError('Unexpected initial rotation; preserving it')
 catalog=json.loads((root/'Apple/Frames/apple-device-frames.json').read_bytes())

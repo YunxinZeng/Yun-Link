@@ -46,7 +46,7 @@ class DeskClipboard:DeskPage() {
         card.action("复制文字",true,14){
             if(edit.text.isEmpty())status.text="请先输入文字"
             else {
-                manager.setPrimaryClip(ClipData.newPlainText("LinkDesk",edit.text.toString()))
+                manager.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_label),edit.text.toString()))
                 status.text="已复制到本机，跨端结果请在电脑确认"
             }
         }
@@ -54,7 +54,7 @@ class DeskClipboard:DeskPage() {
         card.action("复制这张图片"){
             val current=received
             if(current!=null){
-                runCatching{manager.setPrimaryClip(ClipData.newUri(contentResolver,"LinkDesk",current))}
+                runCatching{manager.setPrimaryClip(ClipData.newUri(contentResolver,getString(R.string.app_label),current))}
                     .onSuccess{status.text="已将图片复制到本机"}
                     .onFailure{status.text="访问已过期，请重新复制图片"}
             }

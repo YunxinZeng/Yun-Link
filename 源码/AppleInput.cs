@@ -1,4 +1,4 @@
-// LinkDesk adapter to Mirract v1.8.5 DirectUsbInputBridge, CoreDeviceTouchProtocol
+// Yun Link adapter to Mirract v1.8.5 DirectUsbInputBridge, CoreDeviceTouchProtocol
 // and its signed-in device service. GPL-3.0-only. The packaged upstream worker owns
 // Lockdown, USB/network transport, the Apple HID service, and pasteboard RPC.
 using System;

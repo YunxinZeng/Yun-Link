@@ -1,4 +1,4 @@
-// LinkDesk adapter for Mirract 1.8.5 FirstRunDriverHost. The driver helper
+// Yun Link adapter for Mirract 1.8.5 FirstRunDriverHost. The driver helper
 // performs vendor verification, elevation, installation and rollback.
 using System;
 using System.IO;
