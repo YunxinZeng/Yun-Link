@@ -1,0 +1,122 @@
+[
+  {
+    "path": "opt/hangover/usr/bin/eglinfo.aarch64-linux-gnu",
+    "mode": "0o700",
+    "bytes": 14744,
+    "sha256": "562cfcd759be5ef1a11ed8396b1c9107a575f6d190eaddc1b288618e22b02315"
+  },
+  {
+    "path": "opt/hangover/usr/bin/glxinfo.aarch64-linux-gnu",
+    "mode": "0o700",
+    "bytes": 60160,
+    "sha256": "6a271c7111f5f189cba3cf09f328e5e5da40de77f4af16c45bcab13f105db38e"
+  },
+  {
+    "path": "opt/hangover/usr/bin/vkcube",
+    "mode": "0o700",
+    "bytes": 265392,
+    "sha256": "839cfa17d01c5e6095c0257de7ad1ba48fbd4135d262689eaad39177163bdd64"
+  },
+  {
+    "path": "opt/hangover/usr/bin/vulkaninfo",
+    "mode": "0o700",
+    "bytes": 658752,
+    "sha256": "dd1579820ffab3c6289e94b66bf429effda8c8cd687687b7144d4beaf9291077"
+  },
+  {
+    "path": "opt/hangover/usr/lib/aarch64-linux-gnu/libvulkan_lvp.so",
+    "mode": "0o600",
+    "bytes": 6569376,
+    "sha256": "ce6f6917dd22ed612ae8649a9eb9c615a973a2e9eb9a58b8cc8655f22c933c6b"
+  },
+  {
+    "path": "opt/hangover/usr/share/doc/mesa-utils-bin/copyright",
+    "mode": "0o600",
+    "bytes": 11670,
+    "sha256": "0e775dc218b8c990eb492c81f0a2390a38b10c02a1544c670c612c09efd06127"
+  },
+  {
+    "path": "opt/hangover/usr/share/doc/mesa-vulkan-drivers/copyright",
+    "mode": "0o600",
+    "bytes": 14241,
+    "sha256": "30c36421275bf40e318d5d3e8662db6e332f97f047fa963bdb44e28ef9112232"
+  },
+  {
+    "path": "opt/hangover/usr/share/doc/vulkan-tools/copyright",
+    "mode": "0o600",
+    "bytes": 1775,
+    "sha256": "98b644190bcb81f7dcd1d7f9413f4ecd63b8ba1f6f4ebca68f5d7a5b575d7a33"
+  },
+  {
+    "path": "opt/hangover/usr/share/vulkan/icd.d/lvp_icd.aarch64.json",
+    "mode": "0o600",
+    "bytes": 162,
+    "sha256": "e2ba858f961fccb6977a2d6b0c3e599b5cb6b9b445b536b4e28949653aee36b4"
+  },
+  {
+    "path": "opt/hangover/usr/share/yun-gl/egl_mesa.json",
+    "mode": "0o600",
+    "bytes": 132,
+    "sha256": "f9792df9bfc5dfda577dbb7047d8de938359c74ae0dd7ae2f990f4023439b3a2"
+  },
+  {
+    "path": "usr/bin/eglinfo",
+    "mode": "0o700",
+    "bytes": 264064,
+    "sha256": "8c3b214dbefa71f8da185d97db98def8e35b5a2e9bac3eaa4089867db55a92ff"
+  },
+  {
+    "path": "usr/bin/glxgears",
+    "mode": "0o700",
+    "bytes": 67408,
+    "sha256": "6a3c6da53bc11d6de596f497905533bf7aaca882a42781187e961081f84b8890"
+  },
+  {
+    "path": "usr/bin/glxinfo",
+    "mode": "0o700",
+    "bytes": 198584,
+    "sha256": "6a7bf15c17ce018a37e72d5504c0d7ca41932c0d166d85996835801b4a870832"
+  },
+  {
+    "path": "usr/bin/xdpyinfo",
+    "mode": "0o700",
+    "bytes": 67944,
+    "sha256": "61329832424a431a67d7cc6e5f70cebb437c231613f40388774d512c7367280c"
+  },
+  {
+    "path": "usr/lib/dri/swrast_dri.so",
+    "mode": "0o600",
+    "bytes": 132936,
+    "sha256": "059f587b5b520869b15b8fc09e52fb4c79a0750c70fb2c0842e8a78f7b5342c6"
+  },
+  {
+    "path": "usr/lib/libEGL.so.1",
+    "mode": "0o600",
+    "bytes": 330752,
+    "sha256": "bcf8e1eb22091f2afa0d443893d5cddb3d06ef3b456926880fd40fbeae3108fc"
+  },
+  {
+    "path": "usr/lib/libGLESv1_CM.so.1",
+    "mode": "0o600",
+    "bytes": 67336,
+    "sha256": "f8d06315eaca4f927c3dd89fd93589e5a32e2ce3cb7eecbbf06a258505d40107"
+  },
+  {
+    "path": "usr/lib/libGLESv2.so.2",
+    "mode": "0o600",
+    "bytes": 67336,
+    "sha256": "8c8cc59b945a1abd2b8489f2db45f25e775e21308484d2e5aa88da6738a4c37a"
+  },
+  {
+    "path": "usr/lib/libgbm.so.1",
+    "mode": "0o600",
+    "bytes": 67296,
+    "sha256": "2976b98dfb671c231a0024bfe7d1a5677925df189724fe962d710b2fa32f0711"
+  },
+  {
+    "path": "usr/lib/libwayland-client.so.0",
+    "mode": "0o600",
+    "bytes": 68272,
+    "sha256": "de95e507b46fde7bc1c1f77f9dd3b69a16df8d5c394e249a2adc33201465de08"
+  }
+]

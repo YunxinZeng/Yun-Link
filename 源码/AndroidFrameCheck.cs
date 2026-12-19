@@ -30,8 +30,9 @@ internal partial class Desk {
             box.IsChecked=box.IsChecked!=true;box.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
         }
         void Shot(string name)=>CaptureUI((FrameworkElement)Window.Content,Path.Combine(dir,name+".png"));
-        var version=typeof(Desk).Assembly.GetName().Version.ToString(3);
-        Assert(Window.Title=="Yun Link  ·  "+version&&Txt("ProductTitle").Text=="Yun Link"&&
+        var version=System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(Desk).Assembly.Location).ProductVersion;
+        Assert(typeof(Desk).Assembly.GetName().Version.ToString(3)==ProductInfo.NumericVersion&&version==ProductInfo.Version&&
+            Window.Title=="Yun Link  ·  "+version&&Txt("ProductTitle").Text=="Yun Link"&&
             Txt("Edition").Text.EndsWith(version)&&Txt("AboutProduct").Text.StartsWith("Yun Link "+version+" "),
             "panel, window, about and assembly use the same release identity");
         Assert(ProductInfo.ReleaseApi=="https://api.github.com/repos/YunxinZeng/Yun-Link/releases/latest"&&

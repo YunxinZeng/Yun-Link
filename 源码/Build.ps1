@@ -17,7 +17,7 @@ if($panelBuild -and !$LanOnly){
     if(!$DeviceToolsRoot){throw 'Desktop builds require -DeviceToolsRoot <local AndroidDesk tools folder>. For LAN-only tests use a separate output folder and -LanOnly.'}
     & "$PSScriptRoot\StageDeviceTools.ps1" -DeviceToolsRoot $DeviceToolsRoot -OutputDir $out
 }
-$core=@('ImeRelay.cs','Bridge.cs','AdbDiscovery.cs','AdbWire.cs','AdbFileEndpoint.cs','FileEndpoint.cs','TransferQueue.cs','NativeDrive.cs','DriveChanges.cs','Integration.cs')
+$core=@('ImeRelay.cs','Bridge.cs','WirelessDesktop.cs','DockWindow.cs','AdbDiscovery.cs','AdbWire.cs','AdbFileEndpoint.cs','FileEndpoint.cs','TransferQueue.cs','NativeDrive.cs','DriveChanges.cs','Integration.cs')
 if($Check){$core+=@('StreamQuality.cs','TouchChannel.cs')}
 $ui=@('Desk.cs','FileManagerWindow.cs','FilePane.cs')
 $ui+=@('DeskAccess.cs','DeskListener.cs','Companions.cs','ClipboardLink.cs','AppleDesk.cs','AppleInput.cs','AppleFrame.cs','AppleVideo.cs','AppleHub.cs','AppleFiles.cs','AndroidFrame.cs','Components.cs','AppleDrivers.cs')
@@ -39,7 +39,7 @@ $q="$root\wireless control\QRCoder.dll"
 $refs=@("/r:$fx\WPF\WindowsFormsIntegration.dll","/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\System.Xaml.dll","/r:System.Drawing.dll","/r:$q","/resource:$q,QRCoder.dll","/resource:Panel.xaml,Panel.xaml","/resource:Files.xaml,Files.xaml","/resource:FilePane.xaml,FilePane.xaml","/r:System.Windows.Forms.dll")
 if(!(Test-Path "$fx\WPF\System.Xaml.dll")){$refs=$refs -replace 'WPF\\System.Xaml.dll','System.Xaml.dll'}
 if($Check){
- & $csc /nologo /target:exe /utf8output /codepage:65001 "/out:$out\Check.exe" Check.cs FoundationInfo.cs DeviceCheck.cs DriveCheck.cs FileChecks.cs TouchChecks.cs @core
+ & $csc /nologo /target:exe /utf8output /codepage:65001 "/out:$out\Check.exe" Check.cs DockWindowCheck.cs FoundationInfo.cs DeviceCheck.cs DriveCheck.cs FileChecks.cs TouchChecks.cs @core
  if($LASTEXITCODE){throw 'Check build failed'}
  & "$out\Check.exe"
  if($LASTEXITCODE){throw 'Check failed'}

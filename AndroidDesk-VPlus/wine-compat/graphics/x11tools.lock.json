@@ -1,0 +1,22 @@
+[
+ [
+  "xdotool-4.20251130.1-r0.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/aarch64/xdotool-4.20251130.1-r0.apk",
+  "a209d23e987326f1438307334da1ae38c2f76e538ad3ac2d0a71186e1e59aedb"
+ ],
+ [
+  "libxkbcommon-1.12.2-r0.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/aarch64/libxkbcommon-1.12.2-r0.apk",
+  "82b06edd4b2afbc2871e59ad2f14e3b7198726834a734fbbf0bc0cf94fb4d86f"
+ ],
+ [
+  "xwininfo-1.1.6-r0.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/aarch64/xwininfo-1.1.6-r0.apk",
+  "e9f3eb7350130b47068f26a06d51f3874c551c3e4c0ea99d2b8bcea6c5930d3d"
+ ],
+ [
+  "xprop-1.2.8-r0.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/aarch64/xprop-1.2.8-r0.apk",
+  "344bc2c135b239f1e9e86fa9aca41ca2e9fd9548b5958441b722072ce58a569a"
+ ]
+]

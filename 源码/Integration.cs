@@ -8,7 +8,8 @@ namespace DroidDesk {
 internal static class ProductInfo {
     internal const string Name="Yun Link";
     internal const string Description="在 Windows 上连接 Android、iPhone 和 iPad，轻松投屏、用键鼠操控设备、传文件和共享剪贴板。";
-    internal const string Version="1.3.1";
+    internal const string NumericVersion="1.3.2";
+    internal const string Version=NumericVersion+"-dock.3";
     internal const string UserAgent="Yun-Link/"+Version;
     internal const string Repository="YunxinZeng/Yun-Link";
     internal const string Releases="https://github.com/"+Repository+"/releases/latest";

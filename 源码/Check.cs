@@ -10,6 +10,23 @@ class Checks {
         try{Run(args);}catch(Exception e){Console.Error.WriteLine(e);Environment.ExitCode=1;}
     }
     static void Run(string[] args) {
+        if(args.Length==3&&args[0]=="--pc-desk"){
+            var port=Bridge.Scan(true).Devices.SelectMany(x=>x.Links).Single(x=>x.Ready&&x.Wifi&&
+                x.Transport==args[1]&&x.Info.Model=="TB324ZC");
+            var stop=System.IO.Path.GetFullPath(args[2]);
+            if(System.IO.File.Exists(stop))throw new Exception("Use a new stop marker");
+            var session=WirelessDesktop.Start(port,false);
+            Console.WriteLine("PASS selected Y700 and received wireless desktop acknowledgement");
+            using(var ended=new ManualResetEventSlim(false)){
+                session.Watch(()=>ended.Set());
+                while(!ended.Wait(500)){
+                    if(System.IO.File.Exists(stop)){session.Close();break;}
+                }
+                Check(ended.Wait(12000)&&!session.Running,"PC player exit");
+            }
+            session.Window.Dispose();
+            return;
+        }
         if(args.Length>=3&&args[0]=="--device"){DeviceCheck.Test(args[1],args[2],args.Length>3&&args[3]=="--large",args.Length>3&&args[3]=="--striped");return;}
         if(args.Length==3&&args[0]=="--speed"){
             var p=Bridge.Scan(true).Devices.SelectMany(x=>x.Links).Single(x=>x.Ready&&x.Transport==args[1]&&
@@ -36,6 +53,69 @@ class Checks {
         Check(Bridge.Standard("Wi-Fi standard: 802.11be")==8&&new Info{WifiStandard=Bridge.Standard("Wi-Fi standard: 8")}.Radio=="Wi-Fi 7"&&
             new Info{WifiStandard=7}.Radio!="Wi-Fi 7"&&Bridge.Standard("Wi-Fi standard: 11ax")==6,"distinguish Android 11ad and 11be");
         var radio=new Snapshot();
+        const string app="dev.androiddesk.client.parity";
+        const string release="package:"+app+" versionCode:121531047";
+        const string preview="package:"+app+".dock versionCode:121531047";
+        Check(Bridge.DockClient("package:"+app+" versionCode:121531046\npackage:"+app+".test versionCode:222222222")==null,
+            "dock rejects old client and similarly named test application");
+        Check(Bridge.DockClient(release)==app&&Bridge.DockClient(release+"\r\n"+preview)==app+".dock",
+            "dock accepts supported release and prefers co-installed preview");
+        var marketBuild=preview.Replace("121531047","121531048");
+        foreach(var entry in new[]{Bridge.DockEntry.Market,Bridge.DockEntry.Files}){
+            Check(Bridge.DockClient(release+"\n"+preview,entry)==null&&Bridge.DockClient(marketBuild,entry)==app+".dock"&&
+                  Bridge.DockClient(preview+"\n"+release.Replace("121531047","121531048"),entry)==app,
+                  entry+" accepts only an installed dock.2 or newer build");
+        }
+        Check(Bridge.DockAction(Bridge.DockEntry.Desktop)=="dev.androiddesk.action.DOCK"&&
+              Bridge.DockAction(Bridge.DockEntry.Market)=="dev.androiddesk.action.DOCK_MARKET"&&
+              Bridge.DockAction(Bridge.DockEntry.Files)=="dev.androiddesk.action.DOCK_FILES","dock routes use distinct fixed Android actions");
+        bool badEntry=false;
+        try{Bridge.DockAction((Bridge.DockEntry)101);}catch(ArgumentOutOfRangeException){badEntry=true;}
+        Check(badEntry,"reject unknown dock actions");
+        Check(Bridge.DockClientAtLeast(marketBuild,121531049)==null &&
+              Bridge.DockClientAtLeast(marketBuild.Replace("121531048","121531049"),121531049)==app+".dock",
+              "wireless desktop requires a compatible Android controller");
+        Check(WirelessDesktop.ParseDisplay("[server] INFO: New display: 1920x1080/160 (id=65)")==65 &&
+              WirelessDesktop.ParseDisplay("New display: 1920x1080/160 (id=0)")==0 &&
+              WirelessDesktop.ParseDisplay("New display: 1920x1080/160 (id=12) garbage")==0,
+              "only consume a new non-default screen from our own player");
+        var wirelessDesk=new Port{Status="device",Info=new Info(),Address="192.0.2.1:5555",Transport="4",Wifi=true};
+        var argsPc=WirelessDesktop.Args(wirelessDesk,false);
+        Check(argsPc.Contains("--new-display=1920x1080/160")&&argsPc.Contains("--no-audio")&&
+              argsPc.Contains("--no-clipboard-autosync")&&!argsPc.Contains("--display-id"),"wireless desktop cannot mirror the main screen");
+        wirelessDesk.Wifi=false;
+        bool wiredRejected=false;
+        try{WirelessDesktop.Args(wirelessDesk,true);}catch(InvalidOperationException){wiredRejected=true;}
+        Check(wiredRejected,"wireless desktop rejects a USB-only route");
+        DockWindowCheck.Run(Check);
+        Check(Bridge.DockClient(preview+" extra")==null&&Bridge.DockClient(preview+"\n"+preview)==null&&
+              Bridge.DockClient(preview+"999999999999999999")==null,"dock rejects invalid or ambiguous versions");
+        bool stale=false;
+        try{Bridge.OpenDock(new Port{Status="device",Info=new Info(),Transport="1"});}
+        catch(Disconnected){stale=true;}
+        Check(stale,"dock never falls back to an arbitrary transport");
+        const string overview="0\nACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)\nDisplay #0 (activities from top to bottom):\n";
+        const string display="Display #4 (activities from top to bottom):\n";
+        const string activity="    topResumedActivity=ActivityRecord{123 u0 "+app+".dock/com.limelight.DockDesktop t70, isEmbedded= false}\n";
+        const string background="    * Hist  #0: ActivityRecord{123 u0 "+app+".dock/com.limelight.DockLinux t70, isEmbedded= false}\n";
+        Bridge.DockState Inspect(string text)=>Bridge.InspectDock(text,app+".dock","0");
+        Check(Inspect(overview+activity)==Bridge.DockState.Desktop&&Inspect(overview+activity.Replace("DockDesktop","DeskHome"))==Bridge.DockState.Home,
+            "dock verifies the local activity without requiring a task on an external display");
+        foreach(Bridge.DockEntry entry in Enum.GetValues(typeof(Bridge.DockEntry))){
+            var top=activity.Replace("DockDesktop","Dock"+entry);
+            Check(Bridge.DockReached(entry,Inspect(overview+top+activity))&&
+                  !Bridge.DockReached(entry,Inspect(overview+activity.Replace("DockDesktop","DeskHome")+top))&&
+                  !Bridge.DockReached(entry,Inspect(overview+display+top)),entry+" accepts only its topmost local activity");
+            foreach(Bridge.DockEntry other in Enum.GetValues(typeof(Bridge.DockEntry)))
+                if(other!=entry)Check(!Bridge.DockReached(entry,Inspect(overview+activity.Replace("DockDesktop","Dock"+other))),
+                    "no "+entry+" success from "+other);
+        }
+        Check(Inspect(overview+display+activity)==Bridge.DockState.Idle&&Inspect(overview+activity.Replace("u0 ","u1 "))==Bridge.DockState.Idle&&
+              Inspect(overview+activity.Replace(".dock/",".dock.test/"))==Bridge.DockState.Idle,"dock ignores other displays, users and packages");
+        Check(Inspect(overview+activity+display+background)==Bridge.DockState.Guest&&Inspect(overview+activity.Replace("DockDesktop","DockGuest"))==Bridge.DockState.Guest,
+            "dock protects both background Linux and foreground VM activities");
+        Check(Inspect(overview.Replace("0\n","1\n")+activity)==Bridge.DockState.Unknown&&Inspect("0\n")==Bridge.DockState.Unknown&&
+              Inspect(overview+overview)==Bridge.DockState.Unknown,"dock refuses changed users or missing and ambiguous display headers");
         Console.WriteLine("PC radio "+radio.WirelessMode+" "+radio.WirelessLink+" "+radio.WirelessInfo);
         var ports=Bridge.ParseList("List of devices attached\nusbA device model:Tablet\n192.168.10.2:30001 device model:Tablet\nusbB unauthorized\nemulator-5554 device model:Pixel\nusbC offline\n");
         for(int i=0;i<2;i++)ports[i].Info=new Info{Serial="usbA"};

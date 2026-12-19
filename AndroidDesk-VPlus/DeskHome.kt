@@ -32,6 +32,7 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         if(request==null)network.handleVpnPermissionResult(RESULT_OK)
         else startActivityForResult(request,2404)
     }
+    private val dock by lazy { DockDisplays(this) }
     private val io = Executors.newSingleThreadExecutor()
     private val settings by lazy { PreferenceManager.getDefaultSharedPreferences(this) }
     private val local by lazy { getSharedPreferences("desk", MODE_PRIVATE) }
@@ -60,7 +61,14 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         window.statusBarColor=Color.TRANSPARENT
         if(Build.VERSION.SDK_INT>=23) window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         home()
+        if(state == null) dock.handle(intent)
     }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        dock.handle(intent)
+    }
+    override fun onStart() { super.onStart(); dock.start() }
+    override fun onStop() { dock.stop(); super.onStop() }
     override fun onDestroy(){network.onDestroy();epoch++;io.shutdownNow();super.onDestroy()}
     override fun onBackPressed(){
         if(axisView!=null){home();return}
@@ -124,6 +132,14 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         studio.label("我的电脑",23,white,true)
         studio.label("要查看电脑桌面，请在电脑端开启「跨端协同」。",15,"#D5E6FF",gap=8)
         studio.action("连接我的电脑",true,18){startActivity(Intent(this,DeskHosts::class.java))}
+        studio.action("底座桌面  ·  Linux 与应用", false, 12) { dock.open() }
+        studio.action("无线桌面  ·  投到电脑", false, 10) {
+            AlertDialog.Builder(this).setTitle("无线桌面投到电脑")
+                .setMessage("电脑和本机连接同一可信网络，在无线调试中配对自己的电脑。\n\n打开 Windows 版 Yun Link，选择这台设备，在底座桌面菜单点「无线桌面到电脑」。电脑会显示独立的应用桌面，不需要 HDMI 线。\n\n本机变为黑色触控板。系统授权和文件选择仍在本机完成。使用完毕先保存工作，再关闭电脑上的桌面窗口。")
+                .setPositiveButton("知道了",null).setNeutralButton("无线调试说明"){_,_->showDebugGuide()}.show()
+        }
+        dock.status = studio.label("", 14, "#D5E6FF", gap=10)
+        dock.update()
         val documents=col(if(shortWide)14 else if(wide)24 else 18).apply{background=box(white)}
         documents.label("文件管理",23,ink,true)
         documents.label("浏览本机授权目录，或从电脑管理文件。",15,muted,gap=8)

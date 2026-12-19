@@ -1,3 +1,17 @@
+# Yun Link 1.3.2 底座测试版
+
+沿用下方 1.3.1 的开发依赖。先在 AndroidDesk-VPlus 通过 integrate.py 从已锁定上游生成完整工程，它会调用 dockguest_assets.py 和 dock_linux.py。需 Python 3.11+ 和可读 deb 的 bsdtar（Windows 自带 tar.exe），首次联网获取依赖。已有生成树可分别运行下列命令，指定独立目录保存校验通过的 Linux 构建缓存。保留原有产品源码及同步好的清单。普通应用安装与 Linux 运行不需要开启调试。
+
+~~~powershell
+py -3 -B AndroidDesk-VPlus/dockguest_assets.py W:/app/src/main/assets/dockguest
+py -3 -B AndroidDesk-VPlus/dock_linux.py W:/app/src/main --cache T:/dockcache
+gradle.bat -p W:/ :app:assembleNonRootDebug -PdockPreview=true -PaudioHapticsSdkDir=S:/sdk --offline
+gradle.bat -p W:/ :app:testNonRootDebugUnitTest -PdockPreview=true -PaudioHapticsSdkDir=S:/sdk --offline
+.\tools\verify-apk.ps1 -Tree W:/ -PreviousApk $previous -DockPreview
+~~~
+
+只在 Debug 构建且明确指定 dockPreview 时生成独立的 dev.androiddesk.client.parity.dock 测试包。正式版应用标识不变。Y700 选择单一已授权通道，部署前核对测试包名、既有同签名基准、版本、图标和入口，部署后回读 base.apk 哈希。运行库、镜像及本机证据不整体上传。使用说明见仓库根目录。
+
 # Yun Link 1.3.1 正式版构建
 
 GitHub 的 Source.zip 另含 client、audio-haptics 和 archives。Windows 公开包使用下列命令，从锁定的目录尺寸绘制机身。构建输入为开发者准备的设备工具、Mirract 1.8.5 和 Skynizz 1.3.0。安装者只需打开 Yun Link。打包排除 listener-obj、nr-obj、所有运行记录和测试程序，保留完整许可证和中文手册。

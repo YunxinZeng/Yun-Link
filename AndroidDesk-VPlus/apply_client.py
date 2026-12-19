@@ -10,7 +10,7 @@ def apply(dst):
     from product_brand import apply_brand
     apply_brand(dst)
     # Direct migration sources remain on disk for comparison only.
-    for f in root.glob("Desk*.kt"):
+    for f in (*root.glob("Desk*.kt"), *root.glob("Dock*.kt")):
         if f.name not in {"DeskDirectOptions.kt","DeskCodec.kt","DeskTouch.kt"}:
             shutil.copyfile(f,v/f.name)
     (dst/'app/libs').mkdir(exist_ok=True)

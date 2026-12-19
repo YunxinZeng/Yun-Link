@@ -1,0 +1,22 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Yun Link</title>
+<style>
+ html,body { margin:0; overflow:hidden; background:black; color:white; touch-action:none; user-select:none }
+ body { width:100vw; height:100vh; display:grid; place-items:center; grid-template:100% / 100% }
+ #screen { width:max-content; height:max-content }
+ #screen > div { white-space:pre; font:16px/16px monospace }
+ canvas { display:none; vertical-align:top }
+ #note { position:absolute; inset:0; place-items:center; padding:1em; font:16px/1.6 sans-serif; background:#0d1b30 }
+ #note:not([hidden]) { display:grid }
+</style>
+<div id="screen"><div></div><canvas></canvas></div>
+<div id="note">正在初始化虚拟机…</div>
+<script src="libv86.js"></script>
+<script src="guest.js"></script>
+</html>
+

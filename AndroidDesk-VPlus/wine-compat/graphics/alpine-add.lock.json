@@ -1,0 +1,37 @@
+[
+ [
+  "mesa-dri-gallium-25.2.7-r1.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/aarch64/mesa-dri-gallium-25.2.7-r1.apk",
+  "02d0a2160b7e5871ae9123164dffb8ef94639bf007cd6b84894b62a35f7841fa"
+ ],
+ [
+  "mesa-gbm-25.2.7-r1.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/aarch64/mesa-gbm-25.2.7-r1.apk",
+  "2becca8375c3433dc492042b64a4fa079664c3188c69c4555f67ef6bd69d8373"
+ ],
+ [
+  "mesa-utils-9.0.0-r6.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/aarch64/mesa-utils-9.0.0-r6.apk",
+  "2be6832b2ea3da3c94dd0b2ca90bf29ac1298e07344e33470c91ecf4a5f92859"
+ ],
+ [
+  "mesa-egl-25.2.7-r1.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/aarch64/mesa-egl-25.2.7-r1.apk",
+  "b332a2edbba7371aa4a86307e2e2e8a7b02b5c60685951b6ccaac597f1e3cb1e"
+ ],
+ [
+  "mesa-gles-25.2.7-r1.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/aarch64/mesa-gles-25.2.7-r1.apk",
+  "b49ec29677c06018ac8a62f0ccb3602100879e4b6c9442925e913212b708def7"
+ ],
+ [
+  "wayland-libs-client-1.24.0-r0.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/main/aarch64/wayland-libs-client-1.24.0-r0.apk",
+  "47634dcc2befcae378f9f60681d2af1864db85e57f65e11a3557a43f77911073"
+ ],
+ [
+  "xdpyinfo-1.4.0-r0.apk",
+  "https://dl-cdn.alpinelinux.org/alpine/v3.23/community/aarch64/xdpyinfo-1.4.0-r0.apk",
+  "8d441140060512048f6e1b4479d48e3b6877cfe56e9bdd5a9b745db4190c9fd0"
+ ]
+]

@@ -3,7 +3,7 @@
  FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" Foreground="#15243D" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
 <Window.Resources>
  <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
- <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontSize" Value="18"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+ <Style x:Key="Heading" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style x:Key="Muted" TargetType="TextBlock"><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#607089"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
  <Style x:Key="Soft" TargetType="Button">
   <Setter Property="Padding" Value="15,0"/><Setter Property="Height" Value="38"/><Setter Property="Cursor" Value="Hand"/>
@@ -41,7 +41,32 @@
  <Style x:Key="Link" TargetType="Button" BasedOn="{StaticResource Soft}">
   <Setter Property="Padding" Value="10,0"/><Setter Property="Height" Value="32"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#285ADC"/>
  </Style>
- <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="16"/><Setter Property="BorderBrush" Value="#E1E7F0"/><Setter Property="BorderThickness" Value="1"/></Style>
+ <Style x:Key="Card" TargetType="Border"><Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="14"/><Setter Property="BorderBrush" Value="#E1E7F0"/><Setter Property="BorderThickness" Value="1"/></Style>
+ <Style x:Key="SideLabel" TargetType="TextBlock"><Setter Property="FontSize" Value="11.5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="#7D93B8"/><Setter Property="Margin" Value="16,0,0,3"/></Style>
+ <Style x:Key="SidePill" TargetType="Button" BasedOn="{StaticResource Soft}">
+  <Setter Property="Height" Value="25"/><Setter Property="FontSize" Value="12"/><Setter Property="Padding" Value="10,0"/>
+  <Setter Property="Foreground" Value="#CFE0FF"/><Setter Property="BorderBrush" Value="#3E5A88"/><Setter Property="Background" Value="#1B3054"/><Setter Property="VerticalAlignment" Value="Center"/>
+ </Style>
+ <Style TargetType="ScrollBar">
+  <Setter Property="Width" Value="6"/><Setter Property="MinWidth" Value="6"/><Setter Property="Background" Value="Transparent"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+   <Grid Background="{TemplateBinding Background}"><Track x:Name="PART_Track" IsDirectionReversed="True">
+    <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+    <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+    <Track.Thumb><Thumb MinHeight="26"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#8C9BB4" CornerRadius="3" Margin="1,0"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+   </Track></Grid>
+  </ControlTemplate></Setter.Value></Setter>
+  <Style.Triggers><Trigger Property="Orientation" Value="Horizontal">
+   <Setter Property="Width" Value="Auto"/><Setter Property="MinWidth" Value="0"/><Setter Property="Height" Value="6"/>
+   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+    <Grid Background="{TemplateBinding Background}"><Track x:Name="PART_Track">
+     <Track.DecreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Opacity="0" Focusable="False"/></Track.DecreaseRepeatButton>
+     <Track.IncreaseRepeatButton><RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Opacity="0" Focusable="False"/></Track.IncreaseRepeatButton>
+     <Track.Thumb><Thumb MinWidth="26"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border Background="#8C9BB4" CornerRadius="3" Margin="0,1"/></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+    </Track></Grid>
+   </ControlTemplate></Setter.Value></Setter>
+  </Trigger></Style.Triggers>
+ </Style>
  <Style TargetType="TextBox"><Setter Property="Padding" Value="12,8"/><Setter Property="FontSize" Value="15"/><Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Height" Value="44"/><Setter Property="BorderBrush" Value="#CDD9ED"/></Style>
  <Style x:Key="DeviceChoice" TargetType="ComboBox">
   <Setter Property="Foreground" Value="#1C3559"/><Setter Property="FontSize" Value="14"/>
@@ -91,31 +116,33 @@
    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Foreground="White" FontWeight="Bold" x:Name="ProductTitle" FontSize="18" Text="Yun Link"/><TextBlock Margin="1,2,0,0" Foreground="#94AAD0" FontSize="10.5" FontWeight="SemiBold" x:Name="Edition"/></StackPanel>
   </StackPanel>
   <DockPanel Grid.Row="1" Margin="12,14,10,9"><TextBlock x:Name="Count" DockPanel.Dock="Right" Foreground="#94AED2" FontSize="12"/><TextBlock Text="我的设备" FontSize="13" Foreground="#8FA6C9" /></DockPanel>
-  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel><StackPanel x:Name="DeviceList"/>
-   <StackPanel x:Name="LanPeers" Visibility="Collapsed" Margin="0,8,0,0"/>
-    <Border x:Name="LinkCard" Visibility="Collapsed" Background="#203552" BorderBrush="#30496E" BorderThickness="1" CornerRadius="12" Margin="2,6,2,6" Padding="12,7" ToolTip="Windows 上报的本机无线链路速率，文件速度请看传输中心">
-     <StackPanel>
-      <DockPanel><TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Foreground="#68E2D0" Text="&#xE701;" FontSize="16"/>
-       <TextBlock Foreground="#B1C6E9" FontSize="12" x:Name="PcRadio" Text="本机 WLAN 链路"/></DockPanel>
-      <TextBlock x:Name="PcLink" FontSize="21" Foreground="#F4FAFF" FontWeight="SemiBold" Margin="0,3,0,0"/>
-      <TextBlock x:Name="PcRates" Foreground="#AFC6E4" FontSize="11.5" Margin="0,3,0,0"/>
-     </StackPanel>
-    </Border>
+  <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="0,0,0,6"><StackPanel x:Name="DeviceList"/>
+   <StackPanel x:Name="LanPeers" Visibility="Collapsed" Margin="0,10,0,0"/>
   </StackPanel></ScrollViewer>
   <StackPanel Grid.Row="3">
-    <Button x:Name="Access" Style="{StaticResource Side}" Height="36" ToolTip="无线磁盘与电脑串流"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE968;" FontSize="16" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="AccessText" Text="跨端协同" VerticalAlignment="Center"/><TextBlock Text="  ›" Foreground="#8CB7FF" FontSize="17" VerticalAlignment="Center"/></StackPanel></Button>
-    <Button x:Name="Apple" Style="{StaticResource Side}" Height="36" ToolTip="通过 USB 或 AirPlay 在电脑上查看苹果设备"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8EA;" FontSize="16" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="AppleLabel" Text="添加苹果设备" VerticalAlignment="Center"/></StackPanel></Button>
-    <Button x:Name="Companions" Style="{StaticResource Side}" Height="36"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE91F;" FontSize="16" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="CompanionLabel" Text="悬浮球与剪贴板" VerticalAlignment="Center"/></StackPanel></Button>
-    <Border Background="#223C64" CornerRadius="9" Padding="7,6" Margin="0,3">
-     <DockPanel>
-      <Button DockPanel.Dock="Right" x:Name="GetExtras" Style="{StaticResource Primary}" FontSize="12" Height="29" Padding="7,0" Margin="4,0,0,0" Content="一键安装"/>
-      <TextBlock x:Name="ExtrasLabel" TextWrapping="Wrap" Foreground="#F3F7FF" FontSize="12" VerticalAlignment="Center" Text="投屏增强组件"/>
-     </DockPanel>
-    </Border>
-    <Button x:Name="Options" Style="{StaticResource Side}" Height="36" ><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="OptionsText" Text="投屏设置" VerticalAlignment="Center"/></StackPanel></Button>
-    <Button x:Name="Album" Style="{StaticResource Side}" Height="36" ><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEB9F;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="AlbumText" Text="截图文件夹" VerticalAlignment="Center"/></StackPanel></Button>
-    <Button x:Name="Folder" Style="{StaticResource Side}" Height="36" ><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8D5;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="FolderText" Text="工具目录" VerticalAlignment="Center"/></StackPanel></Button>
-    <Border Background="#293750" Margin="8,6,8,8" Height="1"/>
+   <TextBlock Text="连接与协同" Style="{StaticResource SideLabel}"/>
+   <Button x:Name="Access" Style="{StaticResource Side}" Height="34" ToolTip="无线磁盘与电脑串流"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE968;" FontSize="16" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="AccessText" Text="跨端协同" VerticalAlignment="Center"/><TextBlock Text="  ›" Foreground="#8CB7FF" FontSize="17" VerticalAlignment="Center"/></StackPanel></Button>
+   <Button x:Name="Apple" Style="{StaticResource Side}" Height="34" ToolTip="通过 USB 或 AirPlay 在电脑上查看苹果设备"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8EA;" FontSize="16" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="AppleLabel" Text="添加苹果设备" VerticalAlignment="Center"/></StackPanel></Button>
+   <Button x:Name="Companions" Style="{StaticResource Side}" Height="34"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE91F;" FontSize="16" Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="CompanionLabel" Text="悬浮球与剪贴板" VerticalAlignment="Center"/></StackPanel></Button>
+   <TextBlock Text="设置与工具" Style="{StaticResource SideLabel}" Margin="16,9,0,3"/>
+   <Button x:Name="Options" Style="{StaticResource Side}" Height="34" ><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE713;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="OptionsText" Text="投屏设置" VerticalAlignment="Center"/></StackPanel></Button>
+   <Button x:Name="Album" Style="{StaticResource Side}" Height="34" ><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xEB9F;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="AlbumText" Text="截图文件夹" VerticalAlignment="Center"/></StackPanel></Button>
+   <Button x:Name="Folder" Style="{StaticResource Side}" Height="34" ><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE8D5;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="FolderText" Text="工具目录" VerticalAlignment="Center"/></StackPanel></Button>
+   <DockPanel Margin="0,1,0,0" Height="34">
+    <Button DockPanel.Dock="Right" x:Name="GetExtras" Style="{StaticResource SidePill}" Content="一键安装"/>
+    <StackPanel Orientation="Horizontal">
+     <TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE99A;" FontSize="16" Margin="15,0,9,0" VerticalAlignment="Center" Foreground="#8FA6C9"/>
+     <TextBlock x:Name="ExtrasLabel" TextTrimming="CharacterEllipsis" Foreground="#D2DDF2" FontSize="13" VerticalAlignment="Center" Text="投屏增强组件"/>
+    </StackPanel>
+   </DockPanel>
+   <Border x:Name="LinkCard" Visibility="Collapsed" Background="#182B4A" BorderBrush="#2A4166" BorderThickness="1" CornerRadius="9" Margin="4,4,4,0" Padding="10,6" ToolTip="Windows 上报的本机无线链路速率，文件速度请看传输中心">
+    <StackPanel>
+     <TextBlock Foreground="#93AACD" FontSize="11.5" x:Name="PcRadio" Text="本机 WLAN 链路"/>
+     <DockPanel Margin="0,2,0,0"><TextBlock DockPanel.Dock="Right" FontFamily="Segoe MDL2 Assets" Foreground="#5FC9BC" Text="&#xE701;" FontSize="14"/><TextBlock x:Name="PcLink" FontSize="15" Foreground="#EAF2FF" FontWeight="SemiBold"/></DockPanel>
+     <TextBlock x:Name="PcRates" Foreground="#8FA6C9" FontSize="11" Margin="0,1,0,0"/>
+    </StackPanel>
+   </Border>
+   <Border Background="#293750" Margin="8,7,8,7" Height="1"/>
     <StackPanel Orientation="Horizontal" Margin="13,0,0,0"><Ellipse x:Name="ServerLight" Width="7" Height="7" Fill="#57DCB3"/><TextBlock x:Name="Service" Margin="10,0,0,0" FontSize="12" Foreground="#A9BBDA" Text="正在启动 ADB"/></StackPanel>
   </StackPanel>
  </Grid>
@@ -130,8 +157,9 @@
         <TextBlock x:Name="DesktopState" Text="桌面串流" VerticalAlignment="Center"/>
        </StackPanel>
      </Button>
-     <Button x:Name="Files" Style="{StaticResource Primary}" Margin="0,0,12,0" ToolTip="浏览文件，双向拖放 (Ctrl + E)"><StackPanel Orientation="Horizontal"><Path Data="M1,3 L7,3 L9,5 H17 V15 H1 Z M1,7 H17" Stroke="White" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,1"/><TextBlock Text="文件管理"/></StackPanel></Button>
-     <Button x:Name="Scan" Style="{StaticResource Soft}" Margin="0,0,12,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="ScanText" Text="刷新" VerticalAlignment="Center"/></StackPanel></Button><Button x:Name="Pair" Style="{StaticResource Soft}" Padding="18,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="PairText" Text="无线连接" VerticalAlignment="Center"/></StackPanel></Button>
+     <Button x:Name="Files" Style="{StaticResource Soft}" Margin="0,0,8,0" ToolTip="浏览文件，双向拖放 (Ctrl + E)"><StackPanel Orientation="Horizontal"><Path Data="M1,3 L7,3 L9,5 H17 V15 H1 Z M1,7 H17" Stroke="#396AE7" StrokeThickness="1.5" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,1"/><TextBlock Text="文件管理"/></StackPanel></Button>
+     <Button x:Name="Pair" Style="{StaticResource Soft}" Padding="14,0" Margin="0,0,8,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE710;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="PairText" Text="无线连接" VerticalAlignment="Center"/></StackPanel></Button>
+     <Button x:Name="Scan" Style="{StaticResource Soft}" Width="38" Padding="0" ToolTip="重新检测设备 (F5)" AutomationProperties.Name="刷新"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" FontSize="16" VerticalAlignment="Center"/><TextBlock x:Name="ScanText" Text="刷新" VerticalAlignment="Center" Visibility="Collapsed"/></StackPanel></Button>
    </StackPanel>
    <TextBlock Text="设备总览" FontSize="25" FontWeight="Bold" Foreground="#122744"/>
  </DockPanel>
@@ -226,7 +254,7 @@
     <TextBlock x:Name="SystemInfo" TextTrimming="CharacterEllipsis" FontSize="14" Foreground="#4D6789"/>
     <StackPanel Margin="0,21,0,0" Orientation="Horizontal">
     <Button x:Name="Mirror" Style="{StaticResource Primary}" Height="42" Padding="10,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="MirrorText" Text="投屏控制" VerticalAlignment="Center"/></StackPanel></Button>
-    <Button x:Name="FrameOptions" Margin="7,0,0,0" Style="{StaticResource Soft}" Height="42" Padding="10,0" Content="投屏外观"/>
+    <Button x:Name="FrameOptions" Margin="8,0,0,0" Style="{StaticResource Soft}" Height="42" Padding="10,0" Content="投屏外观"/>
     <Button x:Name="SendFiles" Style="{StaticResource Soft}" Height="42" Margin="8,0,0,0" Padding="11,0" Content="发送文件" ToolTip="选择要发送的本机文件及 Android 目标目录"/>
     <Button x:Name="Shot" Style="{StaticResource Soft}" Margin="8,0,0,0" Height="42" Padding="11,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE722;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="ShotText" Text="截图" VerticalAlignment="Center"/></StackPanel></Button>
     </StackPanel>
@@ -290,28 +318,28 @@
 
 <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
  <StackPanel>
-  <StackPanel Orientation="Horizontal"><Border Background="#E3F8F1" Width="26" Height="26" CornerRadius="8"><TextBlock x:Name="BatteryIcon" FontFamily="Segoe MDL2 Assets" Foreground="#0E9978" Text="&#xE83F;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" Text="电池" Style="{StaticResource Muted}"/></StackPanel>
+  <StackPanel Orientation="Horizontal"><Border Background="#EEF3FB" Width="26" Height="26" CornerRadius="8"><TextBlock x:Name="BatteryIcon" FontFamily="Segoe MDL2 Assets" Foreground="#4A6DB8" Text="&#xE83F;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" Text="电池" Style="{StaticResource Muted}"/></StackPanel>
   <StackPanel Orientation="Horizontal" Margin="0,4,0,2"><TextBlock x:Name="Battery" FontWeight="SemiBold" FontSize="20"/><TextBlock x:Name="Charge" Margin="10,3,0,0" FontSize="13" Foreground="#138261"/></StackPanel>
-  <Border Background="#E9EFF7" Height="5" CornerRadius="2.5" Margin="0,6,0,5"><Grid><Grid.ColumnDefinitions><ColumnDefinition x:Name="BatteryFill" Width="1*"/><ColumnDefinition x:Name="BatteryRest" Width="1*"/></Grid.ColumnDefinitions><Border Background="#0E9978" CornerRadius="2.5"/></Grid></Border>
+  <Border Background="#E9EFF7" Height="5" CornerRadius="2.5" Margin="0,6,0,5"><Grid><Grid.ColumnDefinitions><ColumnDefinition x:Name="BatteryFill" Width="1*"/><ColumnDefinition x:Name="BatteryRest" Width="1*"/></Grid.ColumnDefinitions><Border Background="#396AE7" CornerRadius="2.5"/></Grid></Border>
  </StackPanel>
 </Border>
 <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
  <StackPanel>
-  <StackPanel Orientation="Horizontal"><Border Background="#EBF1FF" Width="26" Height="26" CornerRadius="8"><TextBlock x:Name="StorageIcon" FontFamily="Segoe MDL2 Assets" Foreground="#396AE7" Text="&#xEDA2;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" Text="内部存储" Style="{StaticResource Muted}"/></StackPanel>
+  <StackPanel Orientation="Horizontal"><Border Background="#EEF3FB" Width="26" Height="26" CornerRadius="8"><TextBlock x:Name="StorageIcon" FontFamily="Segoe MDL2 Assets" Foreground="#4A6DB8" Text="&#xEDA2;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" Text="内部存储" Style="{StaticResource Muted}"/></StackPanel>
   <Viewbox Height="27" HorizontalAlignment="Left" StretchDirection="DownOnly" Margin="0,4,0,2"><TextBlock x:Name="Storage" FontWeight="SemiBold" FontSize="19"/></Viewbox>
   <Border Background="#E9EFF7" Height="5" CornerRadius="2.5" Margin="0,6,0,5"><Grid><Grid.ColumnDefinitions><ColumnDefinition x:Name="StorageFill" Width="1*"/><ColumnDefinition x:Name="StorageRest" Width="1*"/></Grid.ColumnDefinitions><Border Background="#396AE7" CornerRadius="2.5"/></Grid></Border>
  </StackPanel>
 </Border>
 <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
  <StackPanel>
-  <StackPanel Orientation="Horizontal"><Border Background="#F0EDFF" Width="26" Height="26" CornerRadius="8"><TextBlock x:Name="DisplayIcon" FontFamily="Segoe MDL2 Assets" Foreground="#7453C6" Text="&#xE7F4;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" Text="屏幕分辨率" Style="{StaticResource Muted}"/></StackPanel>
+  <StackPanel Orientation="Horizontal"><Border Background="#EEF3FB" Width="26" Height="26" CornerRadius="8"><TextBlock x:Name="DisplayIcon" FontFamily="Segoe MDL2 Assets" Foreground="#4A6DB8" Text="&#xE7F4;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" Text="屏幕分辨率" Style="{StaticResource Muted}"/></StackPanel>
   <TextBlock x:Name="Display" FontWeight="SemiBold" FontSize="20" Margin="0,4,0,2"/>
   <TextBlock x:Name="Density" Style="{StaticResource Muted}" FontSize="12"/>
  </StackPanel>
 </Border>
 <Border Style="{StaticResource Card}" Margin="6,0" Padding="16,12">
  <StackPanel>
-  <StackPanel Orientation="Horizontal"><Border Background="#DCF7FC" Width="26" Height="26" CornerRadius="8"><TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#087F98" Text="&#xE8CB;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" x:Name="RadioTitle" Style="{StaticResource Muted}"/></StackPanel>
+  <StackPanel Orientation="Horizontal"><Border Background="#EEF3FB" Width="26" Height="26" CornerRadius="8"><TextBlock FontFamily="Segoe MDL2 Assets" Foreground="#4A6DB8" Text="&#xE8CB;" HorizontalAlignment="Center" FontSize="15"/></Border><TextBlock Margin="8,0" x:Name="RadioTitle" Style="{StaticResource Muted}"/></StackPanel>
   <TextBlock x:Name="RadioValue" FontWeight="SemiBold" FontSize="20" Margin="0,4,0,2"/>
   <TextBlock x:Name="RadioDetail" TextTrimming="CharacterEllipsis" Style="{StaticResource Muted}" FontSize="12"/>
  </StackPanel>
@@ -322,12 +350,27 @@
  <Grid.RowDefinitions><RowDefinition Height="43"/><RowDefinition Height="*"/><RowDefinition Height="1"/><RowDefinition Height="*"/></Grid.RowDefinitions>
  <DockPanel>
  <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
- <Button x:Name="Console" Style="{StaticResource Link}" Margin="0,0,5,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE756;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="ConsoleText" Text="ADB 终端" VerticalAlignment="Center"/></StackPanel></Button>
- <Border x:Name="PreferenceBox" Background="#EFF3F9" CornerRadius="9" Padding="3">
+ <Button x:Name="DockStop" Style="{StaticResource Soft}" Visibility="Collapsed" Height="30" Padding="9,0" Margin="0,0,8,0"
+         FontSize="13" Background="#E8F7F3" Foreground="#087F68" BorderBrush="#BDE9DD" Content="停止自动全屏"
+         ToolTip="仅本次 ADB 连接有效，点击立即停止查询"/>
+ <Border x:Name="PreferenceBox" Background="#EFF3F9" CornerRadius="8" Padding="2">
  <StackPanel Orientation="Horizontal">
- <Button x:Name="PreferWifi" Style="{StaticResource Soft}" Height="29" Padding="11,0" FontSize="13"><StackPanel Orientation="Horizontal"><TextBlock x:Name="PreferWifiText" Text="无线优先" VerticalAlignment="Center"/></StackPanel></Button>
- <Button x:Name="PreferUSB" Style="{StaticResource Soft}" Height="29" Padding="11,0" FontSize="13"><StackPanel Orientation="Horizontal"><TextBlock x:Name="PreferUSBText" Text="USB 优先" VerticalAlignment="Center"/></StackPanel></Button>
+ <Button x:Name="PreferWifi" Style="{StaticResource Soft}" Height="28" Padding="11,0" FontSize="13"><StackPanel Orientation="Horizontal"><TextBlock x:Name="PreferWifiText" Text="无线优先" VerticalAlignment="Center"/></StackPanel></Button>
+ <Button x:Name="PreferUSB" Style="{StaticResource Soft}" Height="28" Padding="11,0" FontSize="13"><StackPanel Orientation="Horizontal"><TextBlock x:Name="PreferUSBText" Text="USB 优先" VerticalAlignment="Center"/></StackPanel></Button>
  </StackPanel></Border>
+ <Border Width="1" Height="16" Background="#DDE4EF" Margin="10,0,2,0"/>
+ <Button x:Name="Console" Style="{StaticResource Link}" Margin="0,0,2,0"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE756;" FontSize="16"  Margin="0,0,9,0" VerticalAlignment="Center"/><TextBlock x:Name="ConsoleText" Text="ADB 终端" VerticalAlignment="Center"/></StackPanel></Button>
+ <Button x:Name="DockDesktop" Style="{StaticResource Link}" Padding="8,0,5,0" AutomationProperties.Name="底座桌面"
+        ToolTip="通过 ADB 在所选设备的内屏打开底座桌面。外屏由 Yun Link 输出，需要设备支持视频输出并连接 HDMI 显示器。">
+  <StackPanel Orientation="Horizontal">
+   <Path Data="M1,2 H17 V12 H1 Z M9,12 V16 M5,16 H13" Stroke="#285ADC" StrokeThickness="1.4" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="0,0,8,0"/>
+   <TextBlock Text="底座桌面"/>
+  </StackPanel>
+ </Button>
+ <Button x:Name="DockMenu" Style="{StaticResource Link}" Width="26" Padding="0" Margin="0,0,5,0"
+        AutomationProperties.Name="底座快捷入口" ToolTip="无线桌面到电脑、应用市场、文件管理器和外屏全屏">
+  <Path Stroke="#285ADC" Data="M1,2 L6,7 L11,2" StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+ </Button>
  </StackPanel>
  <TextBlock Style="{StaticResource Heading}" Text="连接方式"/>
  </DockPanel>
@@ -339,6 +382,12 @@
  <TextBlock Grid.Column="1" FontSize="14" x:Name="AirAddr" TextTrimming="CharacterEllipsis" Foreground="#576984"/>
  <TextBlock Grid.Column="2" x:Name="AirState" Foreground="#087F68" FontSize="13"/>
  <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Right">
+ <Button x:Name="WirelessDesktopButton" Style="{StaticResource Soft}" Height="33" Padding="11,0" FontSize="13" Margin="0,0,8,0"
+         Foreground="#1756CF" Background="#E9F1FF" BorderBrush="#C9DDFF" AutomationProperties.Name="无线桌面到电脑"
+         ToolTip="通过已配对的无线调试，在电脑上打开独立的 Yun Link 底座桌面。无需 USB 或 HDMI 线。">
+  <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F4;" Margin="0,0,7,0"/>
+   <TextBlock x:Name="WirelessDesktopLabel" Text="无线桌面到电脑"/></StackPanel>
+ </Button>
  <Button x:Name="AirAction" Style="{StaticResource Soft}" Height="33" MinWidth="91" FontSize="13" Padding="11,0"><StackPanel Orientation="Horizontal"><TextBlock x:Name="AirActionText" Text="连接" VerticalAlignment="Center"/></StackPanel></Button>
  </StackPanel>
  </Grid>

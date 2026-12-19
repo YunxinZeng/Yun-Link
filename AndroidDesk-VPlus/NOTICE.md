@@ -35,3 +35,17 @@ nonRootRelease 使用现有 dev.androiddesk.client.parity 包名，关闭可调�
 ## Yun Link 1.3.1
 
 产品以 Yun Link 的名称发布。仓库迁移至 https://github.com/YunxinZeng/Yun-Link 。保留原有第三方许可、源码归属、Android 应用标识和配对协议。
+
+## Yun Link 1.3.2 底座测试版
+
+外接窗口使用 Android 开源项目的 [VirtualDisplay](https://github.com/aosp-mirror/platform_frameworks_base/blob/main/core/java/android/hardware/display/VirtualDisplay.java) 和 [Presentation](https://developer.android.com/reference/android/app/Presentation) 公共接口。没有复制 Windows 或联想桌面资源。独立应用只通过系统接口打开。
+
+Linux 容器与小小电脑的使用场景相近。参考 [Tiny Container](https://github.com/Cateners/tiny_container) 的 PRoot 和本地套接字方案，未分发该项目的应用。容器由 [Termux PRoot](https://github.com/termux/proot)、libandroid-shmem、libtalloc 与 [Alpine 3.23 aarch64 软件包](https://gitlab.alpinelinux.org/alpine/aports/-/tree/3.23-stable) 构建。桌面使用 TigerVNC、Fluxbox、XTerm、NEdit 及 X11 工具。全部输入 URL 和摘要在 dock_linux.lock.json 与 APK 的 assets/dock/sources.json。运行版在 Android UID 内使用 PRoot，不提供隔离不受信任代码的边界。
+
+[noVNC 1.6.0](https://github.com/novnc/noVNC/tree/v1.6.0) 的 core、vendor 和声明在 assets/dock/novnc。适配代码为 WebCodecs 检测设置超时，其他源文件沿用上游，原许可和作者声明保留。v86、SeaBIOS 与 Tiny Core 的版本、源码和许可见 assets/dockguest/notices.txt。DroidDeck 不在安装包内，按用户操作从 [GitHub 正式发布页](https://github.com/Droid-Deck/DroidDeck/releases/tag/0.8.0085) 获取标准 APK。
+
+当前仅供本机测试。公开分发前需逐包核查对应源码与许可证，尤其是 Linux 发行版、固件和应用的源代码提供方式，不能以摘要或下载地址代替有义务随附的源码。
+
+## 1.3.2-dock.2 本机增补
+
+Windows 用户态环境采用 [André Zwing 等人的 Hangover 11.16](https://github.com/AndreRH/hangover/releases/tag/hangover-11.16)，包括 Wine 及 FEX 适配，Debian bookworm ARM64 运行库和 Mesa 软件渲染组件。按需输入和 SHA-256 见 product/app/src/main/assets/dock/wine.json，Debian 对应源包见 [Debian Sources](https://sources.debian.org/)。解压使用 org.tukaani:xz:1.9。构建输入和图形增量脚本见 wine-compat/graphics。Linux 环境的 Wine 专用兼容库来自 [DroidDeck 的 noexec.c](https://github.com/Droid-Deck/DroidDeck/blob/1b4c4515f85f1d187e042abd4cd95db62368c654/tools/linuxfs/preload/noexec.c)，GPLv3，单独编译，源码、授权和重建脚本在 wine-compat。未打包完整 DroidDeck 或任何市场 APK。运行库使用独立用户目录，不替换系统驱动。

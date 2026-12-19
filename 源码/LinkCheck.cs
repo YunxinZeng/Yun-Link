@@ -20,16 +20,94 @@ internal partial class Desk {
         if(!yes)throw new InvalidOperationException(name);
         Console.WriteLine("PASS "+name);
     }
-    internal static void CaptureUI(FrameworkElement element,string path){
+    internal static void CaptureUI(FrameworkElement element,string path,bool control=false){
         element.UpdateLayout();
         var frame=new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth),(int)Math.Ceiling(element.ActualHeight),96,96,PixelFormats.Pbgra32);
         var picture=new DrawingVisual();
         using(var dc=picture.RenderOpen()){
             var box=new Rect(0,0,element.ActualWidth,element.ActualHeight);
-            dc.DrawRectangle(new VisualBrush(element){ViewboxUnits=BrushMappingMode.Absolute,Viewbox=box,Stretch=Stretch.Fill},null,box);
+            var brush=new VisualBrush(element){Stretch=Stretch.Fill};
+            if(control)dc.DrawRectangle(Brushes.White,null,box);
+            else{brush.ViewboxUnits=BrushMappingMode.Absolute;brush.Viewbox=box;}
+            dc.DrawRectangle(brush,null,box);
         }
         frame.Render(picture);
         var enc=new PngBitmapEncoder();enc.Frames.Add(BitmapFrame.Create(frame));using(var f=File.Create(path))enc.Save(f);
+    }
+    // Capture the device controls without addresses, user-assigned names or serials.
+    // The default check must not send a launch request to an attached Android device.
+    internal async Task VerifyDockLayout(string dir){
+        timer.Stop();appleTick.Stop();
+        while(refreshingApple||polling)await Task.Delay(100);
+        timer.Stop();appleTick.Stop();
+        var device=data.Devices.Single(d=>d.Ready&&d.Info.Model=="TB324ZC");
+        selected=device.Id;Draw();
+        var header=(DockPanel)((StackPanel)Btn("Console").Parent).Parent;
+        var button=Btn("DockDesktop");
+        var expand=Btn("DockMenu");
+        var details=Get<Grid>("Details");
+        Console.WriteLine("WPF scale "+VisualTreeHelper.GetDpi(details).DpiScaleX);
+        // Only the Android details card is recorded, with private fields obscured.
+        Set("MainName","设备名已隐藏");
+        Set("AirAddr","地址已隐藏");
+        Set("CableAddr","标识已隐藏");
+        Set("Storage","已隐藏");
+        Bar("Storage",0);
+        Assert(button.ToolTip.ToString().Contains("HDMI")&&button.ToolTip.ToString().Contains("ADB"),"dock requirements visible");
+        var version=System.Diagnostics.FileVersionInfo.GetVersionInfo(typeof(Desk).Assembly.Location).ProductVersion;
+        Assert(Window.Title=="Yun Link  ·  "+version&&version==ProductInfo.Version&&
+               typeof(Desk).Assembly.GetName().Version.ToString(3)==ProductInfo.NumericVersion,"dock build identity");
+        foreach(int width in new[]{1100,980}){
+            Window.Width=width;Window.Height=width==980?670:759;
+            await Task.Delay(150);Window.UpdateLayout();
+            Assert(header.IsVisible&&Route.Same(device.Route(preferUSB)),"device connection controls on selected Y700");
+            var origin=button.TranslatePoint(new Point(),header);
+            var console=Btn("Console").TranslatePoint(new Point(),header);
+            var arrow=expand.TranslatePoint(new Point(),header);
+            Assert(button.IsVisible&&button.IsEnabled&&console.X>85&&console.X+Btn("Console").ActualWidth<=origin.X+.1&&
+                   button.ActualHeight<=header.ActualHeight,"dock shortcut fits without covering the title or ADB terminal");
+            Assert(expand.IsVisible&&expand.IsEnabled&&arrow.X>=origin.X+button.ActualWidth-.1&&
+                   arrow.X+expand.ActualWidth<=header.ActualWidth+.1,"dock menu fits beside desktop shortcut");
+            CaptureUI(header,Path.Combine(dir,"dock-"+width+".png"),true);
+            CaptureUI(details,Path.Combine(dir,"device-"+width+".png"),true);
+        }
+        var menu=DockShortcuts(Route);
+        Assert(menu.PlacementTarget==button&&menu.Items.Count==7&&
+            ((MenuItem)menu.Items[0]).Header.ToString()=="应用市场"&&((MenuItem)menu.Items[1]).Header.ToString()=="文件管理器",
+            "dock menu exposes market and file manager");
+        Assert(((MenuItem)menu.Items[2]).Header.ToString().Contains("外屏应用全屏")&&
+               ((TextBlock)menu.Items[6]).Text.Contains("Ctrl + Alt + Q"),"external app confirmation entry and return hint");
+        Assert(((MenuItem)menu.Items[3]).Header.ToString()=="开启自动全屏…"&&!Btn("DockStop").IsVisible,"automatic fullscreen starts off");
+        Assert(((MenuItem)menu.Items[4]).Header.ToString()=="无线桌面到电脑" && Btn("WirelessDesktopButton").IsEnabled,
+            "physical wireless shortcut and keyboard menu");
+        menu.IsOpen=true;
+        try{
+            await Task.Delay(220);
+            Assert(menu.IsOpen&&menu.ActualWidth>=210&&menu.ActualHeight>120,"dock menu rendered");
+            CaptureUI(menu,Path.Combine(dir,"dock-menu.png"),true);
+        }finally{menu.IsOpen=false;}
+        // Simulate the session lifetime, without polling the attached device.
+        using(var session=new System.Threading.CancellationTokenSource()){
+            dockAuto=session;dockAutoPort=Route;Show("DockStop",true);Window.UpdateLayout();
+            var stop=Btn("DockStop");
+            Assert(stop.IsVisible&&stop.IsEnabled&&stop.TranslatePoint(new Point(),header).X>85&&
+                ((MenuItem)DockShortcuts(Route).Items[3]).Header.ToString()=="停止自动全屏","visible stop action fits narrow header");
+            CaptureUI(header,Path.Combine(dir,"dock-stop.png"),true);
+            stop.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Assert(session.IsCancellationRequested&&dockAuto==null&&!stop.IsVisible,"immediate manual cancellation");
+        }
+        busy=true;Controls();
+        Assert(!button.IsEnabled&&!expand.IsEnabled,"dock disabled while busy");
+        using(var session=new System.Threading.CancellationTokenSource()){
+            dockAuto=session;dockAutoPort=Route;
+            busy=false;current=null;Controls();
+            Assert(session.IsCancellationRequested&&dockAuto==null,"ending the selected route cancels the session");
+        }
+        Assert(!button.IsEnabled&&!expand.IsEnabled,"dock disabled without a selected Android device");
+        ((MenuItem)menu.Items[0]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Assert(!busy&&Txt("Notice").Text.Contains("设备已改变"),"stale menu cannot send requests after the selected device disappears");
+        current=device;Controls();
+        Assert(button.IsEnabled&&expand.IsEnabled,"dock available on reconnect");
     }
     internal async Task VerifyComponents(string dir){
         timer.Stop();appleTick.Stop();
@@ -156,7 +234,8 @@ internal class LinkCheck {
             w.ShowActivated=false;w.ShowInTaskbar=false;w.WindowStartupLocation=WindowStartupLocation.Manual;w.Left=-15000;w.Top=20;w.Opacity=0;
             w.Loaded+=async(s,e)=>{
                 try{
-                    if(args.Length>1&&args[1]=="android-frame")await d.CheckAndroidFrame(args[0]);
+                    if(args.Length>1&&args[1]=="dock")await d.VerifyDockLayout(args[0]);
+                    else if(args.Length>1&&args[1]=="android-frame")await d.CheckAndroidFrame(args[0]);
                     else if(args.Length>1&&args[1]=="components")await d.VerifyComponents(args[0]);
                     else if(args.Length>1&&args[1]=="balls")await d.VerifyDeviceBalls(args[0]);
                     else await d.VerifyLink(args[0],args.Length>1&&args[1]=="nr");
