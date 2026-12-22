@@ -23,6 +23,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.READ_PRIVATE_SETTINGS"/>
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.READ_BASIC_PHONE_STATE" />
     <uses-permission android:name="android.permission.CAPTURE_KEYBOARD" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
@@ -73,7 +74,22 @@
         android:name="android.hardware.type.pc"
         android:required="false"/>
 
+    <!-- Local launcher inventory. Never persist, upload or pass it to the market. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
     <queries>
+        <package android:name="com.droiddeck.launcher" />
+        <package android:name="dev.idroid.panel" />
+        <package android:name="dev.bananative.android" />
+        <package android:name="dev.eden.eden_emulator" />
+        <package android:name="com.winlator" />
+        <package android:name="com.termux" />
+        <package android:name="org.fdroid.fdroid" />
+        <package android:name="org.videolan.vlc" />
+        <package android:name="dev.imranr.obtainium" />
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
+        </intent>
         <package android:name="com.tencent.mm" />
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -93,7 +109,8 @@
     <!-- 高采样率传感器权限 -->
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
     
-    <!-- 安装APK权限 -->
+    <!-- User-initiated official DroidDeck download, confirmed by the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     
     
 
@@ -212,6 +229,54 @@
                 <category android:name="tv.ouya.intent.category.APP" />
             </intent-filter>
         </activity>
+        <provider android:name=".DockWindowRequests" android:authorities="${applicationId}.window"
+            android:permission="android.permission.DUMP" android:exported="true" android:grantUriPermissions="false" />
+        <provider android:name=".DockApkProvider" android:authorities="${applicationId}.dock_apk"
+            android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/dock_apk_paths" />
+        </provider>
+        <activity android:name=".DockPcEntry" android:exported="true" android:permission="android.permission.DUMP"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:excludeFromRecents="true" android:noHistory="true"
+            android:taskAffinity="${applicationId}.pcEntry" />
+        <activity android:name=".DockLauncher" android:enabled="${yunHomeEnabled}" android:label="Yun Link 桌面"
+            android:exported="true" android:resizeableActivity="true" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+            android:launchMode="singleTask" android:taskAffinity="${applicationId}.DockLauncher">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".DockSecondaryHome" android:enabled="${yunHomeEnabled}" android:label="Yun Link 外接桌面"
+            android:exported="true" android:resizeableActivity="true" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+            android:launchMode="singleTop" android:taskAffinity="${applicationId}.DockSecondaryHome">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.SECONDARY_HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+        <activity android:name=".DockDesktop" android:exported="false" android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:taskAffinity="${applicationId}.dockdisplay" android:launchMode="singleTask"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DockLinux" android:exported="false" android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:windowSoftInputMode="adjustResize" android:hardwareAccelerated="true" />
+        <activity android:name=".DockApps" android:exported="false" android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DockFiles" android:exported="false" android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DockMarket" android:exported="false" android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DockGuest" android:exported="false" android:resizeableActivity="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar"
+            android:configChanges="orientation|keyboard|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode|density"
+            android:windowSoftInputMode="adjustResize" android:hardwareAccelerated="true" />
         <activity android:name=".DeskHosts" android:exported="false" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <activity android:name=".DeskClipboard" android:exported="false" android:windowSoftInputMode="adjustResize" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <provider android:name=".DeskClipProvider" android:authorities="${applicationId}.desktopclip"

@@ -1,0 +1,32 @@
+[
+  {
+    "name": "libc6-dev.deb",
+    "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6-dev_2.36-9+deb12u14_arm64.deb",
+    "sha256": "8bc395bf2ee9939f1a6ae395f974cffdcf541d98f99adfe89ce7e4bef36d159e"
+  },
+  {
+    "name": "linux-libc-dev.deb",
+    "url": "https://deb.debian.org/debian/pool/main/l/linux/linux-libc-dev_6.1.176-1_arm64.deb",
+    "sha256": "eeca5ec13bed7206f8171fab9a48e84119dcc20cc79557f104628447a524ad10"
+  },
+  {
+    "name": "libc6.deb",
+    "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6_2.36-9+deb12u14_arm64.deb",
+    "sha256": "01f4330719fd4f65580e16ea5a0527f372fca750e8f588d26deaf09f2d3b1cf4"
+  },
+  {
+    "name": "noexec.c",
+    "url": "https://raw.githubusercontent.com/Droid-Deck/DroidDeck/1b4c4515f85f1d187e042abd4cd95db62368c654/tools/linuxfs/preload/noexec.c",
+    "sha256": "f46c6a2e7147d276f85674a8974cb15b2b2011f9fc30e49d4260600aadfe2b0e"
+  },
+  {
+    "name": "LICENSE",
+    "url": "https://raw.githubusercontent.com/Droid-Deck/DroidDeck/1b4c4515f85f1d187e042abd4cd95db62368c654/LICENSE",
+    "sha256": "a4874def444c8ecba99b613a60431b78f6e8931f7713efcc78312eda9ced811f"
+  },
+  {
+    "name": "libgcc-12-dev.deb",
+    "url": "https://deb.debian.org/debian/pool/main/g/gcc-12/libgcc-12-dev_12.2.0-14+deb12u1_arm64.deb",
+    "sha256": "c83d28b7c3397c25f15ae17783fce78716a3d7cd415940940cc2af8dc4db8d6d"
+  }
+]

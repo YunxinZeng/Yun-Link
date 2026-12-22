@@ -36,3 +36,7 @@
 -keep class com.limelight.services.IKeyboardAccessibilityShell { *; }
 -keep class com.limelight.services.IKeyboardAccessibilityShell$Stub { *; }
 -keep class com.limelight.services.IKeyboardAccessibilityShell$Stub$Proxy { *; }
+
+# app_process entry and typed Binder for user-enabled external desktop controls
+-keep class dev.yunlink.dock.** { *; }
+-keep interface dev.yunlink.dock.** { *; }

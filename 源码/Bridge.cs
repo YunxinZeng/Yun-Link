@@ -282,6 +282,112 @@ internal static class Bridge {
             !usb.Info.Wireless||usb.Info.SameLan!=true||usb.Info.TlsPort<1||usb.Info.TlsPort>65535)return null;
         return Endpoint(usb.Info.Ip+":"+usb.Info.TlsPort);
     }
+    internal const string ClientPackage="dev.androiddesk.client.parity";
+    const string DockPreview=ClientPackage+".dock";
+    const string DeskHome="/com.limelight.DeskHome";
+    internal enum DockEntry { Desktop, Market, Files, Local, External }
+    internal static string DockAction(DockEntry entry){
+        switch(entry){
+            case DockEntry.Desktop:return "dev.androiddesk.action.DOCK";
+            case DockEntry.Local:return "dev.androiddesk.action.DOCK_LOCAL";
+            case DockEntry.External:return "dev.androiddesk.action.DOCK_EXTERNAL";
+            case DockEntry.Market:return "dev.androiddesk.action.DOCK_MARKET";
+            case DockEntry.Files:return "dev.androiddesk.action.DOCK_FILES";
+            default:throw new ArgumentOutOfRangeException(nameof(entry));
+        }
+    }
+    // pm uses a substring filter. Never launch its result verbatim or select a .test APK.
+    internal static string DockClient(string packages,DockEntry entry=DockEntry.Desktop){
+        return DockClientAtLeast(packages,entry==DockEntry.Local||entry==DockEntry.External?121531050:entry==DockEntry.Desktop?121531047:121531048);
+    }
+    internal static string DockClientAtLeast(string packages,long minimum){
+        foreach(var id in new[]{ClientPackage,DockPreview}){
+            var prefix="package:"+id+" versionCode:";
+            var lines=packages.Split('\n').Select(line=>line.Trim()).Where(line=>
+                line.StartsWith(prefix,StringComparison.Ordinal)).ToArray();
+            if(lines.Length==1&&long.TryParse(lines[0].Substring(prefix.Length),
+                NumberStyles.None,CultureInfo.InvariantCulture,out var version)&&version>=minimum)return id;
+        }
+        return null;
+    }
+    // Read display tops plus this app family's history. A guest in the background must
+    // also be protected: reopening the singleTask desktop can clear its activity stack.
+    internal const string DockSnapshot="am get-current-user; dumpsys activity activities | "+
+        "grep -E '^ACTIVITY MANAGER ACTIVITIES|^Display #|^[ ]+(topResumedActivity=|mResumedActivity[:=])|^[ ]+[*] Hist .*dev[.]androiddesk[.]client[.]parity'";
+    internal enum DockState { Unknown, Idle, Home, Desktop, Market, Files, Guest }
+    internal static bool DockReached(DockEntry entry,DockState state)=>
+        (entry==DockEntry.Desktop||entry==DockEntry.Local||entry==DockEntry.External)&&state==DockState.Desktop||
+        entry==DockEntry.Market&&state==DockState.Market||
+        entry==DockEntry.Files&&state==DockState.Files;
+    internal static DockState InspectDock(string snapshot,string id,string user){
+        var lines=snapshot.Trim().Replace("\r","").Split('\n');
+        if(lines.Length<3||lines[0]!=user||!lines[1].StartsWith("ACTIVITY MANAGER ACTIVITIES",StringComparison.Ordinal))
+            return DockState.Unknown;
+        var app=" u"+Regex.Escape(user)+" "+Regex.Escape(id)+@"/com\.limelight\.";
+        bool internalDisplay=false,readTop=false;
+        int seen=0;
+        var state=DockState.Idle;
+        foreach(var line in lines){
+            if(line.StartsWith("Display #",StringComparison.Ordinal)){
+                internalDisplay=line.StartsWith("Display #0 ",StringComparison.Ordinal);
+                if(internalDisplay)seen++;
+                continue;
+            }
+            if(Regex.IsMatch(line,app+@"Dock(?:Linux|Guest) t[0-9]+"))return DockState.Guest;
+            if(!internalDisplay||readTop||!Regex.IsMatch(line,@"^\s*(?:topResumedActivity=|mResumedActivity[:=])"))continue;
+            readTop=true;
+            if(Regex.IsMatch(line,app+@"DockDesktop t[0-9]+"))state=DockState.Desktop;
+            else if(Regex.IsMatch(line,app+@"DockMarket t[0-9]+"))state=DockState.Market;
+            else if(Regex.IsMatch(line,app+@"DockFiles t[0-9]+"))state=DockState.Files;
+            else if(Regex.IsMatch(line,app+@"DeskHome t[0-9]+"))state=DockState.Home;
+        }
+        return seen==1?state:DockState.Unknown;
+    }
+    internal static string OpenDock(Port port,DockEntry entry=DockEntry.Desktop){
+        var action=DockAction(entry);
+        var name=entry==DockEntry.Local?"平板本机桌面":entry==DockEntry.External?"外接桌面":entry==DockEntry.Market?"底座应用市场":entry==DockEntry.Files?"底座文件管理器":"底座桌面";
+        // Bind every step to the same authenticated ADB transport. No user-provided intent data.
+        string Query(string command,int timeout=6500){
+            if(port?.Ready!=true||port.Epoch?.Alive!=true||string.IsNullOrEmpty(port.Transport))throw new Disconnected();
+            var reply=Run(port.Pinned+"shell "+command,timeout);
+            if(!port.Epoch.Alive)throw new Disconnected();
+            return reply;
+        }
+        var user=Query("am get-current-user").Trim();
+        if(!Regex.IsMatch(user,@"\A(?:0|[1-9][0-9]{0,5})\z"))throw new InvalidOperationException("无法确认当前安卓用户，请在设备上打开底座桌面。");
+        var id=DockClient(Query("pm list packages --user "+user+" --show-versioncode -e "+ClientPackage),entry);
+        if(id==null&&(entry==DockEntry.Local||entry==DockEntry.External))throw new InvalidOperationException("请选择已安装 Yun Link 1.4.0 或更新版本的设备。");
+        if(id==null)throw new InvalidOperationException(entry==DockEntry.Desktop?
+            "请在所选设备安装或启用Yun Link 1.4.0 或更新版本。":
+            "打开"+name+"需要在所选设备安装并启用 Yun Link 1.4.0 或更新版本。");
+        var target=id+DeskHome;
+        var intent="-a "+action+" -n "+target;
+        var resolved=Query("cmd package resolve-activity --brief --user "+user+" "+intent);
+        if(!resolved.Split('\n').Any(line=>line.Trim()==target))
+            throw new InvalidOperationException("没有找到底座桌面入口，请检查所选设备的 Yun Link 安装。");
+        DockState ReadState(){
+            using(var wire=new AdbWire(port,CancellationToken.None,3000))
+                return InspectDock(wire.Shell(DockSnapshot),id,user);
+        }
+        var before=ReadState();
+        if(before==DockState.Unknown)throw new InvalidOperationException("无法确认安卓用户或底座状态，请在设备上打开。");
+        if(before==DockState.Guest)throw new InvalidOperationException("已保留 Linux 或虚拟机会话，请先在安卓端保存并退出。");
+        var result=Query("am start -W --user "+user+" --display 0 --activity-single-top "+intent,18000);
+        if(!result.Split('\n').Any(line=>line.Trim()=="Status: ok"))
+            throw new InvalidOperationException("无法打开"+name+"，请解锁设备并从安卓端重试。");
+        var prefix="已请求在 "+port.Info.Name+" 打开"+name+"。";
+        try{
+            for(int i=0;i<8;i++){
+                Thread.Sleep(200);
+                var state=ReadState();
+                if(DockReached(entry,state))return prefix+"内屏已打开"+name+"，外屏状态请在设备上确认。";
+                if(state==DockState.Guest)break;
+            }
+        }catch(Exception ex)when(ex is IOException||ex is System.Net.Sockets.SocketException||ex is UnauthorizedAccessException){
+            return prefix+"未能回读桌面状态，请在安卓端确认。";
+        }
+        return prefix+"尚未确认目标页面，请在安卓端检查外屏选择。";
+    }
     static Info Read(Port p){
         var data=Run(p.Pinned+Query,6500);
         var lines=data.Replace("\r","").Split('\n');

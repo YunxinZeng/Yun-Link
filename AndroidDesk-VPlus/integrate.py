@@ -32,6 +32,10 @@ def build(src,dst):
     shutil.copyfile(ROOT/'desk_logo.xml',m/'res/drawable/desk_logo.xml')
     shutil.copyfile(dst/'LICENSE.txt',m/'assets/AndroidDesk-GPL.txt')
     shutil.copyfile(ROOT/'NOTICE.md',dst/'ANDROIDDESK.md')
+    from dockguest_assets import prepare as prepare_guest
+    from dock_linux import prepare as prepare_linux
+    prepare_guest(m/'assets/dockguest')
+    prepare_linux(m)
     apply(dst)
 if __name__=='__main__':
     p=argparse.ArgumentParser()

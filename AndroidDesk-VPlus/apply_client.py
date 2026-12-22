@@ -10,9 +10,14 @@ def apply(dst):
     from product_brand import apply_brand
     apply_brand(dst)
     # Direct migration sources remain on disk for comparison only.
-    for f in root.glob("Desk*.kt"):
+    for f in (*root.glob("Desk*.kt"), *root.glob("Dock*.kt")):
         if f.name not in {"DeskDirectOptions.kt","DeskCodec.kt","DeskTouch.kt"}:
             shutil.copyfile(f,v/f.name)
+    # Explicitly started, shell-only companion, compiled into the signed APK.
+    bridge=java/'dev/yunlink/dock'
+    bridge.mkdir(parents=True,exist_ok=True)
+    for f in (root/'dock-bridge').glob('*.java'):
+        shutil.copyfile(f,bridge/f.name)
     (dst/'app/libs').mkdir(exist_ok=True)
     def patch(path,*pairs):
         s=path.read_text('utf8')

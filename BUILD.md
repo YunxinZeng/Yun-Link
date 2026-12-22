@@ -1,3 +1,30 @@
+# Yun Link 1.4.0
+
+沿用下方 1.3.1 的开发依赖。先在 AndroidDesk-VPlus 通过 integrate.py 从已锁定上游生成完整工程，它会调用 dockguest_assets.py 和 dock_linux.py。需 Python 3.11+ 和可读 deb 的 bsdtar（Windows 自带 tar.exe），首次联网获取依赖。已有生成树可分别运行下列命令，指定独立目录保存校验通过的 Linux 构建缓存。保留原有产品源码及同步好的清单。普通应用安装与 Linux 运行不需要开启调试。
+
+~~~powershell
+py -3 -B AndroidDesk-VPlus/dockguest_assets.py W:/app/src/main/assets/dockguest
+py -3 -B AndroidDesk-VPlus/dock_linux.py W:/app/src/main --cache T:/dockcache
+gradle.bat -p W:/ :app:assembleNonRootRelease -PaudioHapticsSdkDir=S:/sdk --offline
+gradle.bat -p W:/ :app:testNonRootDebugUnitTest -PaudioHapticsSdkDir=S:/sdk --offline
+.\tools\verify-apk.ps1 -Tree W:/ -PreviousApk $previous -Release
+~~~
+
+Android 应用标识为 dev.androiddesk.client.parity。正式构建采用非调试配置。下方说明列出了签名环境变量，第三方自行编译须用自己的签名。Windows 的 -DockApk 只接受本项目发行证书和当前版本。自行维护的分支应改用自己的证书摘要并重新生成配套 APK 哈希。切勿提交密钥。
+
+## Windows 完整版
+
+使用独立空目录。保留完整源码构建入口 BuildLinkDesk.ps1，传入配套的 -DockApk、-AppleRoot、-OptiRoot 和 -PublicPackage 即可生成公开重绘机身。仅在本机离线整合时，也可以使用下面的构建方式。$runtime 是本机已保存的 Yun-Link-1.3.2-dock.3-beta-Windows-x64-Full.zip，脚本按 SHA-256 锁定整个归档。只复用 Apple、增强投屏组件、入口脚本和相应许可。主程序、原生监听库、ADB、scrcpy、输入服务和 APK 均取自本次构建及指定的设备工具目录。
+
+~~~powershell
+.\源码\Build.ps1 -OutputDir $out -DeviceToolsRoot $env:DEVICE_TOOLS -DockApk $apk -DockRuntimeZip $runtime
+py -3 -B -X utf8 tools/stage_dock_runtime.py $runtime $out --verify
+~~~
+
+只要指定 -DockApk 构建完整面板，就会检查 Apple 核心、无线宿主、USB 工具、机身清单和投屏组件。单独开发用的 -Check、-LinkCheck 或局域网构建不作为交付包。不要把已运行的个人目录放进安装包。打包时排除中间文件、verified-dock.sha256、开发者映像、模型、配对和偏好记录。
+
+实测用另一份独立目录。tools/test_dock_airplay.ps1 -Desktop $test 会在可信网络启动真实接收，检查 UI、监听端口，点击停止并确认端口释放。在测试目录编译带 -DockRuntimeZip 的 -LinkCheck，配好 ADB 和 scrcpy，先把该目录内的 Apple\Frames 改名为 Frames.pending，再运行 LinkCheck.exe $shots frame-recovery。测试用机型和偏好模拟缺包，恢复目录后检查同一面板、颜色和边框。LinkCheck.exe $shots desktop-airplay $transport 仅在没有其他接收器、测试设备已授权时执行。
+
 # Yun Link 1.3.1 正式版构建
 
 GitHub 的 Source.zip 另含 client、audio-haptics 和 archives。Windows 公开包使用下列命令，从锁定的目录尺寸绘制机身。构建输入为开发者准备的设备工具、Mirract 1.8.5 和 Skynizz 1.3.0。安装者只需打开 Yun Link。打包排除 listener-obj、nr-obj、所有运行记录和测试程序，保留完整许可证和中文手册。

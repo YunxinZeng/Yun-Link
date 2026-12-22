@@ -81,15 +81,26 @@ internal sealed class AppleFrame {
     #pragma warning restore 0649
     static string Folder=>Path.Combine(AppleCore.Folder,"Frames");
     static FrameModel[] catalog;
+    static DateTime folderStamp,indexStamp;
+    static readonly FrameModel[] empty=new FrameModel[0];
     public static FrameModel[] Models {
         get{
-            if(catalog!=null)return catalog;
+            // The Android overview can be drawn before optional artwork has
+            // been staged. Never make that first empty lookup permanent.
+            var index=Path.Combine(Folder,"apple-device-frames.json");
             try{
-                var data=new JavaScriptSerializer().Deserialize<Catalog>(File.ReadAllText(Path.Combine(Folder,"apple-device-frames.json")));
-                if(data.schema==1)catalog=data.frames.SelectMany(m=>new[]{m}.Concat(m.displayModes??new FrameModel[0])).Where(m=>Variants(m).Any())
+                if(!File.Exists(index))return empty;
+                var folder=Directory.GetLastWriteTimeUtc(Folder);
+                var stamp=File.GetLastWriteTimeUtc(index);
+                if(catalog!=null&&folderStamp==folder&&indexStamp==stamp)return catalog;
+                var data=new JavaScriptSerializer().Deserialize<Catalog>(File.ReadAllText(index));
+                if(data?.schema!=1||data.frames==null)return empty;
+                var available=data.frames.SelectMany(m=>new[]{m}.Concat(m.displayModes??empty)).Where(m=>Variants(m).Any())
                     .OrderBy(m=>m.name.StartsWith("iPhone")?0:1).ThenByDescending(m=>m.name).ToArray();
-            }catch(Exception){}
-            return catalog??(catalog=new FrameModel[0]);
+                if(available.Length==0)return empty;
+                folderStamp=folder;indexStamp=stamp;
+                return catalog=available;
+            }catch(Exception){return empty;}
         }
     }
     static string ImagePath(string id,bool mask)=>Path.Combine(Folder,id+(mask?"-screen":"")+".png");
@@ -100,8 +111,10 @@ internal sealed class AppleFrame {
         return source.Where(c=>Regex.IsMatch(c.assetId??"",@"\A[a-z0-9_-]+\z")&&File.Exists(ImagePath(c.assetId,false))&&File.Exists(ImagePath(c.assetId,true))).ToArray();
     }
     public static FrameModel Default(string product,bool tablet){
-        return Models.FirstOrDefault(m=>m.productTypes?.Contains(product)==true)
-            ?? Models.FirstOrDefault(m=>m.id==(tablet?"ipad-pro-13-inch-m4":"iphone-17-pro"));
+        var models=Models;
+        return models.FirstOrDefault(m=>m.productTypes?.Contains(product)==true)
+            ?? models.FirstOrDefault(m=>m.id==(tablet?"ipad-pro-13-inch-m4":"iphone-17-pro"))
+            ?? models.FirstOrDefault(m=>m.id.StartsWith(tablet?"ipad":"iphone",StringComparison.Ordinal));
     }
     public readonly FrameBounds Bounds;
     public readonly BitmapSource Art,Mask;

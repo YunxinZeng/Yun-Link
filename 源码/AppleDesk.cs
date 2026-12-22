@@ -167,6 +167,7 @@ internal partial class Desk {
         On("AirToggle",()=>{
             try{
                 if(apple==null)apple=new AppleCore();
+                appleTick.Start();
                 if(apple.Air){
                     foreach(var d in iosList.Values.Where(x=>x.Wireless).ToList())DropApple(d);
                     apple.Stop();
@@ -272,6 +273,18 @@ internal partial class Desk {
         }catch(Exception ex){Set("AppleStatus",ex.Message);}
         finally{refreshingApple=false;if(stopping)apple?.Dispose();}
     }
+    void RestoreFrame(AppleItem d){
+        d.Model=AppleFrame.Default(d.Input?.Target.productType??d.Product,d.IsPad);
+        if(d.Model==null)return;
+        try{
+            if(!File.Exists(ApplePref(d)))return;
+            var fields=File.ReadAllLines(ApplePref(d));
+            if(fields.Length<3)return;
+            d.Framed=fields[0]=="1";
+            d.Model=AppleFrame.Models.FirstOrDefault(x=>x.id==fields[1])??d.Model;
+            d.Finish=AppleFrame.Variants(d.Model).FirstOrDefault(x=>x.id==fields[2]);
+        }catch(Exception ex)when(ex is IOException||ex is UnauthorizedAccessException){}
+    }
     void UpdateApple(AppleCore.DeviceInfo[] devices,bool wireless){
         var seen=new HashSet<string>();
         foreach(var item in devices){
@@ -280,16 +293,7 @@ internal partial class Desk {
             if(!seen.Add(key))continue;
             if(!iosList.TryGetValue(key,out var d)){
                 d=new AppleItem{Key=key,Id=item.Udid,Name=item.Name,Wireless=wireless,Product=item.Product,Os=item.OS};
-                d.Model=AppleFrame.Default(d.Product,d.IsPad);
-                try{
-                    if(File.Exists(ApplePref(d))){
-                        var fields=File.ReadAllLines(ApplePref(d));
-                        if(fields.Length>=3){
-                            d.Framed=fields[0]=="1";d.Model=AppleFrame.Models.FirstOrDefault(x=>x.id==fields[1])??d.Model;
-                            d.Finish=AppleFrame.Variants(d.Model).FirstOrDefault(x=>x.id==fields[2]);
-                        }
-                    }
-                }catch(IOException){}
+                RestoreFrame(d);
                 iosList[key]=d;
                 try{if(File.Exists(BallPref(d))&&File.ReadAllLines(BallPref(d)).Length==2)ToggleAppleBall(d);}catch(IOException){}
                 if(!wireless&&item.Paired!=0)RefreshBattery(d);
@@ -384,8 +388,14 @@ internal partial class Desk {
     }
     void PaintApple(AppleItem d){
         if(d!=SelectedApple||stopping)return;
-        if(lastAppleKey!=d.Key){
-            lastAppleKey=d.Key;SetModel(d);ApplyFrame(d,false);SetControlChoices(d);
+        var changed=lastAppleKey!=d.Key;
+        var recover=d.Model==null&&AppleFrame.Models.Length>0;
+        if(recover)RestoreFrame(d);
+        if(changed||recover){
+            SetModel(d);ApplyFrame(d,false);
+        }
+        if(changed){
+            lastAppleKey=d.Key;SetControlChoices(d);
             if(d.Wireless&&paired.Length==0&&!searching)FindApplePeers();
         }
         var active=d.Video!=null;var control=d.Input?.Ready==true;
@@ -421,18 +431,22 @@ internal partial class Desk {
     }
     void ApplyFrame(AppleItem d,bool save){
         try{
-            if(d.Model!=null&&d.Finish!=null){
-                d.Art=new AppleFrame(d.Model,d.Finish);
-                Get<Image>("IosShell").Source=d.Art.Art;
-                var preview=Get<Grid>("IosDevicePreview");
-                preview.Width=d.Art.Bounds.frameWidth;preview.Height=d.Art.Bounds.frameHeight;
-                var plate=(System.Windows.Shapes.Rectangle)preview.Children[0];
-                plate.Margin=new Thickness(d.Art.Bounds.screenX,d.Art.Bounds.screenY,
-                    d.Art.Bounds.frameWidth-d.Art.Bounds.screenWidth-d.Art.Bounds.screenX,d.Art.Bounds.frameHeight-d.Art.Bounds.screenHeight-d.Art.Bounds.screenY);
-                plate.OpacityMask=new ImageBrush(d.Art.Mask);
+            if(d.Model==null||d.Finish==null){
+                d.Art=null;Get<Image>("IosShell").Source=null;
+                d.Video?.SetFrame(null);
+                Set("IosFrameHint","暂未找到机身素材。请将完整的 Apple 文件夹放在程序旁，补齐后自动恢复。");
+                return;
             }
+            d.Art=new AppleFrame(d.Model,d.Finish);
+            Get<Image>("IosShell").Source=d.Art.Art;
+            var preview=Get<Grid>("IosDevicePreview");
+            preview.Width=d.Art.Bounds.frameWidth;preview.Height=d.Art.Bounds.frameHeight;
+            var plate=(System.Windows.Shapes.Rectangle)preview.Children[0];
+            plate.Margin=new Thickness(d.Art.Bounds.screenX,d.Art.Bounds.screenY,
+                d.Art.Bounds.frameWidth-d.Art.Bounds.screenWidth-d.Art.Bounds.screenX,d.Art.Bounds.frameHeight-d.Art.Bounds.screenHeight-d.Art.Bounds.screenY);
+            plate.OpacityMask=new ImageBrush(d.Art.Mask);
             d.Video?.SetFrame(d.Framed?d.Art:null);
-            Set("IosFrameHint",d.Art==null?"未找到机身素材，将按画面比例显示。":d.Framed?
+            Set("IosFrameHint",d.Framed?
                 "按所选机型保留屏幕开孔和圆角。颜色仅用于电脑显示。":"已隐藏边框，按原画显示。");
             if(save){
                 Directory.CreateDirectory(Bridge.Wifi);

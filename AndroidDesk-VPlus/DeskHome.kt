@@ -32,6 +32,7 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         if(request==null)network.handleVpnPermissionResult(RESULT_OK)
         else startActivityForResult(request,2404)
     }
+    private val dock by lazy { DockDisplays(this) }
     private val io = Executors.newSingleThreadExecutor()
     private val settings by lazy { PreferenceManager.getDefaultSharedPreferences(this) }
     private val local by lazy { getSharedPreferences("desk", MODE_PRIVATE) }
@@ -60,7 +61,14 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         window.statusBarColor=Color.TRANSPARENT
         if(Build.VERSION.SDK_INT>=23) window.decorView.systemUiVisibility=View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         home()
+        if(state == null) dock.handle(intent)
     }
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        dock.handle(intent)
+    }
+    override fun onStart() { super.onStart(); dock.start() }
+    override fun onStop() { dock.stop(); super.onStop() }
     override fun onDestroy(){network.onDestroy();epoch++;io.shutdownNow();super.onDestroy()}
     override fun onBackPressed(){
         if(axisView!=null){home();return}
@@ -106,6 +114,7 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
     private fun sessionText()=local.getString("session",null)?:"尚未采集到完整视频窗口。开始串流后自动记录接收、渲染、解码和网络丢帧。"
     override fun onResume(){
         super.onResume()
+        DockLauncher.refreshMonitor()
         if(path.isEmpty()&&axisView==null){
             lastSession?.text=sessionText()
             statusView?.let{diagnose(it,epoch)}
@@ -122,8 +131,24 @@ class DeskHome : DeskPage(), com.limelight.utils.easytier.EasyTierController.Vpn
         }
         val studio=col(if(shortWide)14 else if(wide)24 else 18).apply{background=box("#10294F","#1B4A96",radius=22)}
         studio.label("我的电脑",23,white,true)
-        studio.label("要查看电脑桌面，请在电脑端开启「跨端协同」。",15,"#D5E6FF",gap=8)
+        studio.label("连接 Windows 电脑，串流桌面和游戏，或在电脑上打开独立的安卓桌面。",15,"#D5E6FF",gap=8)
         studio.action("连接我的电脑",true,18){startActivity(Intent(this,DeskHosts::class.java))}
+        val desks=col(17).apply { background=box(white) }
+        desks.label("Yun Link 桌面",20,ink,true)
+        dock.status=desks.label("",14,muted,gap=6)
+        val targets=col().apply { orientation=android.widget.LinearLayout.HORIZONTAL }
+        targets.add(col().apply{action("启动外接桌面",true,0){dock.external()}},0,1f)
+        targets.add(col().apply{action("进入本机桌面",false,0){dock.local()}},10,1f)
+        desks.add(targets,12)
+        desks.action("设为系统桌面 / 恢复原桌面"){chooseYunHome()}
+        main.add(desks,14)
+        studio.action("无线桌面  ·  投到电脑", false, 10) {
+            AlertDialog.Builder(this).setTitle("无线桌面投到电脑")
+                .setMessage("电脑和本机连接同一可信网络，在无线调试中配对自己的电脑。\n\n打开 Windows 版 Yun Link，选择这台设备，在底座桌面菜单点「无线桌面到电脑」。电脑会显示独立的应用桌面，不需要 HDMI 线。\n\n本机默认显示触控板，可点顶部按钮切换控制模式。系统授权和文件选择仍在本机完成。使用完毕先保存工作，再关闭电脑上的桌面窗口。")
+                .setPositiveButton("知道了",null).setNeutralButton("无线调试说明"){_,_->showDebugGuide()}.show()
+        }
+
+        dock.update()
         val documents=col(if(shortWide)14 else if(wide)24 else 18).apply{background=box(white)}
         documents.label("文件管理",23,ink,true)
         documents.label("浏览本机授权目录，或从电脑管理文件。",15,muted,gap=8)

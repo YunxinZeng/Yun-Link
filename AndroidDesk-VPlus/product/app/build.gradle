@@ -29,6 +29,7 @@ def escapeBuildConfigString = { value ->
 def enableX86TestAbi = (project.findProperty("enableX86TestAbi") ?: "false").toString().toBoolean()
 // AndroidDesk 2026-12-16 | GPL-3.0
 def audioHapticsAppLabel = "Yun Link"
+
 def audioHapticsSdkDir = (
         project.findProperty("audioHapticsSdkDir")
                 ?: localProperties.getProperty("audioHapticsSdkDir")
@@ -94,6 +95,7 @@ android {
     namespace 'com.limelight'
 
     defaultConfig {
+        manifestPlaceholders["yunHomeEnabled"] = "true"
         minSdk 22
         targetSdk 35
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -105,8 +107,8 @@ android {
 
         // 记录最近一次发布的版本。发版时由 CI 依据 tag 和发布历史覆写
         // （见 .github/release/version-code.sh）。
-        versionName "1.3.1"
-        versionCode = 121531046
+        versionName "1.4.0"
+        versionCode = 121531057
 
         // Optional GitHub OAuth App client ID. Enable Device Flow on the OAuth app,
         // then set githubOAuthClientId in local.properties, pass -PgithubOAuthClientId=...,
@@ -228,6 +230,11 @@ android {
         }
     }
 
+    // PRoot and its loader must be executable from the read-only native library directory.
+    packaging { jniLibs {
+        useLegacyPackaging = true
+        keepDebugSymbols += ["**/libyun*.so", "**/libandroid-shmem.so", "**/libtalloc.so"]
+    } }
     buildTypes {
         debug {
             applicationIdSuffix ".parity"
@@ -367,6 +374,7 @@ dependencies {
     implementation libs.bouncycastle.pkix
     implementation libs.jcodec
     implementation libs.okhttp
+    implementation "org.tukaani:xz:1.9"
     implementation libs.jmdns
     implementation libs.shield.controller
     implementation libs.appcompat

@@ -15,10 +15,19 @@ internal sealed class AndroidFrame {
     public bool Enabled,Safe,FitScreen;
     public FrameModel Model;
     public Finish Color;
-    static readonly Lazy<FrameModel[]> choices=new Lazy<FrameModel[]>(()=>AppleFrame.Models
-        .Where(m=>m.id=="iphone"||m.id.StartsWith("iphone-",StringComparison.Ordinal))
-        .OrderByDescending(m=>m.id=="iphone-17-pro")
-        .ThenByDescending(m=>Generation(m.name)).ThenBy(m=>m.name,StringComparer.Ordinal).ToArray());
+    static FrameModel[] source,choices;
+    public static FrameModel[] Phones {
+        get{
+            var current=AppleFrame.Models;
+            if(source!=current){
+                choices=current.Where(m=>m.id=="iphone"||m.id.StartsWith("iphone-",StringComparison.Ordinal))
+                    .OrderByDescending(m=>m.id=="iphone-17-pro")
+                    .ThenByDescending(m=>Generation(m.name)).ThenBy(m=>m.name,StringComparer.Ordinal).ToArray();
+                source=current;
+            }
+            return choices;
+        }
+    }
     static int Generation(string model){
         var words=model.Split(' ');
         if(words.Length<2)return 0;
@@ -26,7 +35,6 @@ internal sealed class AndroidFrame {
         var digits=new string(words[1].TakeWhile(Char.IsDigit).ToArray());
         return int.TryParse(digits,out var n)?n:0;
     }
-    public static FrameModel[] Phones=>choices.Value;
 
     internal static AndroidFrame Read(string file){
         string[] lines=null;
@@ -291,8 +299,8 @@ internal partial class Desk {
         var file=AndroidFrameFile(port);
         string key=file+"|"+port.Info.Size;
         if(heroFrameFile==key)return;
-        heroFrameFile=key;
         var profile=AndroidFrame.Read(file);
+        heroFrameFile=profile.Model==null?null:key;
         AppleFrame art=null;
         try{if(profile.Enabled)art=profile.Preview();}
         catch(Exception){Tell("无法读取所选边框，请重新选择投屏外观",true);}

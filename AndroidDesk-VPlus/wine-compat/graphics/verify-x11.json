@@ -1,0 +1,27 @@
+{
+  "zipSHA256": "b8fb1a9d42edf004cb61f990d67de6e2432897aeb7fd7e3631b2eb400d46775c",
+  "overlap": [],
+  "manifests": {},
+  "dependencies": {
+    "usr/bin/xdotool": {
+      "objects": 13,
+      "missing": []
+    },
+    "usr/bin/xprop": {
+      "objects": 8,
+      "missing": []
+    },
+    "usr/bin/xwininfo": {
+      "objects": 8,
+      "missing": []
+    },
+    "usr/lib/libxdo.so.4": {
+      "objects": 12,
+      "missing": []
+    },
+    "usr/lib/libxkbcommon.so.0": {
+      "objects": 2,
+      "missing": []
+    }
+  }
+}

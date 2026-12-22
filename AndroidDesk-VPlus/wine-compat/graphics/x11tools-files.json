@@ -1,0 +1,32 @@
+[
+  {
+    "path": "usr/bin/xdotool",
+    "mode": "0o700",
+    "bytes": 73536,
+    "sha256": "f79d01250132e795aa5474f7cf01b7854c3e9dc67f7ec44397460f357ac1d729"
+  },
+  {
+    "path": "usr/bin/xprop",
+    "mode": "0o700",
+    "bytes": 69664,
+    "sha256": "16a6c2759f5952cbff42d3ab53cc3cd2824e87e324992745096ca060b8b86108"
+  },
+  {
+    "path": "usr/bin/xwininfo",
+    "mode": "0o700",
+    "bytes": 67400,
+    "sha256": "0f70b06d1aae680e06b9bd4211da8cd05fb59554c585bf2016c5e024cb4b811a"
+  },
+  {
+    "path": "usr/lib/libxdo.so.4",
+    "mode": "0o600",
+    "bytes": 67584,
+    "sha256": "07d220190d5be05530aa3388c8b3c39905840674631c2ac36aae5ccf1d1881bd"
+  },
+  {
+    "path": "usr/lib/libxkbcommon.so.0",
+    "mode": "0o600",
+    "bytes": 329720,
+    "sha256": "8ad9c635f7d1acbd8852ab855309252acf50f188fb5f20620a44b1b97e8a000d"
+  }
+]

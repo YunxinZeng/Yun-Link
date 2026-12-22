@@ -1,0 +1,106 @@
+{
+  "zipSHA256": "8814715b735bff6d562d4a4a7dc3ed2b8a0842e89ee707a7837d2c5f79ff095d",
+  "overlap": [],
+  "manifests": {
+    "opt/hangover/usr/share/vulkan/icd.d/lvp_icd.aarch64.json": "/opt/hangover/usr/lib/aarch64-linux-gnu/libvulkan_lvp.so",
+    "opt/hangover/usr/share/yun-gl/egl_mesa.json": "/opt/hangover/usr/lib/aarch64-linux-gnu/libEGL_mesa.so.0"
+  },
+  "dependencies": {
+    "opt/hangover/usr/bin/eglinfo.aarch64-linux-gnu": {
+      "objects": 5,
+      "missing": []
+    },
+    "opt/hangover/usr/bin/glxinfo.aarch64-linux-gnu": {
+      "objects": 12,
+      "missing": []
+    },
+    "opt/hangover/usr/bin/vkcube": {
+      "objects": 10,
+      "missing": []
+    },
+    "opt/hangover/usr/bin/vulkaninfo": {
+      "objects": 15,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/libvulkan_lvp.so": {
+      "objects": 34,
+      "missing": []
+    },
+    "usr/bin/eglinfo": {
+      "objects": 32,
+      "missing": []
+    },
+    "usr/bin/glxgears": {
+      "objects": 34,
+      "missing": []
+    },
+    "usr/bin/glxinfo": {
+      "objects": 34,
+      "missing": []
+    },
+    "usr/bin/xdpyinfo": {
+      "objects": 12,
+      "missing": []
+    },
+    "usr/lib/dri/swrast_dri.so": {
+      "objects": 5,
+      "missing": []
+    },
+    "usr/lib/libEGL.so.1": {
+      "objects": 31,
+      "missing": []
+    },
+    "usr/lib/libGLESv1_CM.so.1": {
+      "objects": 28,
+      "missing": []
+    },
+    "usr/lib/libGLESv2.so.2": {
+      "objects": 28,
+      "missing": []
+    },
+    "usr/lib/libgbm.so.1": {
+      "objects": 4,
+      "missing": []
+    },
+    "usr/lib/libwayland-client.so.0": {
+      "objects": 3,
+      "missing": []
+    },
+    "usr/bin/Xvnc": {
+      "objects": 54,
+      "missing": []
+    },
+    "usr/lib/libgallium-25.2.7.so": {
+      "objects": 27,
+      "missing": []
+    },
+    "usr/lib/libGL.so.1": {
+      "objects": 33,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/dri/swrast_dri.so": {
+      "objects": 31,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/libEGL_mesa.so.0": {
+      "objects": 25,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/libEGL.so.1": {
+      "objects": 4,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/libGLX_mesa.so.0": {
+      "objects": 26,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/libGL.so.1": {
+      "objects": 11,
+      "missing": []
+    },
+    "opt/hangover/usr/lib/aarch64-linux-gnu/libvulkan.so.1": {
+      "objects": 4,
+      "missing": []
+    }
+  }
+}

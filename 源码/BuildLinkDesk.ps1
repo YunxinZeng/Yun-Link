@@ -1,7 +1,7 @@
 # Run from PowerShell 7 after tools/get_link_inputs.py. Pass an isolated short ASCII
 # work path (e.g. an unused subst mapping). Never stage from a configured user's folder wholesale.
 param([Parameter(Mandatory)][string]$Work,[Parameter(Mandatory)][string]$OutputDir,
-      [Parameter(Mandatory)][string]$DeviceToolsRoot,[string]$AppleRoot,[switch]$PhoneFrames,[string]$OptiRoot,[string]$Model,[switch]$PublicPackage)
+      [Parameter(Mandatory)][string]$DeviceToolsRoot,[string]$AppleRoot,[switch]$PhoneFrames,[string]$OptiRoot,[string]$Model,[switch]$PublicPackage,[string]$DockApk)
 $ErrorActionPreference='Stop'
 $repo=Split-Path -Parent $PSScriptRoot
 $work=(Get-Item -LiteralPath $Work).FullName
@@ -29,6 +29,6 @@ if($PublicPackage){
     & "$work\DrawFrames.exe" "$out\Apple\Frames" "$PSScriptRoot\AppleFrame.cs"
     if($LASTEXITCODE){throw 'Frame generation failed'}
 }
-& "$PSScriptRoot\Build.ps1" -DeviceToolsRoot $DeviceToolsRoot -OutputDir $out
+& "$PSScriptRoot\Build.ps1" -DeviceToolsRoot $DeviceToolsRoot -OutputDir $out -DockApk $DockApk
 Copy-Item -LiteralPath "$repo\THIRD-PARTY-NOTICES.txt","$repo\LICENSE","$repo\wireless control\QRCoder-LICENSE.txt" -Destination "$out\licenses"
 Get-FileHash -LiteralPath "$out\Yun Link.exe","$out\AndroidDesk.Host.dll","$screen\linkdesk-server"

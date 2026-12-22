@@ -22,8 +22,8 @@ using Brushes=System.Windows.Media.Brushes;
 
 [assembly:AssemblyTitle(DroidDesk.ProductInfo.Name)]
 [assembly:AssemblyDescription(DroidDesk.ProductInfo.Description)]
-[assembly:AssemblyVersion(DroidDesk.ProductInfo.Version+".0")]
-[assembly:AssemblyFileVersion(DroidDesk.ProductInfo.Version+".0")]
+[assembly:AssemblyVersion(DroidDesk.ProductInfo.NumericVersion+".0")]
+[assembly:AssemblyFileVersion(DroidDesk.ProductInfo.NumericVersion+".0")]
 [assembly:AssemblyInformationalVersion(DroidDesk.ProductInfo.Version)]
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 [assembly:AssemblyProduct(DroidDesk.ProductInfo.Name)]
@@ -165,6 +165,7 @@ internal partial class Desk {
             Get<ScrollViewer>("CompanionPane").MaxHeight=Math.Min(500,budget);
             Get<ScrollViewer>("FramePane").MaxHeight=Math.Min(510,budget);
             Get<ScrollViewer>("DriverPane").MaxHeight=Math.Min(495,budget);
+            Get<DockPanel>("PcPane").MaxHeight=Math.Min(515,budget);
         };
         LoadPrefs();
         SetupCompanions();
@@ -180,8 +181,12 @@ internal partial class Desk {
                 return IntPtr.Zero;
             });
         };
-        Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();RestoreNetwork();if(autoUpdates)CheckUpdate(false);};
+#if LINK_CHECK
+        if(!LinkCheck.OfflineDock&&!LinkCheck.LiveDock)
+#endif
+            Window.Loaded+=(s,e)=>{Refresh(true);timer.Start();RestoreNetwork();if(autoUpdates)CheckUpdate(false);};
         Window.Closing+=(s,e)=>{
+            StopDockAuto();
             if(iosList.Values.Any(d=>d.Transferring)){
                 e.Cancel=true;Tell("请先完成苹果设备的文件操作并关闭文件窗口",true);return;
             }
@@ -191,7 +196,10 @@ internal partial class Desk {
                 Tell("请等待传输安全停止后再退出");
             }
         };
-        Window.Closed+=(s,e)=>{timer.Stop();qrPassword=null;};
+        Window.Closed+=(s,e)=>{
+            timer.Stop();qrPassword=null;
+            foreach(var session in pcDesktops.Values.ToArray())session.Close();
+        };
         timer.Tick+=(s,e)=>Refresh();
         Window.PreviewKeyDown+=(s,e)=>{
             if(!Open&&e.Key==Key.E&&Keyboard.Modifiers==ModifierKeys.Control){BrowseFiles(false);e.Handled=true;}
@@ -204,6 +212,10 @@ internal partial class Desk {
         On("Folder",()=>Browse(Bridge.Root));On("Album",()=>Browse(Bridge.Saved));
         On("Scan",()=>Refresh(true));On("Mirror",()=>Mirror());On("Options",()=>Pane(1));
         SetupAccess();
+        On("DockDesktop",()=>LaunchDock(Route,Bridge.DockEntry.Desktop));
+        SetupDesktop();
+        On("DockMenu",()=>DockShortcuts(Route).IsOpen=true);
+        On("DockStop",()=>StopDockAuto("已停止自动全屏。"));
         On("Console",()=>{if(Route!=null)Bridge.Terminal(Route);});
         On("Shot",()=>{var port=Route;if(port!=null)Run(()=>Bridge.Capture(port));});
         On("AirAction",()=>{
@@ -362,6 +374,7 @@ internal partial class Desk {
             if(Pairing)UpdatePair();
             if(pending!=0){var c=pending;pending=0;Command(c);}
         }catch(Exception ex){
+            StopDockAuto();
             foreach(var view in browsers)view.Observe(null);
             SyncCompanions(null);
             Set("Service","ADB 未响应");
@@ -376,11 +389,148 @@ internal partial class Desk {
         catch(Exception ex){Tell(ex.GetBaseException().Message,true);}
         finally{busy=false;Controls();Refresh(true);}
     }
+    readonly Dictionary<string,WirelessDesktop> pcDesktops=new Dictionary<string,WirelessDesktop>();
+    async void WirelessDock(Port port){
+        if(busy)return;
+        if(!DesktopSelected(port)||port.Epoch?.Alive!=true){
+            Tell("请选择已授权的 USB 或无线调试设备。",true);return;
+        }
+        var key=port.Key;
+        var existing=RunningDesktop(port);
+        if(existing!=null){
+            RevealMirror(existing.Window);Tell("已打开虚拟桌面。保存工作后关闭投屏窗口即可断开。");return;
+        }
+        var size=SavedDesktop(port);
+        busy=true;Controls();
+        Tell("正在创建独立虚拟桌面并启用 ADB 外屏控制。可从安卓桌面菜单停止服务。");
+        bool sound=audio;
+        bool Same()=>!Window.Dispatcher.HasShutdownStarted&&Window.Dispatcher.Invoke(()=>Window.IsLoaded&&DesktopSelected(port));
+        try{
+            var session=await Task.Run(()=>WirelessDesktop.Start(port,sound,size,Same));
+            if(!Window.IsLoaded||!DesktopSelected(port)){session.Close();session.Window.Dispose();return;}
+            pcDesktops[key]=session;
+            session.Watch(()=>Window.Dispatcher.BeginInvoke(new Action(()=>{
+                if(pcDesktops.TryGetValue(key,out var old)&&old==session){
+                    pcDesktops.Remove(key);
+                    if(Window.IsLoaded){
+                        Controls();
+                        if(current?.Id==key)Tell("虚拟桌面已断开。平板外屏控制可在安卓桌面菜单停止。");
+                    }
+                }
+                session.Window.Dispose();
+            })));
+            if(session.ControlReady)
+                Tell("已连接  ·  初始 "+session.Initial.Label+"  ·  "+(size.Flex?"拖动边缘调整桌面":"固定分辨率")+"  ·  左 Alt + F 全屏");
+            else Tell("可用电脑键鼠控制。"+session.ControlNotice,true);
+        }catch(Exception ex){Tell(ex.GetBaseException().Message,true);}
+        finally{busy=false;if(Window.IsLoaded)Controls();}
+    }
+    void LaunchDock(Port target,Bridge.DockEntry entry){
+        if(target?.Same(Route)!=true||target.Epoch?.Alive!=true){Tell("设备已改变，请重新选择",true);return;}
+        Run(()=>Bridge.OpenDock(target,entry));
+    }
+    void ChangeDockControl(Port target,DockControl.Action action){
+        bool Selected()=>Window.IsLoaded&&target?.Same(Route)==true&&target.Epoch?.Alive==true;
+        if(!Selected()){Tell("设备已改变，请重新选择",true);return;}
+        Run(()=>DockControl.Request(target,action,()=>Window.Dispatcher.Invoke(Selected)));
+    }
+    void FullscreenExternalApp(Port target){
+        bool Selected()=>Window.IsLoaded&&target?.Same(Route)==true&&target.Epoch?.Alive==true;
+        if(!Selected()){Tell("设备已改变，请重新选择",true);return;}
+        Run(()=>DockWindow.Request(target,task=>Window.Dispatcher.Invoke(()=>Selected()&&
+            MessageBox.Show(Window,task.Prompt,"外屏应用全屏 · ADB 高级模式",MessageBoxButton.YesNo,
+                MessageBoxImage.Question,MessageBoxResult.No)==MessageBoxResult.Yes),
+            ()=>Window.Dispatcher.Invoke(Selected)));
+    }
+    CancellationTokenSource dockAuto;
+    Port dockAutoPort;
+    void StopDockAuto(string notice=null){
+        if(dockAuto==null)return;
+        var source=dockAuto;
+        dockAuto=null;dockAutoPort=null;
+        source.Cancel();
+        Show("DockStop",false);
+        if(notice!=null)Tell(notice);
+    }
+    async void StartDockAuto(Port target){
+        bool Selected()=>Window.IsLoaded&&target?.Same(Route)==true&&target.Epoch?.Alive==true;
+        if(!Selected()){Tell("设备已改变，请重新选择",true);return;}
+        if(dockAuto!=null||busy)return;
+        if(MessageBox.Show(Window,"为所选设备 “"+target.Info.Name+"” 开启本次自动全屏？\n\n"+
+            "每约 1.5 秒通过 ADB 查询一次 Yun Link 的短时外屏请求，会增加少量耗电和网络使用。"+
+            "仅对从安卓桌面新打开且正在实体外屏前台的普通应用尝试全屏一次。窗口变化可能使应用重新载入。\n\n"+
+            "可随时点击「停止自动全屏」。切换设备或通道、断开连接、退出面板时自动停止。",
+            "自动全屏 · ADB 高级模式",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+        if(!Selected()){Tell("连接已改变，未开启自动全屏。",true);return;}
+        var source=new CancellationTokenSource();
+        var token=source.Token;
+        dockAuto=source;dockAutoPort=target;
+        Show("DockStop",true);
+        Tell("正在确认安卓端的外屏请求组件…");
+        try{
+            string Shell(string command){
+                token.ThrowIfCancellationRequested();
+                using(var wire=new AdbWire(target,token,4000))return wire.Shell(command);
+            }
+            var session=await Task.Run(()=>new DockWindow.Automatic(Shell),token);
+            if(dockAuto!=source||!Selected())return;
+            Tell("本次自动全屏已开启。请在安卓桌面中打开应用。");
+            while(dockAuto==source&&Selected()){
+                await Task.Delay(1500,token);
+                if(busy)continue;
+                var message=await Task.Run(()=>session.Poll(()=>!token.IsCancellationRequested&&
+                    Window.Dispatcher.Invoke(()=>dockAuto==source&&Selected()&&!busy)),token);
+                if(dockAuto==source&&message!=null)Tell(message);
+            }
+        }catch(Exception ex){
+            if(!token.IsCancellationRequested&&dockAuto==source)
+                Tell("自动全屏已停止。"+(ex is InvalidOperationException?ex.Message:"请检查调试通道和安卓端的桌面组件。"),true);
+        }finally{
+            if(dockAuto==source)StopDockAuto();
+            source.Dispose();
+        }
+    }
+    ContextMenu DockShortcuts(Port target){
+        var menu=new ContextMenu{PlacementTarget=Btn("DockDesktop"),Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            FontFamily=Window.FontFamily,FontSize=14,Style=(Style)Window.Resources["DockShortcuts"]};
+        MenuItem Add(string id,string label,string glyph,Action action){
+            var item=new MenuItem{Header=label,Style=(Style)Window.Resources["DockAction"],
+                Icon=new TextBlock{Text=glyph,FontFamily=new FontFamily("Segoe MDL2 Assets"),Foreground=Color("#285ADC")}};
+            System.Windows.Automation.AutomationProperties.SetAutomationId(item,id);
+            item.Click+=(s,e)=>action();
+            menu.Items.Add(item);
+            return item;
+        }
+        void Divider()=>menu.Items.Add(new Separator{Margin=new Thickness(12,2,12,2)});
+        Add("DockExternal","启动外接桌面","\uE7F4",()=>LaunchDock(target,Bridge.DockEntry.External));
+        Add("DockLocal","进入平板本机桌面","\uE70A",()=>LaunchDock(target,Bridge.DockEntry.Local));
+        var wireless=current?.Wireless;
+        var remote=Add("DockWireless","无线桌面到电脑","\uE701",()=>WirelessDock(wireless));
+        remote.IsEnabled=wireless?.Ready==true&&!wireless.Emulated;
+        remote.ToolTip="在此无线连接新建独立桌面并启用平板外屏控制。可从本菜单停止服务。";
+        Add("PcOptions","虚拟桌面设置…","\uE713",()=>OpenDesktopOptions(target));
+        Divider();
+        var enable=Add("DockEnable","启用平板外屏控制（ADB）","\uE7FC",()=>ChangeDockControl(target,DockControl.Action.Start));
+        enable.ToolTip="用 ADB 在所选平板启用外屏输入和显示控制。关闭电脑面板不会自动停止。";
+        var disable=Add("DockDisable","停止外屏控制 / 恢复内屏","\uE71A",()=>ChangeDockControl(target,DockControl.Action.Stop));
+        disable.ToolTip="停止所选平板的外屏控制服务并请求恢复平板内屏。";
+        Divider();
+        Add("DockMarket","应用市场","\uE719",()=>LaunchDock(target,Bridge.DockEntry.Market));
+        Add("DockFiles","文件管理器","\uE8B7",()=>LaunchDock(target,Bridge.DockEntry.Files));
+        Divider();
+        Add("DockFullscreen","外屏应用全屏…","\uE740",()=>FullscreenExternalApp(target));
+        if(dockAuto==null)Add("DockAuto","开启自动全屏…","\uE7E8",()=>StartDockAuto(target));
+        else Add("DockAuto","停止自动全屏","\uE71A",()=>StopDockAuto("已停止自动全屏。"));
+        return menu;
+    }
     void Controls(){
+        if(dockAuto!=null&&(dockAutoPort?.Same(Route)!=true||dockAutoPort.Epoch?.Alive!=true))
+            StopDockAuto("设备或通道已改变，自动全屏已停止。");
         Btn("Files").IsEnabled=current?.Ready==true||SelectedApple!=null;
         Btn("Files").ToolTip=SelectedApple!=null?"浏览支持共享的苹果应用文稿 (Ctrl + E)":"浏览文件，双向拖放 (Ctrl + E)";
         Btn("SendFiles").IsEnabled=current?.Ready==true;
-        foreach(var id in new[]{"AirAction","CableAction","Shot","Mirror","Console","FrameOptions"})Btn(id).IsEnabled=!busy&&current?.Ready==true;
+        DesktopButtons();
+        foreach(var id in new[]{"AirAction","CableAction","Shot","Mirror","Console","FrameOptions","DockDesktop","DockMenu"})Btn(id).IsEnabled=!busy&&current?.Ready==true;
     }
     void State(string name,bool on) {
         var b=Btn(name);b.Background=on?Brushes.White:Brushes.Transparent;
@@ -543,10 +693,10 @@ internal partial class Desk {
         if(pairBusy)return;
         Close();Show("Shade",true);
         Get<Grid>("Details").IsEnabled=false;Get<Grid>("Welcome").IsEnabled=false;
-        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入","跨端协同","桌面悬浮球与剪贴板","添加苹果设备","投屏外观","iPhone 与 iPad 驱动"}[type]);
+        Set("PaneTitle",new[]{"无线连接","投屏设置","USB 接入","跨端协同","桌面悬浮球与剪贴板","添加苹果设备","投屏外观","iPhone 与 iPad 驱动","虚拟桌面设置"}[type]);
         Show("WirelessPane",type==0);Show("SettingsPane",type==1);Show("UsbPane",type==2);Show("AccessPane",type==3);
         Show("CompanionPane",type==4);Show("ApplePane",type==5);
-        Show("FramePane",type==6);Show("DriverPane",type==7);
+        Show("FramePane",type==6);Show("DriverPane",type==7);Show("PcPane",type==8);
         if(type==7)RefreshCable();
         if(type==6)PrepareAndroidFrame();
         if(type==4)RenderCompanions();
@@ -568,6 +718,7 @@ internal partial class Desk {
     void Close(){
         if(pairBusy)return;
         HideInvite();Show("Shade",false);qrName=qrPassword="";waiting=null;
+        desktopTarget=null;
         frameFromSettings=false;frameDraft=null;framePreview=null;frameTarget=null;
         PaintFrameArt("Draft",null);
         Get<Image>("QR").Source=null;
